@@ -10,7 +10,9 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.Toast
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -30,10 +32,14 @@ class EventsActivity : ThemedActivity() {
     private lateinit var startButton: Button
     private lateinit var endButton: Button
     private lateinit var saveButton: Button
-    private lateinit var weeklyBox: CheckBox
+    private lateinit var repeatFrequency: Spinner
+    private lateinit var weekdayChecks: Map<DayOfWeek, CheckBox>
+    private lateinit var repeatUntilButton: Button
+    private lateinit var excludedDatesInput: EditText
     private var editingEventId: String? = null
 
     private var date: LocalDate = LocalDate.now()
+    private var repeatUntil: LocalDate? = null
     private var start: LocalTime = LocalTime.of(15, 0)
     private var end: LocalTime = LocalTime.of(15, 40)
 
@@ -69,8 +75,50 @@ class EventsActivity : ThemedActivity() {
             editor.addView(startButton)
             editor.addView(endButton)
 
-            weeklyBox = CheckBox(this).apply { text = "Повторять каждую неделю в этот день недели" }
-            editor.addView(weeklyBox)
+            editor.addView(label("Повторение", 13f, topDp = 8))
+            repeatFrequency = Spinner(this).apply {
+                adapter = android.widget.ArrayAdapter(
+                    this@EventsActivity,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    listOf("Один раз", "Каждый день", "По дням недели", "Ежемесячно"),
+                )
+                onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                    override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+                    override fun onItemSelected(
+                        parent: android.widget.AdapterView<*>?,
+                        view: android.view.View?,
+                        position: Int,
+                        id: Long,
+                    ) {
+                        weekdayChecks.values.forEach {
+                            it.visibility = if (position == WEEKLY_REPEAT_INDEX) android.view.View.VISIBLE else android.view.View.GONE
+                        }
+                        repeatUntilButton.visibility =
+                            if (position == ONCE_REPEAT_INDEX) android.view.View.GONE else android.view.View.VISIBLE
+                        excludedDatesInput.visibility =
+                            if (position == ONCE_REPEAT_INDEX) android.view.View.GONE else android.view.View.VISIBLE
+                    }
+                }
+            }
+            editor.addView(repeatFrequency)
+            weekdayChecks = DayOfWeek.entries.associateWith { day ->
+                CheckBox(this).apply {
+                    text = day.getDisplayName(TextStyle.FULL_STANDALONE, ru)
+                    visibility = android.view.View.GONE
+                }.also(editor::addView)
+            }
+            repeatUntilButton = actionButton("Без даты окончания") { pickRepeatUntil() }.apply {
+                visibility = android.view.View.GONE
+            }
+            editor.addView(repeatUntilButton)
+            excludedDatesInput = EditText(this).apply {
+                hint = "Исключить даты: 08.12.2026, 15.12.2026"
+                setTextColor(uiText())
+                setHintTextColor(uiMutedText())
+                backgroundTintList = ColorStateList.valueOf(uiAccent())
+                visibility = android.view.View.GONE
+            }
+            editor.addView(excludedDatesInput)
 
             saveButton = actionButton("Добавить занятие") { saveEvent() }
             editor.addView(saveButton)
@@ -116,6 +164,26 @@ class EventsActivity : ThemedActivity() {
         ).show()
     }
 
+    private fun pickRepeatUntil() {
+        val initial = repeatUntil ?: date.plusMonths(1)
+        DatePickerDialog(
+            this,
+            { _, year, month, day ->
+                repeatUntil = LocalDate.of(year, month + 1, day)
+                updateRepeatUntilButton()
+            },
+            initial.year,
+            initial.monthValue - 1,
+            initial.dayOfMonth,
+        ).show()
+    }
+
+    private fun updateRepeatUntilButton() {
+        repeatUntilButton.text = repeatUntil?.let {
+            "Повторять до ${it.format(dateFormat)}"
+        } ?: "Без даты окончания"
+    }
+
     private fun saveEvent() {
         val title = titleInput.text.toString().trim()
         if (title.isEmpty()) {
@@ -126,15 +194,45 @@ class EventsActivity : ThemedActivity() {
             Toast.makeText(this, "Конец должен быть позже начала", Toast.LENGTH_SHORT).show()
             return
         }
-        val weekly = weeklyBox.isChecked
+        val frequency = when (repeatFrequency.selectedItemPosition) {
+            DAILY_REPEAT_INDEX -> EventRepeatFrequency.DAILY
+            WEEKLY_REPEAT_INDEX -> EventRepeatFrequency.WEEKLY
+            MONTHLY_REPEAT_INDEX -> EventRepeatFrequency.MONTHLY
+            else -> EventRepeatFrequency.ONCE
+        }
+        val selectedWeekdays = weekdayChecks.filterValues { it.isChecked }.keys
+        if (frequency == EventRepeatFrequency.WEEKLY && selectedWeekdays.isEmpty()) {
+            Toast.makeText(this, "Выбери хотя бы один день недели", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val excludedDates = try {
+            excludedDatesInput.text.toString()
+                .split(',', ';', '\n')
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+                .map { LocalDate.parse(it, dateFormat) }
+                .toSet()
+        } catch (_: java.time.format.DateTimeParseException) {
+            Toast.makeText(this, "Проверь формат исключений: дд.мм.гггг", Toast.LENGTH_SHORT).show()
+            return
+        }
         val event = CustomEvent(
             id = editingEventId ?: UUID.randomUUID().toString(),
             title = title,
             start = start,
             end = end,
-            date = if (weekly) null else date,
-            weekday = if (weekly) date.dayOfWeek else null,
+            date = date.takeIf { frequency == EventRepeatFrequency.ONCE },
+            weekday = if (frequency == EventRepeatFrequency.WEEKLY) selectedWeekdays.first() else null,
+            repeatFrequency = frequency,
+            repeatWeekdays = selectedWeekdays,
+            repeatFrom = date.takeUnless { frequency == EventRepeatFrequency.ONCE },
+            repeatUntil = repeatUntil.takeUnless { frequency == EventRepeatFrequency.ONCE },
+            excludedDates = excludedDates,
         )
+        event.validationError()?.let { message ->
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            return
+        }
         val events = Store.events(this)
         val updated = if (editingEventId == null) {
             events + event
@@ -158,6 +256,9 @@ class EventsActivity : ThemedActivity() {
         requestWidgetRefresh(this)
         titleInput.setText("")
         editingEventId = null
+        repeatUntil = null
+        excludedDatesInput.setText("")
+        repeatFrequency.setSelection(ONCE_REPEAT_INDEX)
         saveButton.text = "Добавить занятие"
         renderList()
     }
@@ -165,12 +266,26 @@ class EventsActivity : ThemedActivity() {
     private fun editEvent(event: CustomEvent) {
         editingEventId = event.id
         titleInput.setText(event.title)
-        date = event.date ?: event.weekday?.let {
+        date = event.date ?: event.repeatFrom ?: event.weekday?.let {
             LocalDate.now().with(java.time.temporal.TemporalAdjusters.nextOrSame(it))
         } ?: LocalDate.now()
         start = event.start
         end = event.end
-        weeklyBox.isChecked = event.weekday != null
+        repeatUntil = event.repeatUntil
+        repeatFrequency.setSelection(
+            when (event.repeatFrequency) {
+                EventRepeatFrequency.ONCE -> ONCE_REPEAT_INDEX
+                EventRepeatFrequency.DAILY -> DAILY_REPEAT_INDEX
+                EventRepeatFrequency.WEEKLY -> WEEKLY_REPEAT_INDEX
+                EventRepeatFrequency.MONTHLY -> MONTHLY_REPEAT_INDEX
+            },
+        )
+        weekdayChecks.forEach { (day, checkbox) ->
+            checkbox.isChecked = day in event.repeatWeekdays ||
+                (event.repeatWeekdays.isEmpty() && day == event.weekday)
+        }
+        excludedDatesInput.setText(event.excludedDates.sorted().joinToString(", ") { it.format(dateFormat) })
+        updateRepeatUntilButton()
         saveButton.text = "Сохранить изменения"
         updateButtons()
         titleInput.requestFocus()
@@ -182,6 +297,9 @@ class EventsActivity : ThemedActivity() {
         if (editingEventId == id) {
             editingEventId = null
             titleInput.setText("")
+            repeatUntil = null
+            repeatFrequency.setSelection(ONCE_REPEAT_INDEX)
+            excludedDatesInput.setText("")
             saveButton.text = "Добавить занятие"
         }
         renderList()
@@ -189,11 +307,22 @@ class EventsActivity : ThemedActivity() {
 
     private fun describe(e: CustomEvent): String {
         val time = "${formatTime(e.start)} – ${formatTime(e.end)}"
-        return if (e.date != null) {
-            "${e.date.format(dateFormat)} (${weekdayName(e.date)}), $time"
-        } else {
-            "каждую неделю: ${e.weekday!!.getDisplayName(TextStyle.FULL_STANDALONE, ru)}, $time"
+        val repeatStart = e.repeatFrom?.format(dateFormat) ?: "без ограничения по началу"
+        val recurrence = when (e.repeatFrequency) {
+            EventRepeatFrequency.ONCE -> "${e.date!!.format(dateFormat)} (${weekdayName(e.date)})"
+            EventRepeatFrequency.DAILY -> "ежедневно с $repeatStart"
+            EventRepeatFrequency.WEEKLY -> {
+                val days = e.repeatWeekdays.ifEmpty { setOfNotNull(e.weekday) }
+                    .sortedBy { it.value }
+                    .joinToString(", ") { it.getDisplayName(TextStyle.FULL_STANDALONE, ru) }
+                "по дням: $days, с $repeatStart"
+            }
+            EventRepeatFrequency.MONTHLY -> "ежемесячно с $repeatStart"
         }
+        val until = e.repeatUntil?.let { " до ${it.format(dateFormat)}" }.orEmpty()
+        val exclusions = if (e.excludedDates.isEmpty()) "" else
+            " · кроме ${e.excludedDates.sorted().joinToString { it.format(dateFormat) }}"
+        return "$recurrence$until · $time$exclusions"
     }
 
     private fun renderList() {
@@ -218,5 +347,12 @@ class EventsActivity : ThemedActivity() {
             item.addView(actionButton("Удалить") { deleteEvent(e.id) })
             listContainer.addView(item)
         }
+    }
+
+    private companion object {
+        const val ONCE_REPEAT_INDEX = 0
+        const val DAILY_REPEAT_INDEX = 1
+        const val WEEKLY_REPEAT_INDEX = 2
+        const val MONTHLY_REPEAT_INDEX = 3
     }
 }

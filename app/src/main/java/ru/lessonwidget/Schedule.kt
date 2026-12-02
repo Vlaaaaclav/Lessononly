@@ -20,9 +20,8 @@ data class Lesson(
 
 /**
  * Пользовательское событие (консультация и т. п.).
- * Ровно одно из полей date / weekday не null:
- *  - date    — разовое событие в конкретную дату;
- *  - weekday — повторяется каждую неделю в этот день.
+ * date задаёт дату разового события или начало повтора; weekday поддерживает старые
+ * еженедельные события, а repeatWeekdays хранит выбранные дни для новых повторов.
  */
 data class CustomEvent(
     val id: String,
@@ -31,11 +30,65 @@ data class CustomEvent(
     val end: LocalTime,
     val date: LocalDate?,
     val weekday: DayOfWeek?,
+    val repeatFrequency: EventRepeatFrequency = if (weekday == null) EventRepeatFrequency.ONCE else EventRepeatFrequency.WEEKLY,
+    val repeatWeekdays: Set<DayOfWeek> = emptySet(),
+    val repeatFrom: LocalDate? = date,
+    val repeatUntil: LocalDate? = null,
+    val excludedDates: Set<LocalDate> = emptySet(),
 ) {
-    fun occursOn(day: LocalDate): Boolean =
-        if (date != null) date == day else weekday == day.dayOfWeek
+    fun validationError(): String? {
+        if (id.isBlank()) return "У события должен быть идентификатор."
+        if (title.isBlank()) return "У события должно быть название."
+        if (!end.isAfter(start)) return "Окончание события должно быть позже начала."
+        if (repeatFrequency == EventRepeatFrequency.ONCE && date == null) {
+            return "Для разового события нужно указать дату."
+        }
+        if (repeatFrequency == EventRepeatFrequency.WEEKLY &&
+            repeatWeekdays.isEmpty() && weekday == null
+        ) {
+            return "Для еженедельного повтора выбери хотя бы один день."
+        }
+        val firstDate = repeatFrom ?: if (
+            repeatFrequency == EventRepeatFrequency.WEEKLY && repeatUntil == null
+        ) {
+            null
+        } else {
+            date
+        }
+        if (repeatFrequency != EventRepeatFrequency.ONCE && firstDate == null) {
+            return "Для повторяющегося события нужно указать дату начала."
+        }
+        if (repeatUntil != null && firstDate != null && repeatUntil.isBefore(firstDate)) {
+            return "Дата окончания повтора раньше даты начала."
+        }
+        return null
+    }
+
+    fun occursOn(day: LocalDate): Boolean {
+        if (day in excludedDates) return false
+        if (repeatFrequency == EventRepeatFrequency.ONCE) return date == day
+        val firstDate = repeatFrom ?: date
+        if (firstDate != null && day.isBefore(firstDate)) return false
+        if (repeatUntil != null && day.isAfter(repeatUntil)) return false
+        return when (repeatFrequency) {
+            EventRepeatFrequency.ONCE -> date == day
+            EventRepeatFrequency.DAILY -> true
+            EventRepeatFrequency.WEEKLY -> {
+                val days = repeatWeekdays.ifEmpty { setOfNotNull(weekday) }
+                day.dayOfWeek in days
+            }
+            EventRepeatFrequency.MONTHLY -> firstDate?.dayOfMonth == day.dayOfMonth
+        }
+    }
 
     fun toLesson() = Lesson(title, start, end, isEvent = true)
+}
+
+enum class EventRepeatFrequency {
+    ONCE,
+    DAILY,
+    WEEKLY,
+    MONTHLY,
 }
 
 /**
@@ -97,7 +150,24 @@ data class DailySlot(
 data class DailySchedule(
     val date: LocalDate,
     val slots: List<DailySlot>,
-)
+) {
+    fun validationError(): String? {
+        if (slots.map { it.number }.distinct().size != slots.size) {
+            return "В разовом расписании номер урока указан несколько раз."
+        }
+        if (slots.any { it.number < 1 }) {
+            return "Номер урока в разовом расписании должен быть положительным."
+        }
+        if (slots.any { !it.end.isAfter(it.start) }) {
+            return "Окончание урока в разовом расписании должно быть позже начала."
+        }
+        val ordered = slots.sortedBy { it.start }
+        if (ordered.zipWithNext().any { (first, second) -> first.end > second.start }) {
+            return "Уроки в разовом расписании пересекаются."
+        }
+        return null
+    }
+}
 
 data class SchoolBreak(
     val name: String,
@@ -166,9 +236,34 @@ object ScheduleConflictValidator {
         dailySchedules: List<DailySchedule>,
     ): List<ScheduleConflict> {
         val sampleMonday = LocalDate.of(2026, 2, 2)
-        val dates = (0..6).map { sampleMonday.plusDays(it.toLong()) }.toMutableSet()
+        val dates = (0..13).map { sampleMonday.plusDays(it.toLong()) }.toMutableSet()
         dates += events.mapNotNull { it.date }
         dates += dailySchedules.map { it.date }
+        events.filter { it.repeatFrequency != EventRepeatFrequency.ONCE }.forEach { event ->
+            val start = event.repeatFrom ?: event.date ?: sampleMonday
+            val horizonDays = if (event.repeatFrequency == EventRepeatFrequency.MONTHLY) 400L else 13L
+            val firstWindowEnd = start.plusDays(horizonDays)
+            val windows = mutableSetOf(start to firstWindowEnd)
+            event.excludedDates.maxOrNull()
+                ?.takeIf { it.isAfter(firstWindowEnd) }
+                ?.let { exclusionEnd ->
+                    val afterExclusions = exclusionEnd.plusDays(1)
+                    windows += afterExclusions to afterExclusions.plusDays(horizonDays)
+                }
+            event.repeatUntil
+                ?.takeIf { it.isAfter(firstWindowEnd) }
+                ?.let { until ->
+                    windows += until.minusDays(horizonDays) to until
+                }
+            windows.forEach { (windowStart, windowEnd) ->
+                val lastDate = event.repeatUntil?.let { minOf(it, windowEnd) } ?: windowEnd
+                var candidate = maxOf(start, windowStart)
+                while (!candidate.isAfter(lastDate)) {
+                    if (event.occursOn(candidate)) dates += candidate
+                    candidate = candidate.plusDays(1)
+                }
+            }
+        }
         val changesByDate = dailySchedules.associateBy { it.date }
         val conflicts = mutableListOf<ScheduleConflict>()
 

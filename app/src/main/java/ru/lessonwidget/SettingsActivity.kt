@@ -1,6 +1,7 @@
 package ru.lessonwidget
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -150,6 +151,13 @@ class SettingsActivity : ThemedActivity() {
             backupCard.addView(actionButton("Импортировать из файла") { importBackup() })
             backupStatus = label("", 13f, topDp = 8)
             backupCard.addView(backupStatus)
+            backupCard.addView(actionButton("Отменить последнее изменение") {
+                backupStatus.text = if (Store.undoLastChange(this)) {
+                    "Последнее изменение расписания или события отменено."
+                } else {
+                    "Нет изменений, которые можно отменить."
+                }
+            })
             root.addView(backupCard)
 
             root.addView(actionButton("Сохранить настройки") { save() })
@@ -258,9 +266,24 @@ class SettingsActivity : ThemedActivity() {
                     val content = contentResolver.openInputStream(data.data!!)?.bufferedReader(Charsets.UTF_8)?.use {
                         it.readText()
                     } ?: throw IllegalStateException("Не удалось открыть файл.")
-                    Store.importBackup(this, content)
-                    backupStatus.text = "Данные восстановлены. Перезапусти приложение для применения темы."
-                    Toast.makeText(this, "Резервная копия восстановлена", Toast.LENGTH_SHORT).show()
+                    val preview = Store.previewBackup(content)
+                    AlertDialog.Builder(this)
+                        .setTitle("Предпросмотр резервной копии")
+                        .setMessage(preview.summary())
+                        .setNegativeButton("Отмена", null)
+                        .setPositiveButton("Восстановить") { _, _ ->
+                            try {
+                                Store.importBackup(this, content)
+                                backupStatus.text = "Данные восстановлены. Перезапусти приложение для применения темы."
+                                Toast.makeText(this, "Резервная копия восстановлена", Toast.LENGTH_SHORT).show()
+                            } catch (e: Exception) {
+                                backupStatus.text = getString(
+                                    R.string.backup_error,
+                                    e.message ?: getString(R.string.backup_processing_error),
+                                )
+                            }
+                        }
+                        .show()
                 }
             }
         } catch (e: Exception) {

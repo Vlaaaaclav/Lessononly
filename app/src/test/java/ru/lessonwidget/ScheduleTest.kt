@@ -2,6 +2,7 @@ package ru.lessonwidget
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
@@ -180,6 +181,115 @@ class ScheduleTest {
     }
 
     @Test
+    fun recurringEventSupportsMultipleWeekdaysEndDateAndExclusions() {
+        val event = CustomEvent(
+            id = "selected-days",
+            title = "Консультация",
+            start = LocalTime.of(15, 0),
+            end = LocalTime.of(15, 40),
+            date = null,
+            weekday = null,
+            repeatFrequency = EventRepeatFrequency.WEEKLY,
+            repeatWeekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY),
+            repeatFrom = LocalDate.of(2026, 12, 1),
+            repeatUntil = LocalDate.of(2026, 12, 9),
+            excludedDates = setOf(LocalDate.of(2026, 12, 7)),
+        )
+        val p = Planner(emptyMap(), listOf(event))
+
+        assertTrue(p.lessonsOn(LocalDate.of(2026, 12, 2)).any { it.subject == "Консультация" })
+        assertTrue(p.lessonsOn(LocalDate.of(2026, 12, 7)).none { it.subject == "Консультация" })
+        assertTrue(p.lessonsOn(LocalDate.of(2026, 12, 9)).any { it.subject == "Консультация" })
+        assertTrue(p.lessonsOn(LocalDate.of(2026, 12, 14)).none { it.subject == "Консультация" })
+    }
+
+    @Test
+    fun dailyAndMonthlyRecurringEventsUseTheirStartDate() {
+        val daily = CustomEvent(
+            "daily",
+            "Ежедневно",
+            LocalTime.of(15, 0),
+            LocalTime.of(15, 20),
+            null,
+            null,
+            repeatFrequency = EventRepeatFrequency.DAILY,
+            repeatFrom = LocalDate.of(2026, 12, 2),
+        )
+        val monthly = CustomEvent(
+            "monthly",
+            "Ежемесячно",
+            LocalTime.of(16, 0),
+            LocalTime.of(16, 20),
+            null,
+            null,
+            repeatFrequency = EventRepeatFrequency.MONTHLY,
+            repeatFrom = LocalDate.of(2026, 12, 2),
+        )
+        val p = Planner(emptyMap(), listOf(daily, monthly))
+
+        assertTrue(p.lessonsOn(LocalDate.of(2026, 12, 1)).isEmpty())
+        assertEquals(
+            listOf("Ежедневно", "Ежемесячно"),
+            p.lessonsOn(LocalDate.of(2027, 1, 2)).map { it.subject },
+        )
+        assertEquals(listOf("Ежедневно"), p.lessonsOn(LocalDate.of(2027, 1, 3)).map { it.subject })
+    }
+
+    @Test
+    fun recurringEventValidationRequiresValidDatesAndSelectedDays() {
+        val start = LocalTime.of(15, 0)
+        val end = LocalTime.of(15, 20)
+        val weeklyWithoutDays = CustomEvent(
+            "invalid-weekly",
+            "Консультация",
+            start,
+            end,
+            null,
+            null,
+            repeatFrequency = EventRepeatFrequency.WEEKLY,
+            repeatFrom = LocalDate.of(2026, 12, 1),
+        )
+        val dailyWithEndBeforeStart = CustomEvent(
+            "invalid-range",
+            "Ежедневно",
+            start,
+            end,
+            null,
+            null,
+            repeatFrequency = EventRepeatFrequency.DAILY,
+            repeatFrom = LocalDate.of(2026, 12, 1),
+            repeatUntil = LocalDate.of(2026, 11, 30),
+        )
+
+        assertTrue(weeklyWithoutDays.validationError()?.contains("день") == true)
+        assertTrue(dailyWithEndBeforeStart.validationError()?.contains("раньше") == true)
+        assertNull(weekly("Старое еженедельное", DayOfWeek.TUESDAY, start, end).validationError())
+    }
+
+    @Test
+    fun dailyScheduleValidationRejectsDuplicateAndOverlappingSlots() {
+        val date = LocalDate.of(2026, 12, 1)
+        val duplicate = DailySchedule(
+            date,
+            listOf(
+                DailySlot(1, LocalTime.of(8, 0), LocalTime.of(8, 40), "Физика"),
+                DailySlot(1, LocalTime.of(8, 40), LocalTime.of(9, 20), "Химия"),
+            ),
+        )
+        val overlap = DailySchedule(
+            date,
+            listOf(
+                DailySlot(1, LocalTime.of(8, 0), LocalTime.of(8, 40), "Физика"),
+                DailySlot(2, LocalTime.of(8, 30), LocalTime.of(9, 10), "Химия"),
+            ),
+        )
+
+        assertTrue(duplicate.validationError()?.contains("несколько") == true)
+        assertTrue(overlap.validationError()?.contains("пересекаются") == true)
+        assertNull(DailySchedule(date, emptyList()).validationError())
+    }
+
+    @Test
     fun eventsAreSortedAmongLessons() {
         val p = withEvents(oneTime("Ранний", 1, LocalTime.of(8, 45), LocalTime.of(8, 50)))
         val names = p.lessonsOn(LocalDate.of(2026, 12, 1)).map { it.subject }
@@ -314,6 +424,29 @@ class ScheduleTest {
 
         assertTrue(ScheduleConflictValidator.findConflicts(week, listOf(overlap), emptyList()).isNotEmpty())
         assertTrue(ScheduleConflictValidator.findConflicts(week, listOf(adjacent), emptyList()).isEmpty())
+    }
+
+    @Test
+    fun conflictValidatorChecksMonthlyOccurrencesBeyondTheFirstMonth() {
+        val mondayLesson = Lesson("Математика", LocalTime.of(8, 0), LocalTime.of(9, 0))
+        val monthly = CustomEvent(
+            id = "monthly-overlap",
+            title = "Консультация",
+            start = LocalTime.of(8, 15),
+            end = LocalTime.of(8, 30),
+            date = null,
+            weekday = null,
+            repeatFrequency = EventRepeatFrequency.MONTHLY,
+            repeatFrom = LocalDate.of(2026, 12, 1),
+        )
+
+        val conflicts = ScheduleConflictValidator.findConflicts(
+            mapOf(DayOfWeek.MONDAY to listOf(mondayLesson)),
+            listOf(monthly),
+            emptyList(),
+        )
+
+        assertTrue(conflicts.any { it.date == LocalDate.of(2027, 2, 1) })
     }
 
     @Test
