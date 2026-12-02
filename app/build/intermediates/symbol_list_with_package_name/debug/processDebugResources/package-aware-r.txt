@@ -159,6 +159,7 @@ id widget_later_second
 id widget_lesson_name
 id widget_lesson_time
 id widget_root
+id widget_today_status
 integer status_bar_notification_info_maxnum
 layout custom_dialog
 layout ime_base_split_test_activity

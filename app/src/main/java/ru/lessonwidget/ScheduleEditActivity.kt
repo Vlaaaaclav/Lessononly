@@ -415,6 +415,11 @@ class ScheduleEditActivity : ThemedActivity() {
                     end == null ||
                     !end.isAfter(start)
             }
+            val invalidDuration = lessonsByDay.values.flatten().any { fields ->
+                val start = parseTime(fields.start.text.toString())
+                val end = parseTime(fields.end.text.toString())
+                start != null && end != null && !end.isAfter(start)
+            }
             val overlaps = lessonsByDay.values.any { entries ->
                 val times = entries.mapNotNull { fields ->
                     val start = parseTime(fields.start.text.toString()) ?: return@mapNotNull null
@@ -424,8 +429,10 @@ class ScheduleEditActivity : ThemedActivity() {
                 times.zipWithNext().any { (current, next) -> next.first.isBefore(current.second) }
             }
             if (invalidEntry != null || overlaps) {
-                tableValidation.text = if (overlaps) "Сначала исправь пересекающиеся уроки." else {
-                    "Для каждого урока нужны корректное время и название."
+                tableValidation.text = when {
+                    overlaps -> "Сначала исправь пересекающиеся уроки."
+                    invalidDuration -> "Окончание урока должно быть позже начала; уроки через полночь не поддерживаются."
+                    else -> "Для каждого урока нужны корректное время и название."
                 }
                 tableValidation.setTextColor(0xFFFF9AA8.toInt())
                 return

@@ -24,6 +24,7 @@ class MainActivity : ThemedActivity() {
         val events = Store.events(this)
         val ru = Locale.forLanguageTag("ru")
         val now = LocalDateTime.now()
+        val today = now.toLocalDate()
         val state = planner.compute(now)
         val widgetStyle = Store.widgetStyle(this)
         val (heroStart, heroEnd) = widgetStyle.gradient()
@@ -43,6 +44,7 @@ class MainActivity : ThemedActivity() {
                     when {
                         state.isBreak -> "СЕЙЧАС ПЕРЕМЕНА"
                         state.primaryIsNoLesson -> "СЕЙЧАС УРОКА НЕТ · ДАЛЕЕ"
+                        state.primary == null -> "СЕГОДНЯ"
                         else -> "БЛИЖАЙШЕЕ"
                     },
                     11f,
@@ -51,7 +53,11 @@ class MainActivity : ThemedActivity() {
             )
             hero.addView(
                 label(
-                    if (state.isBreak) "Перемена" else state.primary?.displayName ?: "Уроков больше нет",
+                    if (state.isBreak) {
+                        "Перемена"
+                    } else {
+                        state.primary?.displayName ?: state.todayReasonText ?: "На сегодня нет занятий"
+                    },
                     21f,
                     bold = true,
                     topDp = 8,
@@ -72,6 +78,11 @@ class MainActivity : ThemedActivity() {
                     ).apply {
                         setTextColor(0xFFDCE3F2.toInt())
                     },
+                )
+            }
+            state.todayReasonText?.takeIf { state.primary != null }?.let { reason ->
+                hero.addView(
+                    label(reason, 12f, topDp = 6).apply { setTextColor(0xFFDCE3F2.toInt()) },
                 )
             }
             state.remainingMinutes?.let { remaining ->
@@ -149,9 +160,11 @@ class MainActivity : ThemedActivity() {
                 },
             )
             root.addView(secondActions)
-            Store.dailySchedules(this).firstOrNull { it.date == LocalDate.now() }?.let { daily ->
+            Store.dailySchedules(this)
+                .firstOrNull { it.date == today && SchoolCalendar.isSchoolDay(today) }
+                ?.let { daily ->
                 val exceptionCard = card()
-                exceptionCard.addView(label("РАЗОВОЕ РАСПИСАНИЕ СЕГОДНЯ", 11f, bold = true))
+                exceptionCard.addView(label("ИЗМЕНЁННОЕ РАСПИСАНИЕ · СЕГОДНЯ", 11f, bold = true))
                 daily.slots.forEach { slot ->
                     exceptionCard.addView(
                         label(
@@ -165,7 +178,6 @@ class MainActivity : ThemedActivity() {
             }
             root.addView(label("Расписание недели", 21f, bold = true, topDp = 22))
 
-            val today = LocalDate.now()
             for (offset in 0L..6L) {
                 val date = today.plusDays(offset)
                 val day = date.dayOfWeek

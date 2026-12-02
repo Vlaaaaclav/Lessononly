@@ -53,7 +53,25 @@ data class ScheduleState(
     val phaseDurationMinutes: Long? = null,
     val remainingMinutes: Long? = null,
     val phaseEnd: LocalDateTime? = null,
+    val todayReason: TodayReason? = null,
+    val todayHolidayName: String? = null,
 )
+
+enum class TodayReason {
+    WEEKEND,
+    HOLIDAY,
+    LESSONS_FINISHED,
+    NO_LESSONS,
+}
+
+val ScheduleState.todayReasonText: String?
+    get() = when (todayReason) {
+        TodayReason.WEEKEND -> "Выходной"
+        TodayReason.HOLIDAY -> todayHolidayName ?: "Каникулы"
+        TodayReason.LESSONS_FINISHED -> "Уроки на сегодня закончились"
+        TodayReason.NO_LESSONS -> "На сегодня нет уроков"
+        null -> null
+    }
 
 fun formatTime(t: LocalTime): String = "${t.hour}:${t.minute.toString().padStart(2, '0')}"
 
@@ -117,6 +135,18 @@ fun retainDailySchedules(
 ): List<DailySchedule> {
     val cutoff = today.minusDays(retentionDays.coerceAtLeast(0).toLong())
     return schedules.filter { !it.date.isBefore(cutoff) }
+}
+
+fun adaptiveLaterCount(
+    widthDp: Int,
+    heightDp: Int,
+    configuredCount: Int,
+    enabled: Boolean,
+): Int = when {
+    !enabled -> 0
+    widthDp >= 320 && heightDp >= 165 -> configuredCount.coerceIn(1, 2)
+    widthDp >= 250 && heightDp >= 125 -> 1
+    else -> 0
 }
 
 data class ScheduleConflict(
@@ -289,6 +319,16 @@ class Planner(
         val today = now.toLocalDate()
         val time = now.toLocalTime()
         val todays = lessonsOn(today)
+        val regularLessonsToday = todays.filterNot { it.isEvent }
+        val todayHoliday = SchoolCalendar.breakOn(today)
+        val todayReason = when {
+            todayHoliday != null -> TodayReason.HOLIDAY
+            today.dayOfWeek == DayOfWeek.SATURDAY || today.dayOfWeek == DayOfWeek.SUNDAY ->
+                TodayReason.WEEKEND
+            regularLessonsToday.isEmpty() -> TodayReason.NO_LESSONS
+            !time.isBefore(regularLessonsToday.maxOf { it.end }) -> TodayReason.LESSONS_FINISHED
+            else -> null
+        }
 
         val current = todays.firstOrNull { time >= it.start && time < it.end }
         if (current != null) {
@@ -301,6 +341,8 @@ class Planner(
                 later,
                 remainingMinutes = minutesRemaining(now, end),
                 phaseEnd = end,
+                todayReason = todayReason,
+                todayHolidayName = todayHoliday?.name,
             )
         }
 
@@ -327,6 +369,8 @@ class Planner(
                 primaryIsNoLesson = true,
                 remainingMinutes = minutesRemaining(now, today.atTime(emptyCurrentSlot.end)),
                 phaseEnd = today.atTime(emptyCurrentSlot.end),
+                todayReason = todayReason,
+                todayHolidayName = todayHoliday?.name,
             )
         }
 
@@ -365,14 +409,30 @@ class Planner(
                             phaseDurationMinutes = Duration.between(previousEnd, nextPeriodStart).toMinutes(),
                             remainingMinutes = minutesRemaining(now, nextPeriodStart),
                             phaseEnd = nextPeriodStart,
+                            todayReason = todayReason,
+                            todayHolidayName = todayHoliday?.name,
                         )
                     }
                 }
                 val later = lessons.dropWhile { it != first }.drop(1).take(2)
-                return ScheduleState(first, false, dayLabel(offset, day.dayOfWeek), later)
+                return ScheduleState(
+                    first,
+                    false,
+                    dayLabel(offset, day.dayOfWeek),
+                    later,
+                    todayReason = todayReason,
+                    todayHolidayName = todayHoliday?.name,
+                )
             }
         }
-        return ScheduleState(null, false, "", emptyList())
+        return ScheduleState(
+            null,
+            false,
+            "",
+            emptyList(),
+            todayReason = todayReason,
+            todayHolidayName = todayHoliday?.name,
+        )
     }
 
     /**

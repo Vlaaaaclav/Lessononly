@@ -83,6 +83,14 @@
                 android:layout_marginTop="2dp"
                 android:maxLines="1"
                 android:text="Сегодня" />
+
+            <TextView
+                android:id="@+id/widget_today_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout

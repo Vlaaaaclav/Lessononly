@@ -158,6 +158,7 @@ int id widget_later_second 0x7f050053
 int id widget_lesson_name 0x7f050054
 int id widget_lesson_time 0x7f050055
 int id widget_root 0x7f050056
+int id widget_today_status 0x7f050058
 int integer status_bar_notification_info_maxnum 0x7f060000
 int layout custom_dialog 0x7f070000
 int layout ime_base_split_test_activity 0x7f070001
