@@ -88,8 +88,8 @@ class ScheduleTest {
     }
 
     @Test
-    fun countdownRefreshesEveryMinuteDuringBreak() {
-        assertEquals(at(1, 8, 46), planner.nextRefresh(at(1, 8, 45)))
+    fun nextRefresh_doesNotScheduleMinuteUpdatesDuringBreak() {
+        assertEquals(at(1, 8, 55), planner.nextRefresh(at(1, 8, 45)))
     }
 
     @Test
@@ -164,7 +164,7 @@ class ScheduleTest {
     }
 
     @Test
-    fun oneDayScheduleReplacesWeekAndShowsNoLessonWithNextClass() {
+    fun oneDayScheduleChangesOnlyListedLessonsAndShowsNoLessonWithNextClass() {
         val parsed = DailyScheduleParser.parse(
             "Среда 02.12.26\n1. Нет\n2. Нет\n3. Физика",
             Schedule.DEFAULT_TEXT,
@@ -176,8 +176,12 @@ class ScheduleTest {
         )
 
         assertEquals(
-            listOf("Физика"),
+            listOf("Физика", "Литература", "Физкультура", "География", "Английский"),
             planner.lessonsOn(LocalDate.of(2026, 12, 2)).map { it.subject },
+        )
+        assertEquals(
+            listOf("Алгебра", "Физика", "Обществознание"),
+            planner.lessonsOn(LocalDate.of(2026, 12, 9)).take(3).map { it.subject },
         )
         val state = planner.compute(LocalDateTime.of(2026, 12, 2, 8, 10))
         assertTrue(state.primaryIsCurrent)

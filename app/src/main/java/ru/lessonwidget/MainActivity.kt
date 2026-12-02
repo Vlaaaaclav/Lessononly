@@ -116,7 +116,7 @@ class MainActivity : ThemedActivity() {
                 },
             )
             firstActions.addView(
-                navigationTile("02  /  DAY", "На один день", "Разовое расписание") {
+                navigationTile("02  /  DAY", "На один день", "Разовые изменения") {
                     startActivity(Intent(this, DailyScheduleActivity::class.java))
                 },
                 LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {

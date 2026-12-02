@@ -79,12 +79,7 @@ data class DailySlot(
 data class DailySchedule(
     val date: LocalDate,
     val slots: List<DailySlot>,
-) {
-    val lessons: List<Lesson>
-        get() = slots.mapNotNull { slot ->
-            slot.subject?.let { Lesson(it, slot.start, slot.end) }
-        }
-}
+)
 
 data class DailyScheduleParseResult(
     val schedule: DailySchedule?,
@@ -169,9 +164,19 @@ class Planner(
     fun weekLessons(day: DayOfWeek): List<Lesson> = week[day] ?: emptyList()
 
     fun lessonsOn(date: LocalDate): List<Lesson> {
-        val regular = dailySchedulesByDate[date]?.lessons ?: (week[date.dayOfWeek] ?: emptyList())
+        val regular = week[date.dayOfWeek].orEmpty()
+        val changes = dailySchedulesByDate[date]
+            ?.slots
+            ?.associateBy { it.number }
+            .orEmpty()
+        val lessons = regular.mapIndexedNotNull { index, lesson ->
+            when (val change = changes[index + 1]) {
+                null -> lesson
+                else -> change.subject?.let { lesson.copy(subject = it) }
+            }
+        }
         val extra = events.filter { it.occursOn(date) }.map { it.toLesson() }
-        return (regular + extra).sortedBy { it.start }
+        return (lessons + extra).sortedBy { it.start }
     }
 
     fun compute(now: LocalDateTime): ScheduleState {
@@ -228,12 +233,10 @@ class Planner(
             }
             if (first != null) {
                 if (offset == 0) {
-                    val periods = if (dailySchedulesByDate[today] != null) {
-                        dailySchedulesByDate.getValue(today).slots.map { it.start to it.end } +
-                            events.filter { it.occursOn(today) }.map { it.start to it.end }
-                    } else {
-                        todays.map { it.start to it.end }
-                    }
+                    val periods = todays.map { it.start to it.end } +
+                        dailySchedulesByDate[today]?.slots.orEmpty()
+                            .filter { it.subject == null }
+                            .map { it.start to it.end }
                     val previousEnd = periods.map { it.second }
                         .map(today::atTime)
                         .filter { !it.isAfter(now) }
@@ -277,13 +280,7 @@ class Planner(
                 dailySchedulesByDate[today]?.slots.orEmpty().flatMap { listOf(it.start, it.end) }
             ).map { today.atTime(it) }
             .filter { it.isAfter(now) }
-        val state = compute(now)
-        val countdownRefresh = if (state.remainingMinutes != null) {
-            now.withSecond(0).withNano(0).plusMinutes(1)
-        } else {
-            null
-        }
-        return (boundaries + midnight + listOfNotNull(countdownRefresh))
+        return (boundaries + midnight)
             .reduce { a, b -> if (a.isBefore(b)) a else b }
     }
 
