@@ -1,0 +1,4 @@
+ru.lessonwidget.test.app-androidTest-0 /home/arseniy/Documents/LessonWidget/app/build/generated/res/resValues/androidTest/debug
+ru.lessonwidget.test.app-mergeDebugAndroidTestResources-1 /home/arseniy/Documents/LessonWidget/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+ru.lessonwidget.test.app-mergeDebugAndroidTestResources-2 /home/arseniy/Documents/LessonWidget/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+ru.lessonwidget.test.app-debugAndroidTest-3 /home/arseniy/Documents/LessonWidget/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources
