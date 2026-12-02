@@ -1,40 +1,16 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-25:/values-el/values-el.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-10:/values-el/values-el.xml",
             "map": [
                 {
-                    "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/063934813fa9a491246ea2179060a3ac/transformed/glance-appwidget-1.1.1/res/values-el/values-el.xml",
-                    "from": {
-                        "startLines": "2,3,4",
-                        "startColumns": "4,4,4",
-                        "startOffsets": "55,276,403",
-                        "endColumns": "220,126,133",
-                        "endOffsets": "271,398,532"
-                    },
-                    "to": {
-                        "startLines": "9,10,11",
-                        "startColumns": "4,4,4",
-                        "startOffsets": "790,1011,1138",
-                        "endColumns": "220,126,133",
-                        "endOffsets": "1006,1133,1267"
-                    }
-                },
-                {
-                    "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/fa878627c27074b90ee4432ac9a17c8a/transformed/core-1.15.0/res/values-el/values-el.xml",
+                    "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/4c50d38001646d7974a143aeafedf283/transformed/core-1.15.0/res/values-el/values-el.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
                         "startOffsets": "55,153,256,356,459,567,673,790",
                         "endColumns": "97,102,99,102,107,105,116,100",
                         "endOffsets": "148,251,351,454,562,668,785,886"
-                    },
-                    "to": {
-                        "startLines": "2,3,4,5,6,7,8,12",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,153,256,356,459,567,673,1272",
-                        "endColumns": "97,102,99,102,107,105,116,100",
-                        "endOffsets": "148,251,351,454,562,668,785,1368"
                     }
                 }
             ]

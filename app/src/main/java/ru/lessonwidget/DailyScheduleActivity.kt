@@ -29,8 +29,8 @@ class DailyScheduleActivity : ThemedActivity() {
         showScreen { root ->
             root.addView(
                 screenHeader(
-                    "На один день",
-                    "Вставь сообщение: время уроков подставится автоматически, а «Нет» отметит пропуск.",
+                    "Изменения на один день",
+                    "Укажи только изменения на эту дату. Остальные уроки останутся по обычному расписанию.",
                 ),
             )
 
@@ -63,8 +63,8 @@ class DailyScheduleActivity : ThemedActivity() {
                 override fun afterTextChanged(s: Editable?) = Unit
             })
 
-            root.addView(actionButton("Сохранить на эту дату") { save() })
-            root.addView(label("Сохранённые исключения", 20f, bold = true, topDp = 18))
+            root.addView(actionButton("Сохранить изменения на эту дату") { save() })
+            root.addView(label("Разовые изменения", 20f, bold = true, topDp = 18))
             savedSchedules = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             root.addView(savedSchedules)
         }
@@ -121,7 +121,7 @@ class DailyScheduleActivity : ThemedActivity() {
         savedSchedules.removeAllViews()
         val schedules = Store.dailySchedules(this).sortedBy { it.date }
         if (schedules.isEmpty()) {
-            savedSchedules.addView(label("Пока нет разовых расписаний.", 14f, topDp = 8))
+            savedSchedules.addView(label("Пока нет изменений расписания.", 14f, topDp = 8))
             return
         }
         schedules.forEach { schedule ->
@@ -145,7 +145,7 @@ class DailyScheduleActivity : ThemedActivity() {
                     }
                 }.trimEnd())
             })
-            item.addView(actionButton("Удалить разовое расписание") {
+            item.addView(actionButton("Удалить изменения") {
                 Store.deleteDailySchedule(this, schedule.date)
                 renderSaved()
             })
