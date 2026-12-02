@@ -147,6 +147,7 @@ id time
 id title
 id view_tree_lifecycle_owner
 id widget_background
+id widget_content
 id widget_countdown
 id widget_countdown_label
 id widget_day

@@ -110,6 +110,19 @@ class DailyScheduleActivity : ThemedActivity() {
             feedback.setTextColor(0xFFFF9AA8.toInt())
             return
         }
+        val dailySchedules = Store.dailySchedules(this)
+            .filterNot { it.date == schedule.date } + schedule
+        val conflicts = ScheduleConflictValidator.findConflicts(
+            Store.scheduleWeek(this),
+            Store.events(this),
+            dailySchedules,
+        )
+        if (conflicts.isNotEmpty()) {
+            feedback.text = "Изменение пересекается с другими уроками или событиями:\n" +
+                ScheduleConflictValidator.describe(conflicts)
+            feedback.setTextColor(0xFFFF9AA8.toInt())
+            return
+        }
         Store.saveDailySchedule(this, schedule)
         input.text.clear()
         feedback.text = ""

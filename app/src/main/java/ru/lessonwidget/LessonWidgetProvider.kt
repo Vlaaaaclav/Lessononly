@@ -8,12 +8,15 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.widget.RemoteViews
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 
 /** Обновляет виджет и уведомления после смены расписания, событий или системного времени. */
@@ -43,6 +46,16 @@ class LessonWidgetProvider : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) {
         Alarms.cancelWidgetRefresh(context)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle,
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateWidget(context, appWidgetManager, appWidgetId)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -79,6 +92,10 @@ class LessonWidgetProvider : AppWidgetProvider() {
             val planner = Store.planner(context)
             val state = planner.compute(now)
             val style = Store.widgetStyle(context)
+            val options = manager.getAppWidgetOptions(appWidgetId)
+            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            val appearance = Store.appAppearance(context)
             val views = RemoteViews(context.packageName, R.layout.widget_lesson)
 
             views.setImageViewResource(
@@ -91,7 +108,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 },
             )
             views.setTextColor(R.id.widget_heading, style.dimTextColor())
-            views.setTextColor(R.id.widget_lesson_name, style.textColor())
+            views.setTextColor(R.id.widget_lesson_name, AppAppearance.accents[appearance.accentIndex])
             views.setTextColor(R.id.widget_lesson_time, style.textColor())
             views.setTextColor(R.id.widget_countdown_label, style.dimTextColor())
             views.setTextColor(R.id.widget_countdown, style.dimTextColor())
@@ -126,8 +143,20 @@ class LessonWidgetProvider : AppWidgetProvider() {
                     else -> ""
                 },
             )
-            views.setTextViewText(R.id.widget_day, state.dayLabel)
-            val showCountdownLabel = primary != null
+            val primaryDate = primaryDate(planner, primary, state, now)
+            val hasDailyChange = primaryDate != null &&
+                Store.dailySchedules(context).any { it.date == primaryDate }
+            views.setTextViewText(
+                R.id.widget_day,
+                if (hasDailyChange && primaryDate != null) {
+                    "${state.dayLabel} · ${primaryDate.format(DateTimeFormatter.ofPattern("dd.MM"))}"
+                } else {
+                    state.dayLabel
+                },
+            )
+            val isToday = primaryDate == now.toLocalDate()
+            val showCountdownLabel = primary != null &&
+                !(style.hideCountdownWhenNotToday && !isToday)
             if (showCountdownLabel) {
                 views.setTextViewText(
                     R.id.widget_countdown_label,
@@ -146,6 +175,10 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 R.id.widget_countdown_label,
                 if (showCountdownLabel) android.view.View.VISIBLE else android.view.View.GONE,
             )
+            views.setViewVisibility(
+                R.id.widget_countdown,
+                if (showCountdownLabel) android.view.View.VISIBLE else android.view.View.GONE,
+            )
 
             val countdownTarget = countdownTarget(planner, state, now)
             val remainingMs = Duration.between(now, countdownTarget).toMillis().coerceAtLeast(0)
@@ -153,30 +186,48 @@ class LessonWidgetProvider : AppWidgetProvider() {
             views.setChronometerCountDown(R.id.widget_countdown, true)
             views.setChronometer(R.id.widget_countdown, base, null, true)
 
-            val laterLessons = when {
-                state.isBreak -> listOfNotNull(primary) + state.later
-                else -> state.later
-            }.take(2)
+            val laterLessons = state.later.take(style.laterCount)
+            val hasRoomForLater = widthDp >= 250 && heightDp >= 110
             val showLater = laterLessons.isNotEmpty() &&
-                (state.isBreak || state.primaryIsNoLesson || style.showLater)
+                hasRoomForLater &&
+                style.showLater
             views.setViewVisibility(
                 R.id.widget_later_block,
                 if (showLater) android.view.View.VISIBLE else android.view.View.GONE,
             )
             views.setTextViewText(
                 R.id.widget_later_heading,
-                context.getString(
-                    if (state.isBreak) R.string.widget_next_lesson_heading else R.string.widget_later_heading,
-                ),
+                context.getString(R.string.widget_later_heading),
             )
-            views.setTextViewText(R.id.widget_later_first, laterLessons.getOrNull(0)?.widgetText().orEmpty())
-            views.setTextViewText(R.id.widget_later_second, laterLessons.getOrNull(1)?.widgetText().orEmpty())
+            views.setTextViewText(
+                R.id.widget_later_first,
+                laterLessons.getOrNull(0)?.widgetText(style.dimTextColor()) ?: "",
+            )
+            views.setTextViewText(
+                R.id.widget_later_second,
+                laterLessons.getOrNull(1)?.widgetText(style.dimTextColor()) ?: "",
+            )
             views.setViewVisibility(
                 R.id.widget_later_second,
-                if (laterLessons.size > 1) android.view.View.VISIBLE else android.view.View.GONE,
+                if (laterLessons.size > 1 && heightDp >= 145) android.view.View.VISIBLE else android.view.View.GONE,
             )
 
-            val scale = style.textScale
+            val sizeScale = when {
+                widthDp < 280 || heightDp < 120 -> 0.82f
+                widthDp < 340 || heightDp < 155 -> 0.9f
+                widthDp >= 420 && heightDp >= 190 -> 1.05f
+                else -> 1f
+            }
+            val scale = style.textScale * sizeScale
+            val paddingDp = if (widthDp < 300 || heightDp < 125) 9 else 14
+            val density = context.resources.displayMetrics.density
+            views.setViewPadding(
+                R.id.widget_content,
+                (paddingDp * density).toInt(),
+                (paddingDp * density).toInt(),
+                (paddingDp * density).toInt(),
+                (paddingDp * density).toInt(),
+            )
             views.setTextViewTextSize(R.id.widget_heading, android.util.TypedValue.COMPLEX_UNIT_SP, 10f * scale)
             views.setTextViewTextSize(R.id.widget_lesson_name, android.util.TypedValue.COMPLEX_UNIT_SP, 16f * scale)
             views.setTextViewTextSize(R.id.widget_lesson_time, android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale)
@@ -195,7 +246,37 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_root, launchPendingIntent)
+            val dayIntent = Intent(context, DayScheduleActivity::class.java)
+                .putExtra(DayScheduleActivity.EXTRA_DATE, (primaryDate ?: now.toLocalDate()).toString())
+            val dayPendingIntent = PendingIntent.getActivity(
+                context,
+                appWidgetId + 10_000,
+                dayIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            views.setOnClickPendingIntent(R.id.widget_later_block, dayPendingIntent)
             manager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun primaryDate(
+            planner: Planner,
+            primary: Lesson?,
+            state: ScheduleState,
+            now: LocalDateTime,
+        ): java.time.LocalDate? {
+            if (primary == null) return null
+            if (state.primaryIsCurrent || state.primaryIsNoLesson || state.isBreak) {
+                return now.toLocalDate()
+            }
+            return (0L..7L)
+                .map { offset -> now.toLocalDate().plusDays(offset) to offset }
+                .firstNotNullOfOrNull { (date, offset) ->
+                    planner.lessonsOn(date)
+                        .firstOrNull { lesson ->
+                            lesson == primary && (offset > 0 || date.atTime(lesson.start).isAfter(now))
+                        }
+                        ?.let { date }
+                }
         }
 
         private fun countdownTarget(
@@ -215,7 +296,17 @@ class LessonWidgetProvider : AppWidgetProvider() {
             return now.toLocalDate().plusDays(1).atStartOfDay()
         }
 
-        private fun Lesson.widgetText(): String = "$displayName\n$timeRange"
+        private fun Lesson.widgetText(dimColor: Int): CharSequence {
+            val text = "$displayName\n$timeRange"
+            return SpannableString(text).apply {
+                setSpan(
+                    ForegroundColorSpan(dimColor),
+                    displayName.length + 1,
+                    text.length,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+            }
+        }
     }
 }
 

@@ -8,6 +8,7 @@ drawable widget_bg_amethyst
 drawable widget_bg_forest
 drawable widget_bg_sunset
 id widget_background
+id widget_content
 id widget_countdown
 id widget_countdown_label
 id widget_day

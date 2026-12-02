@@ -33,6 +33,10 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".DayScheduleActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".EventsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

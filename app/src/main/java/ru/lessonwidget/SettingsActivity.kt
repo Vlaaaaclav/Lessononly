@@ -12,18 +12,24 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import java.time.format.DateTimeFormatter
 
 class SettingsActivity : ThemedActivity() {
+
+    private val retentionOptions = listOf(0, 7, 30, 90)
+    private val calendarDateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     private lateinit var paletteSpinner: Spinner
     private lateinit var scale: SeekBar
     private lateinit var scaleLabel: TextView
-    private lateinit var showLater: CheckBox
+    private lateinit var widgetContentMode: Spinner
+    private lateinit var hideFutureCountdown: CheckBox
     private lateinit var reminders: CheckBox
     private lateinit var lessonTiming: Spinner
     private lateinit var eventTiming: Spinner
     private lateinit var sound: CheckBox
     private lateinit var vibration: CheckBox
+    private lateinit var dailyScheduleRetention: Spinner
     private lateinit var darkMode: CheckBox
     private lateinit var compactMode: CheckBox
     private lateinit var animations: CheckBox
@@ -63,9 +69,39 @@ class SettingsActivity : ThemedActivity() {
                 })
             }
             widgetCard.addView(scale)
-            showLater = checkbox("Показывать следующие уроки", style.showLater)
-            widgetCard.addView(showLater)
+            widgetCard.addView(label("Содержимое виджета", 13f, topDp = 12))
+            widgetContentMode = spinner(
+                listOf("Только ближайший урок", "Урок + 1 следующий", "Урок + 2 следующих"),
+            ).apply {
+                setSelection(
+                    when {
+                        !style.showLater -> 0
+                        style.laterCount == 1 -> 1
+                        else -> 2
+                    },
+                )
+            }
+            widgetCard.addView(widgetContentMode)
+            hideFutureCountdown = checkbox(
+                "Скрывать таймер, если урок не сегодня",
+                style.hideCountdownWhenNotToday,
+            )
+            widgetCard.addView(hideFutureCountdown)
             root.addView(widgetCard)
+
+            val calendarCard = card()
+            calendarCard.addView(label("Каникулы 2025-26", 18f, bold = true))
+            SchoolCalendar.breaks.forEach { schoolBreak ->
+                calendarCard.addView(
+                    label(
+                        "${schoolBreak.name}: ${schoolBreak.start.format(calendarDateFormat)}" +
+                            " - ${schoolBreak.endInclusive.format(calendarDateFormat)}",
+                        13f,
+                        topDp = 6,
+                    ),
+                )
+            }
+            root.addView(calendarCard)
 
             val appCard = card()
             appCard.addView(label("Внешний вид приложения", 18f, bold = true))
@@ -80,6 +116,15 @@ class SettingsActivity : ThemedActivity() {
                 setSelection(appearance.accentIndex)
             }
             appCard.addView(accentSpinner)
+            appCard.addView(label("Хранить прошедшие разовые изменения", 13f, topDp = 12))
+            dailyScheduleRetention = spinner(
+                listOf("До конца дня", "7 дней", "30 дней", "90 дней"),
+            ).apply {
+                setSelection(
+                    retentionOptions.indexOf(Store.dailyScheduleRetentionDays(this@SettingsActivity)).coerceAtLeast(0),
+                )
+            }
+            appCard.addView(dailyScheduleRetention)
             root.addView(appCard)
 
             val reminderCard = card()
@@ -127,9 +172,15 @@ class SettingsActivity : ThemedActivity() {
 
     private fun save() {
         val palette = WidgetStyle.palettes[paletteSpinner.selectedItemPosition]
+        val contentMode = widgetContentMode.selectedItemPosition
         Store.saveWidgetStyle(
             this,
-            palette.copy(textScale = (scale.progress + 80) / 100f, showLater = showLater.isChecked),
+            palette.copy(
+                textScale = (scale.progress + 80) / 100f,
+                showLater = contentMode > 0,
+                laterCount = if (contentMode == 1) 1 else 2,
+                hideCountdownWhenNotToday = hideFutureCountdown.isChecked,
+            ),
         )
         Store.saveAppAppearance(
             this,
@@ -139,6 +190,10 @@ class SettingsActivity : ThemedActivity() {
                 compact = compactMode.isChecked,
                 animations = animations.isChecked,
             ),
+        )
+        Store.saveDailyScheduleRetentionDays(
+            this,
+            retentionOptions[dailyScheduleRetention.selectedItemPosition],
         )
         requestWidgetRefresh(this)
 

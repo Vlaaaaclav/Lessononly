@@ -146,6 +146,7 @@ int id time 0x7f050048
 int id title 0x7f050049
 int id view_tree_lifecycle_owner 0x7f05004a
 int id widget_background 0x7f05004b
+int id widget_content 0x7f050057
 int id widget_countdown 0x7f05004c
 int id widget_countdown_label 0x7f05004d
 int id widget_day 0x7f05004e

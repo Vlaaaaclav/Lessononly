@@ -446,6 +446,22 @@ class ScheduleEditActivity : ThemedActivity() {
             }
             return
         }
+        if (SchoolCalendar.hasWeekendLessons(result.week)) {
+            if (!isTextMode) setMode(textMode = true)
+            errorView.text = "Суббота и воскресенье - выходные, добавь уроки только в будние дни."
+            return
+        }
+        val conflicts = ScheduleConflictValidator.findConflicts(
+            result.week,
+            Store.events(this),
+            Store.dailySchedules(this),
+        )
+        if (conflicts.isNotEmpty()) {
+            if (!isTextMode) setMode(textMode = true)
+            errorView.text = "Расписание пересекается с другими уроками или событиями:\n" +
+                ScheduleConflictValidator.describe(conflicts)
+            return
+        }
         Store.saveScheduleText(this, text)
         Toast.makeText(this, "Сохранено уроков: ${result.lessonCount}", Toast.LENGTH_SHORT).show()
         finish()
