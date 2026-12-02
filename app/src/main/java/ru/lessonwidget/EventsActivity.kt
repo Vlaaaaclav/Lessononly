@@ -1,6 +1,7 @@
 package ru.lessonwidget
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.res.ColorStateList
@@ -139,6 +140,19 @@ class EventsActivity : ThemedActivity() {
             events + event
         } else {
             events.map { if (it.id == editingEventId) event else it }
+        }
+        val conflicts = ScheduleConflictValidator.findConflicts(
+            Store.scheduleWeek(this),
+            updated,
+            Store.dailySchedules(this),
+        )
+        if (conflicts.isNotEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle("Есть пересечение по времени")
+                .setMessage(ScheduleConflictValidator.describe(conflicts))
+                .setPositiveButton("Понятно", null)
+                .show()
+            return
         }
         Store.saveEvents(this, updated)
         requestWidgetRefresh(this)

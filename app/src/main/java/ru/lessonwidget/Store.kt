@@ -13,9 +13,12 @@ object Store {
     private const val KEY_SCHEDULE = "schedule_text"
     private const val KEY_EVENTS = "events_json"
     private const val KEY_DAILY_SCHEDULES = "daily_schedules_json"
+    private const val KEY_DAILY_SCHEDULE_RETENTION_DAYS = "daily_schedule_retention_days"
     private const val KEY_WIDGET_THEME = "widget_theme"
     private const val KEY_WIDGET_TEXT_SCALE = "widget_text_scale"
     private const val KEY_WIDGET_SHOW_LATER = "widget_show_later"
+    private const val KEY_WIDGET_LATER_COUNT = "widget_later_count"
+    private const val KEY_WIDGET_HIDE_FUTURE_COUNTDOWN = "widget_hide_future_countdown"
     private const val KEY_REMINDERS_ENABLED = "reminders_enabled"
     private const val KEY_REMINDER_MINUTES = "reminder_minutes"
     private const val KEY_LESSON_REMINDER_MINUTES = "lesson_reminder_minutes"
@@ -40,15 +43,30 @@ object Store {
     }
 
     fun dailySchedules(context: Context): List<DailySchedule> {
-        val raw = prefs(context).getString(KEY_DAILY_SCHEDULES, null) ?: return emptyList()
-        return try {
+        val preferences = prefs(context)
+        val raw = preferences.getString(KEY_DAILY_SCHEDULES, null) ?: return emptyList()
+        val schedules = try {
             val array = JSONArray(raw)
             (0 until array.length()).mapNotNull { index ->
                 runCatching { dailyScheduleFromJson(array.getJSONObject(index)) }.getOrNull()
             }
         } catch (_: Exception) {
-            emptyList()
+            return emptyList()
         }
+        val retained = retainDailySchedules(schedules, LocalDate.now(), dailyScheduleRetentionDays(context))
+        if (retained.size != schedules.size) {
+            preferences.edit().putString(KEY_DAILY_SCHEDULES, dailySchedulesToJson(retained).toString()).apply()
+        }
+        return retained
+    }
+
+    fun dailyScheduleRetentionDays(context: Context): Int =
+        prefs(context).getInt(KEY_DAILY_SCHEDULE_RETENTION_DAYS, 30).coerceIn(0, 90)
+
+    fun saveDailyScheduleRetentionDays(context: Context, days: Int) {
+        prefs(context).edit()
+            .putInt(KEY_DAILY_SCHEDULE_RETENTION_DAYS, days.coerceIn(0, 90))
+            .apply()
     }
 
     fun saveDailySchedule(context: Context, schedule: DailySchedule) {
@@ -60,9 +78,16 @@ object Store {
     }
 
     private fun saveDailySchedules(context: Context, schedules: List<DailySchedule>) {
-        val array = JSONArray()
+        prefs(context).edit()
+            .putString(KEY_DAILY_SCHEDULES, dailySchedulesToJson(schedules).toString())
+            .apply()
+        ReminderScheduler.scheduleNext(context)
+        requestWidgetRefresh(context)
+    }
+
+    private fun dailySchedulesToJson(schedules: List<DailySchedule>) = JSONArray().apply {
         schedules.sortedBy { it.date }.forEach { schedule ->
-            array.put(JSONObject().apply {
+            put(JSONObject().apply {
                 put("date", schedule.date.toString())
                 put("slots", JSONArray().apply {
                     schedule.slots.forEach { slot ->
@@ -76,9 +101,6 @@ object Store {
                 })
             })
         }
-        prefs(context).edit().putString(KEY_DAILY_SCHEDULES, array.toString()).apply()
-        ReminderScheduler.scheduleNext(context)
-        requestWidgetRefresh(context)
     }
 
     private fun dailyScheduleFromJson(json: JSONObject): DailySchedule =
@@ -116,11 +138,14 @@ object Store {
     }
 
     /** Текущее расписание с событиями. Если сохранённый текст вдруг не разбирается — берётся исходное. */
-    fun planner(context: Context): Planner {
+    fun scheduleWeek(context: Context): Map<DayOfWeek, List<Lesson>> {
         var week = ScheduleParser.parse(scheduleText(context)).week
         if (week.isEmpty()) week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
-        return Planner(week, events(context), dailySchedules(context))
+        return week
     }
+
+    fun planner(context: Context): Planner =
+        Planner(scheduleWeek(context), events(context), dailySchedules(context))
 
     private fun toJson(e: CustomEvent) = JSONObject().apply {
         put("id", e.id)
@@ -148,6 +173,8 @@ object Store {
         return palette.copy(
             textScale = preferences.getInt(KEY_WIDGET_TEXT_SCALE, 100) / 100f,
             showLater = preferences.getBoolean(KEY_WIDGET_SHOW_LATER, true),
+            laterCount = preferences.getInt(KEY_WIDGET_LATER_COUNT, 2).coerceIn(1, 2),
+            hideCountdownWhenNotToday = preferences.getBoolean(KEY_WIDGET_HIDE_FUTURE_COUNTDOWN, false),
         )
     }
 
@@ -160,6 +187,8 @@ object Store {
             .putInt(KEY_WIDGET_THEME, paletteIndex)
             .putInt(KEY_WIDGET_TEXT_SCALE, (style.textScale * 100).toInt().coerceIn(80, 140))
             .putBoolean(KEY_WIDGET_SHOW_LATER, style.showLater)
+            .putInt(KEY_WIDGET_LATER_COUNT, style.laterCount.coerceIn(1, 2))
+            .putBoolean(KEY_WIDGET_HIDE_FUTURE_COUNTDOWN, style.hideCountdownWhenNotToday)
             .apply()
     }
 
@@ -256,13 +285,24 @@ object Store {
         require(parsedSchedule.errors.isEmpty() && parsedSchedule.lessonCount > 0) {
             "В резервной копии повреждено обычное расписание."
         }
-        data.optString(KEY_EVENTS, null)?.let { raw ->
-            val array = JSONArray(raw)
-            for (index in 0 until array.length()) fromJson(array.getJSONObject(index))
+        require(!SchoolCalendar.hasWeekendLessons(parsedSchedule.week)) {
+            "В резервной копии есть уроки в субботу или воскресенье."
         }
-        data.optString(KEY_DAILY_SCHEDULES, null)?.let { raw ->
+        val importedEvents = data.optString(KEY_EVENTS, null)?.let { raw ->
             val array = JSONArray(raw)
-            for (index in 0 until array.length()) dailyScheduleFromJson(array.getJSONObject(index))
+            (0 until array.length()).map { fromJson(array.getJSONObject(it)) }
+        }.orEmpty()
+        val importedDailySchedules = data.optString(KEY_DAILY_SCHEDULES, null)?.let { raw ->
+            val array = JSONArray(raw)
+            (0 until array.length()).map { dailyScheduleFromJson(array.getJSONObject(it)) }
+        }.orEmpty()
+        val conflicts = ScheduleConflictValidator.findConflicts(
+            parsedSchedule.week,
+            importedEvents,
+            importedDailySchedules,
+        )
+        require(conflicts.isEmpty()) {
+            "В резервной копии есть пересечения:\n${ScheduleConflictValidator.describe(conflicts)}"
         }
         val editor = prefs(context).edit().clear()
         data.keys().forEach { key ->
@@ -304,7 +344,9 @@ data class WidgetStyle(
     val backgroundStart: Int = 0xFF263B73.toInt(),
     val backgroundEnd: Int = 0xFF14213D.toInt(),
     val textScale: Float = 1.0f,
-    val showLater: Boolean = true
+    val showLater: Boolean = true,
+    val laterCount: Int = 2,
+    val hideCountdownWhenNotToday: Boolean = false,
 ) {
     fun gradient(): Pair<Int, Int> {
         return backgroundStart to backgroundEnd
@@ -315,7 +357,7 @@ data class WidgetStyle(
     }
 
     fun dimTextColor(): Int {
-        return 0xFFDCE3F2.toInt()
+        return 0xFFB7C3D9.toInt()
     }
 
     companion object {

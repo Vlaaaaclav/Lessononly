@@ -81,6 +81,108 @@ data class DailySchedule(
     val slots: List<DailySlot>,
 )
 
+data class SchoolBreak(
+    val name: String,
+    val start: LocalDate,
+    val endInclusive: LocalDate,
+) {
+    operator fun contains(date: LocalDate): Boolean =
+        date >= start && date <= endInclusive
+}
+
+object SchoolCalendar {
+    val breaks = listOf(
+        SchoolBreak("Осенние каникулы", LocalDate.of(2025, 10, 25), LocalDate.of(2025, 11, 2)),
+        SchoolBreak("Зимние каникулы", LocalDate.of(2025, 12, 31), LocalDate.of(2026, 1, 11)),
+        SchoolBreak("Весенние каникулы", LocalDate.of(2026, 3, 28), LocalDate.of(2026, 4, 5)),
+        SchoolBreak("Летние каникулы", LocalDate.of(2026, 5, 27), LocalDate.of(2026, 8, 31)),
+    )
+
+    fun breakOn(date: LocalDate): SchoolBreak? = breaks.firstOrNull { date in it }
+
+    fun isSchoolDay(date: LocalDate): Boolean =
+        date.dayOfWeek != DayOfWeek.SATURDAY &&
+            date.dayOfWeek != DayOfWeek.SUNDAY &&
+            breakOn(date) == null
+
+    fun hasWeekendLessons(week: Map<DayOfWeek, List<Lesson>>): Boolean =
+        week[DayOfWeek.SATURDAY].orEmpty().isNotEmpty() ||
+            week[DayOfWeek.SUNDAY].orEmpty().isNotEmpty()
+}
+
+fun retainDailySchedules(
+    schedules: List<DailySchedule>,
+    today: LocalDate,
+    retentionDays: Int,
+): List<DailySchedule> {
+    val cutoff = today.minusDays(retentionDays.coerceAtLeast(0).toLong())
+    return schedules.filter { !it.date.isBefore(cutoff) }
+}
+
+data class ScheduleConflict(
+    val date: LocalDate,
+    val first: String,
+    val second: String,
+    val start: LocalTime,
+    val end: LocalTime,
+)
+
+object ScheduleConflictValidator {
+    private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+    fun findConflicts(
+        week: Map<DayOfWeek, List<Lesson>>,
+        events: List<CustomEvent>,
+        dailySchedules: List<DailySchedule>,
+    ): List<ScheduleConflict> {
+        val sampleMonday = LocalDate.of(2026, 2, 2)
+        val dates = (0..6).map { sampleMonday.plusDays(it.toLong()) }.toMutableSet()
+        dates += events.mapNotNull { it.date }
+        dates += dailySchedules.map { it.date }
+        val changesByDate = dailySchedules.associateBy { it.date }
+        val conflicts = mutableListOf<ScheduleConflict>()
+
+        dates.sorted().forEach { date ->
+            val regular = if (SchoolCalendar.isSchoolDay(date)) {
+                week[date.dayOfWeek].orEmpty()
+            } else {
+                emptyList()
+            }
+            val changes = changesByDate[date]?.slots?.associateBy { it.number }.orEmpty()
+            val entries = regular.mapIndexedNotNull { index, lesson ->
+                when (val change = changes[index + 1]) {
+                    null -> lesson
+                    else -> change.subject?.let { lesson.copy(subject = it) }
+                }
+            } + events.filter { it.occursOn(date) }.map { it.toLesson() }
+
+            entries.forEachIndexed { index, first ->
+                for (otherIndex in index + 1 until entries.size) {
+                    val second = entries[otherIndex]
+                    val start = maxOf(first.start, second.start)
+                    val end = minOf(first.end, second.end)
+                    if (start < end) {
+                        conflicts += ScheduleConflict(
+                            date = date,
+                            first = first.displayName,
+                            second = second.displayName,
+                            start = start,
+                            end = end,
+                        )
+                    }
+                }
+            }
+        }
+        return conflicts.distinct()
+    }
+
+    fun describe(conflicts: List<ScheduleConflict>): String =
+        conflicts.take(5).joinToString("\n") { conflict ->
+            "${conflict.date.format(dateFormat)} · ${formatTime(conflict.start)}–${formatTime(conflict.end)}: " +
+                "${conflict.first} и ${conflict.second}"
+        } + if (conflicts.size > 5) "\n…и ещё ${conflicts.size - 5}" else ""
+}
+
 data class DailyScheduleParseResult(
     val schedule: DailySchedule?,
     val errors: List<String>,
@@ -164,7 +266,11 @@ class Planner(
     fun weekLessons(day: DayOfWeek): List<Lesson> = week[day] ?: emptyList()
 
     fun lessonsOn(date: LocalDate): List<Lesson> {
-        val regular = week[date.dayOfWeek].orEmpty()
+        val regular = if (SchoolCalendar.isSchoolDay(date)) {
+            week[date.dayOfWeek].orEmpty()
+        } else {
+            emptyList()
+        }
         val changes = dailySchedulesByDate[date]
             ?.slots
             ?.associateBy { it.number }
@@ -198,7 +304,8 @@ class Planner(
             )
         }
 
-        val emptyCurrentSlot = dailySchedulesByDate[today]?.slots
+        val todayChanges = if (SchoolCalendar.isSchoolDay(today)) dailySchedulesByDate[today] else null
+        val emptyCurrentSlot = todayChanges?.slots
             ?.firstOrNull { it.subject == null && time >= it.start && time < it.end }
         if (emptyCurrentSlot != null) {
             val laterToday = todays.filter { it.start >= emptyCurrentSlot.end }
@@ -234,7 +341,7 @@ class Planner(
             if (first != null) {
                 if (offset == 0) {
                     val periods = todays.map { it.start to it.end } +
-                        dailySchedulesByDate[today]?.slots.orEmpty()
+                        todayChanges?.slots.orEmpty()
                             .filter { it.subject == null }
                             .map { it.start to it.end }
                     val previousEnd = periods.map { it.second }
@@ -275,9 +382,10 @@ class Planner(
     fun nextRefresh(now: LocalDateTime): LocalDateTime {
         val today = now.toLocalDate()
         val midnight = today.plusDays(1).atStartOfDay()
+        val todayChanges = if (SchoolCalendar.isSchoolDay(today)) dailySchedulesByDate[today] else null
         val boundaries = (
             lessonsOn(today).flatMap { listOf(it.start, it.end) } +
-                dailySchedulesByDate[today]?.slots.orEmpty().flatMap { listOf(it.start, it.end) }
+                todayChanges?.slots.orEmpty().flatMap { listOf(it.start, it.end) }
             ).map { today.atTime(it) }
             .filter { it.isAfter(now) }
         return (boundaries + midnight)

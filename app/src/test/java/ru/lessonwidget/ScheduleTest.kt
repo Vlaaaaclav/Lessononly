@@ -209,4 +209,108 @@ class ScheduleTest {
             planner.nextRefresh(LocalDateTime.of(2026, 12, 2, 7, 30)),
         )
     }
+
+    @Test
+    fun schoolBreaksSuppressRegularLessonsButKeepCustomEvents() {
+        val mondayInAutumnBreak = LocalDate.of(2025, 10, 27)
+        val planner = Planner(
+            ScheduleParser.parse(Schedule.DEFAULT_TEXT).week,
+            listOf(
+                CustomEvent(
+                    "autumn-olympiad",
+                    "Олимпиада",
+                    LocalTime.of(10, 0),
+                    LocalTime.of(11, 0),
+                    mondayInAutumnBreak,
+                    null,
+                ),
+            ),
+        )
+
+        assertTrue(planner.lessonsOn(mondayInAutumnBreak).none { !it.isEvent })
+        assertEquals(listOf("Олимпиада"), planner.lessonsOn(mondayInAutumnBreak).map { it.subject })
+        assertEquals(LocalDate.of(2025, 10, 25), SchoolCalendar.breakOn(LocalDate.of(2025, 10, 25))?.start)
+        assertEquals(LocalDate.of(2025, 11, 2), SchoolCalendar.breakOn(LocalDate.of(2025, 11, 2))?.endInclusive)
+        assertEquals(null, SchoolCalendar.breakOn(LocalDate.of(2025, 11, 3)))
+    }
+
+    @Test
+    fun weekendsSuppressRegularLessonsButKeepCustomEvents() {
+        val saturday = LocalDate.of(2026, 2, 7)
+        val planner = Planner(
+            mapOf(DayOfWeek.SATURDAY to listOf(Lesson("Математика", LocalTime.of(8, 0), LocalTime.of(8, 40)))),
+            listOf(
+                CustomEvent(
+                    "weekend-event",
+                    "Олимпиада",
+                    LocalTime.of(10, 0),
+                    LocalTime.of(11, 0),
+                    saturday,
+                    null,
+                ),
+            ),
+        )
+
+        assertEquals(listOf("Олимпиада"), planner.lessonsOn(saturday).map { it.subject })
+    }
+
+    @Test
+    fun schoolCalendarContainsAllRequested2025And2026Periods() {
+        assertEquals(
+            listOf(
+                LocalDate.of(2025, 10, 25) to LocalDate.of(2025, 11, 2),
+                LocalDate.of(2025, 12, 31) to LocalDate.of(2026, 1, 11),
+                LocalDate.of(2026, 3, 28) to LocalDate.of(2026, 4, 5),
+                LocalDate.of(2026, 5, 27) to LocalDate.of(2026, 8, 31),
+            ),
+            SchoolCalendar.breaks.map { it.start to it.endInclusive },
+        )
+    }
+
+    @Test
+    fun conflictValidatorUsesHalfOpenIntervalsAndWeeklyOccurrences() {
+        val week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
+        val overlap = weekly("Консультация", DayOfWeek.TUESDAY, LocalTime.of(8, 20), LocalTime.of(8, 30))
+        val adjacent = weekly("Консультация", DayOfWeek.TUESDAY, LocalTime.of(8, 40), LocalTime.of(8, 50))
+
+        assertTrue(ScheduleConflictValidator.findConflicts(week, listOf(overlap), emptyList()).isNotEmpty())
+        assertTrue(ScheduleConflictValidator.findConflicts(week, listOf(adjacent), emptyList()).isEmpty())
+    }
+
+    @Test
+    fun conflictValidatorAppliesOneDayChangesBeforeCheckingEvents() {
+        val week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
+        val date = LocalDate.of(2026, 2, 3)
+        val event = CustomEvent(
+            "one-off",
+            "Консультация",
+            LocalTime.of(8, 20),
+            LocalTime.of(8, 30),
+            date,
+            null,
+        )
+        val change = DailySchedule(
+            date,
+            listOf(DailySlot(1, LocalTime.of(8, 0), LocalTime.of(8, 40), "Химия")),
+        )
+
+        val conflicts = ScheduleConflictValidator.findConflicts(week, listOf(event), listOf(change))
+
+        assertEquals(date, conflicts.single().date)
+        assertEquals("Химия", conflicts.single().first)
+    }
+
+    @Test
+    fun retentionKeepsConfiguredAgeAndRemovesOlderChanges() {
+        val today = LocalDate.of(2026, 2, 10)
+        val schedules = listOf(today, today.minusDays(7), today.minusDays(8)).map { date ->
+            DailySchedule(date, emptyList())
+        }
+
+        assertEquals(
+            listOf(today, today.minusDays(7)),
+            retainDailySchedules(schedules, today, 7).map { it.date },
+        )
+        assertEquals(listOf(today), retainDailySchedules(schedules, today, 0).map { it.date })
+    }
 }
