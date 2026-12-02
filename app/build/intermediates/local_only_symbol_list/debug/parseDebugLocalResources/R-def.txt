@@ -1,0 +1,21 @@
+R_DEF: Internal format may change without notice
+local
+drawable ic_launcher_bg
+drawable ic_launcher_fg
+drawable lessonly_icon
+drawable widget_bg
+mipmap ic_launcher
+string app_name
+string backup_error
+string backup_processing_error
+string event_date
+string event_end
+string event_start
+string file_read_error
+string lesson_number
+string unknown_error
+string widget_description
+string widget_text_size
+style AppThemeDark
+style AppThemeLight
+xml lesson_widget_info

@@ -1,0 +1,43 @@
+{
+    "logs": [
+        {
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-25:/values-es/values-es.xml",
+            "map": [
+                {
+                    "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/063934813fa9a491246ea2179060a3ac/transformed/glance-appwidget-1.1.1/res/values-es/values-es.xml",
+                    "from": {
+                        "startLines": "2,3,4",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,246,365",
+                        "endColumns": "190,118,131",
+                        "endOffsets": "241,360,492"
+                    },
+                    "to": {
+                        "startLines": "9,10,11",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "787,978,1097",
+                        "endColumns": "190,118,131",
+                        "endOffsets": "973,1092,1224"
+                    }
+                },
+                {
+                    "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/fa878627c27074b90ee4432ac9a17c8a/transformed/core-1.15.0/res/values-es/values-es.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,154,256,356,454,561,667,787",
+                        "endColumns": "98,101,99,97,106,105,119,100",
+                        "endOffsets": "149,251,351,449,556,662,782,883"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,12",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,154,256,356,454,561,667,1229",
+                        "endColumns": "98,101,99,97,106,105,119,100",
+                        "endOffsets": "149,251,351,449,556,662,782,1325"
+                    }
+                }
+            ]
+        }
+    ]
+}

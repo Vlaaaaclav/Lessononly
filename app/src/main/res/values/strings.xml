@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lessonly</string>
+    <string name="widget_description">Следующий урок и ближайшие после него</string>
+    <string name="lesson_number">Урок %1$d</string>
+    <string name="file_read_error">Не удалось прочитать файл: %1$s</string>
+    <string name="unknown_error">неизвестная ошибка</string>
+    <string name="event_date">Дата: %1$s (%2$s)</string>
+    <string name="event_start">Начало: %1$s</string>
+    <string name="event_end">Конец: %1$s</string>
+    <string name="widget_text_size">Размер текста: %1$d%%</string>
+    <string name="backup_error">Ошибка: %1$s</string>
+    <string name="backup_processing_error">не удалось обработать файл</string>
+</resources>
