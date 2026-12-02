@@ -20,6 +20,7 @@ id widget_later_second
 id widget_lesson_name
 id widget_lesson_time
 id widget_root
+id widget_today_status
 layout widget_lesson
 mipmap ic_launcher
 string app_name

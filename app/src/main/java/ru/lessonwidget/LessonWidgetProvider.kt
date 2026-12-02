@@ -113,6 +113,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.widget_countdown_label, style.dimTextColor())
             views.setTextColor(R.id.widget_countdown, style.dimTextColor())
             views.setTextColor(R.id.widget_day, style.dimTextColor())
+            views.setTextColor(R.id.widget_today_status, AppAppearance.accents[appearance.accentIndex])
             views.setTextColor(R.id.widget_later_heading, style.dimTextColor())
             views.setTextColor(R.id.widget_later_first, style.textColor())
             views.setTextColor(R.id.widget_later_second, style.textColor())
@@ -132,7 +133,8 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 R.id.widget_lesson_name,
                 when {
                     state.isBreak -> context.getString(R.string.widget_break_title)
-                    else -> primary?.displayName ?: context.getString(R.string.widget_no_lessons)
+                    else -> primary?.displayName ?: state.todayReasonText
+                        ?: context.getString(R.string.widget_no_lessons)
                 },
             )
             views.setTextViewText(
@@ -144,8 +146,10 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 },
             )
             val primaryDate = primaryDate(planner, primary, state, now)
-            val hasDailyChange = primaryDate != null &&
-                Store.dailySchedules(context).any { it.date == primaryDate }
+            val dailySchedules = Store.dailySchedules(context)
+            val hasDailyChange = primaryDate != null && dailySchedules.any { it.date == primaryDate }
+            val hasTodayDailyChange = SchoolCalendar.isSchoolDay(now.toLocalDate()) &&
+                dailySchedules.any { it.date == now.toLocalDate() }
             views.setTextViewText(
                 R.id.widget_day,
                 if (hasDailyChange && primaryDate != null) {
@@ -154,8 +158,19 @@ class LessonWidgetProvider : AppWidgetProvider() {
                     state.dayLabel
                 },
             )
+            val todayStatus = listOfNotNull(
+                state.todayReasonText.takeIf { primary != null },
+                if (hasTodayDailyChange) "Разовое расписание сегодня" else null,
+            ).joinToString(" · ")
+            views.setTextViewText(R.id.widget_today_status, todayStatus)
+            val showTodayStatus = todayStatus.isNotEmpty() &&
+                (heightDp >= 125 || primary == null)
+            views.setViewVisibility(
+                R.id.widget_today_status,
+                if (showTodayStatus) android.view.View.VISIBLE else android.view.View.GONE,
+            )
             val isToday = primaryDate == now.toLocalDate()
-            val showCountdownLabel = primary != null &&
+            val showCountdownLabel = primary != null && heightDp >= 100 &&
                 !(style.hideCountdownWhenNotToday && !isToday)
             if (showCountdownLabel) {
                 views.setTextViewText(
@@ -186,11 +201,11 @@ class LessonWidgetProvider : AppWidgetProvider() {
             views.setChronometerCountDown(R.id.widget_countdown, true)
             views.setChronometer(R.id.widget_countdown, base, null, true)
 
-            val laterLessons = state.later.take(style.laterCount)
-            val hasRoomForLater = widthDp >= 250 && heightDp >= 110
+            val laterCount = adaptiveLaterCount(widthDp, heightDp, style.laterCount, style.showLater)
+            val laterLessons = state.later.take(laterCount)
+            val hasRoomForLater = laterCount > 0
             val showLater = laterLessons.isNotEmpty() &&
-                hasRoomForLater &&
-                style.showLater
+                hasRoomForLater
             views.setViewVisibility(
                 R.id.widget_later_block,
                 if (showLater) android.view.View.VISIBLE else android.view.View.GONE,
@@ -209,7 +224,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
             )
             views.setViewVisibility(
                 R.id.widget_later_second,
-                if (laterLessons.size > 1 && heightDp >= 145) android.view.View.VISIBLE else android.view.View.GONE,
+                if (laterLessons.size > 1) android.view.View.VISIBLE else android.view.View.GONE,
             )
 
             val sizeScale = when {
@@ -234,6 +249,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_countdown_label, android.util.TypedValue.COMPLEX_UNIT_SP, 11f * scale)
             views.setTextViewTextSize(R.id.widget_countdown, android.util.TypedValue.COMPLEX_UNIT_SP, 16f * scale)
             views.setTextViewTextSize(R.id.widget_day, android.util.TypedValue.COMPLEX_UNIT_SP, 11f * scale)
+            views.setTextViewTextSize(R.id.widget_today_status, android.util.TypedValue.COMPLEX_UNIT_SP, 10f * scale)
             views.setTextViewTextSize(R.id.widget_later_heading, android.util.TypedValue.COMPLEX_UNIT_SP, 10f * scale)
             views.setTextViewTextSize(R.id.widget_later_first, android.util.TypedValue.COMPLEX_UNIT_SP, 12f * scale)
             views.setTextViewTextSize(R.id.widget_later_second, android.util.TypedValue.COMPLEX_UNIT_SP, 12f * scale)

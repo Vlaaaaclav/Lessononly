@@ -56,6 +56,7 @@ class ScheduleTest {
         val st = planner.compute(at(1, 15, 0))
         assertEquals("Алгебра", st.primary?.subject)
         assertEquals("Завтра", st.dayLabel)
+        assertEquals(TodayReason.LESSONS_FINISHED, st.todayReason)
     }
 
     @Test
@@ -70,6 +71,27 @@ class ScheduleTest {
         val st = planner.compute(at(5, 12, 0))
         assertEquals("Разговоры о важном", st.primary?.subject)
         assertEquals("В понедельник", st.dayLabel)
+        assertEquals(TodayReason.WEEKEND, st.todayReason)
+    }
+
+    @Test
+    fun holidayExplainsWhyThereAreNoLessonsToday() {
+        val now = LocalDateTime.of(2025, 10, 27, 12, 0)
+        val state = planner.compute(now)
+
+        assertEquals("Разговоры о важном", state.primary?.subject)
+        assertEquals(TodayReason.HOLIDAY, state.todayReason)
+        assertEquals("Осенние каникулы", state.todayReasonText)
+    }
+
+    @Test
+    fun emptyScheduleHasAnExplicitReason() {
+        val emptyPlanner = Planner(emptyMap(), emptyList())
+        val state = emptyPlanner.compute(LocalDateTime.of(2026, 12, 2, 12, 0))
+
+        assertEquals(null, state.primary)
+        assertEquals(TodayReason.NO_LESSONS, state.todayReason)
+        assertEquals("На сегодня нет уроков", state.todayReasonText)
     }
 
     @Test
@@ -108,6 +130,23 @@ class ScheduleTest {
     @Test
     fun nextRefresh_onWeekendIsMidnight() {
         assertEquals(at(6, 0, 0), planner.nextRefresh(at(5, 10, 0)))
+    }
+
+    @Test
+    fun nextRefresh_crossesMidnightToTheNextDate() {
+        val now = LocalDateTime.of(2026, 12, 4, 23, 59)
+
+        assertEquals(LocalDateTime.of(2026, 12, 5, 0, 0), planner.nextRefresh(now))
+    }
+
+    @Test
+    fun scheduleParserRejectsLessonsThatEndAtOrAfterMidnight() {
+        val result = ScheduleParser.parse(
+            "Понедельник\n23:50-00:10 — Поздний урок\n23:50-23:50 — Нулевой урок",
+        )
+
+        assertTrue(result.errors.any { it.contains("конец не позже начала") })
+        assertEquals(0, result.lessonCount)
     }
 
     // ---- пользовательские события ----
@@ -312,5 +351,14 @@ class ScheduleTest {
             retainDailySchedules(schedules, today, 7).map { it.date },
         )
         assertEquals(listOf(today), retainDailySchedules(schedules, today, 0).map { it.date })
+    }
+
+    @Test
+    fun widgetShowsMoreUpcomingLessonsOnlyWhenThereIsRoom() {
+        assertEquals(0, adaptiveLaterCount(240, 120, configuredCount = 2, enabled = true))
+        assertEquals(1, adaptiveLaterCount(280, 140, configuredCount = 2, enabled = true))
+        assertEquals(2, adaptiveLaterCount(360, 180, configuredCount = 2, enabled = true))
+        assertEquals(1, adaptiveLaterCount(360, 180, configuredCount = 1, enabled = true))
+        assertEquals(0, adaptiveLaterCount(360, 180, configuredCount = 2, enabled = false))
     }
 }

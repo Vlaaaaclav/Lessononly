@@ -4,6 +4,10 @@
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/layout/widget_lesson.xml"
     },
     {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_ic_launcher_bg.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/ic_launcher_bg.xml"
+    },
+    {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/xml_lesson_widget_info.xml.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/xml/lesson_widget_info.xml"
     },
@@ -22,14 +26,6 @@
     {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_widget_bg.xml.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/widget_bg.xml"
-    },
-    {
-        "merged": "ru.lessonwidget.app-debug-12:/xml_lesson_widget_info.xml.flat",
-        "source": "ru.lessonwidget.app-main-14:/xml/lesson_widget_info.xml"
-    },
-    {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_ic_launcher_bg.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/ic_launcher_bg.xml"
     },
     {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_widget_bg_sunset.xml.flat",
