@@ -1,46 +1,42 @@
 [
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/layout_widget_lesson.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/layout/widget_lesson.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_ic_launcher_bg.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/ic_launcher_bg.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/layout_widget_lesson.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/layout/widget_lesson.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/xml_lesson_widget_info.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/xml/lesson_widget_info.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg_sunset.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg_sunset.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_ic_launcher_fg.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/ic_launcher_fg.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable-nodpi_lessonly_icon.png.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable-nodpi/lessonly_icon.png"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg_amethyst.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg_amethyst.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable-nodpi_lessonly_icon.png.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable-nodpi/lessonly_icon.png"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg_forest.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg_forest.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_widget_bg.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/widget_bg.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable_ic_launcher_fg.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable/ic_launcher_fg.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_widget_bg_sunset.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/widget_bg_sunset.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-12:/layout_widget_lesson.xml.flat",
-        "source": "ru.lessonwidget.app-main-14:/layout/widget_lesson.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/xml_lesson_widget_info.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/xml/lesson_widget_info.xml"
     },
     {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_widget_bg_amethyst.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/widget_bg_amethyst.xml"
-    },
-    {
-        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-12:/drawable_widget_bg_forest.xml.flat",
-        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-14:/drawable/widget_bg_forest.xml"
+        "merged": "ru.lessonwidget.app-debug-19:/drawable_ic_launcher_bg.xml.flat",
+        "source": "ru.lessonwidget.app-main-21:/drawable/ic_launcher_bg.xml"
     }
 ]

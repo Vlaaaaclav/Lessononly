@@ -37,12 +37,16 @@ object ReminderScheduler {
         val now = LocalDateTime.now()
         val today = now.toLocalDate()
         val events = Store.events(context)
-        val lastOneTimeEventDay = (events.mapNotNull { it.date } + Store.dailySchedules(context).map { it.date })
+        val lastRelevantDay = (
+            events.flatMap { event ->
+                listOfNotNull(event.date, event.repeatFrom) + event.excludedDates
+            } + Store.dailySchedules(context).map { it.date }
+            )
             .filter { !it.isBefore(today) }
             .maxOrNull()
         val daysToSearch = maxOf(
-            8L,
-            lastOneTimeEventDay?.toEpochDay()?.minus(today.toEpochDay())?.plus(1) ?: 0L,
+            40L,
+            lastRelevantDay?.toEpochDay()?.minus(today.toEpochDay())?.plus(1) ?: 0L,
         )
         val planner = Store.planner(context)
         val next = (0L..daysToSearch)

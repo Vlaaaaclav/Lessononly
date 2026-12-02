@@ -76,6 +76,11 @@
             android:name="ru.lessonwidget.LessonReminderReceiver"
             android:exported="false" />
 
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            android:directBootAware="true"
+            android:exported="false" />
+
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="ru.lessonwidget.androidx-startup"
