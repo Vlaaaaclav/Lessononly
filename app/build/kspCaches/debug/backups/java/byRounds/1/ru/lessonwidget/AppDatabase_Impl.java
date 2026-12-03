@@ -31,15 +31,17 @@ public final class AppDatabase_Impl extends AppDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(2) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(6) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `schedule` (`id` INTEGER NOT NULL, `text` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `events` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `start` TEXT NOT NULL, `end` TEXT NOT NULL, `date` TEXT, `weekday` TEXT, `repeatFrequency` TEXT NOT NULL DEFAULT 'ONCE', `repeatWeekdays` TEXT NOT NULL, `repeatFrom` TEXT, `repeatUntil` TEXT, `excludedDates` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `daily_schedules` (`date` TEXT NOT NULL, `slotsJson` TEXT NOT NULL, PRIMARY KEY(`date`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `change_history` (`id` INTEGER NOT NULL, `snapshotJson` TEXT NOT NULL, PRIMARY KEY(`id`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `netschool_cache` (`category` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`category`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `local_schedule_plan` (`id` INTEGER NOT NULL, `payloadJson` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f9cb2a39d68dc33a653329792c47df00')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5ba448cba03bdaa1272f6bf03111f591')");
       }
 
       @Override
@@ -48,6 +50,8 @@ public final class AppDatabase_Impl extends AppDatabase {
         db.execSQL("DROP TABLE IF EXISTS `events`");
         db.execSQL("DROP TABLE IF EXISTS `daily_schedules`");
         db.execSQL("DROP TABLE IF EXISTS `change_history`");
+        db.execSQL("DROP TABLE IF EXISTS `netschool_cache`");
+        db.execSQL("DROP TABLE IF EXISTS `local_schedule_plan`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -148,9 +152,34 @@ public final class AppDatabase_Impl extends AppDatabase {
                   + " Expected:\n" + _infoChangeHistory + "\n"
                   + " Found:\n" + _existingChangeHistory);
         }
+        final HashMap<String, TableInfo.Column> _columnsNetschoolCache = new HashMap<String, TableInfo.Column>(3);
+        _columnsNetschoolCache.put("category", new TableInfo.Column("category", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNetschoolCache.put("payloadJson", new TableInfo.Column("payloadJson", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsNetschoolCache.put("updatedAt", new TableInfo.Column("updatedAt", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysNetschoolCache = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesNetschoolCache = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoNetschoolCache = new TableInfo("netschool_cache", _columnsNetschoolCache, _foreignKeysNetschoolCache, _indicesNetschoolCache);
+        final TableInfo _existingNetschoolCache = TableInfo.read(db, "netschool_cache");
+        if (!_infoNetschoolCache.equals(_existingNetschoolCache)) {
+          return new RoomOpenHelper.ValidationResult(false, "netschool_cache(ru.lessonwidget.NetSchoolCacheEntity).\n"
+                  + " Expected:\n" + _infoNetschoolCache + "\n"
+                  + " Found:\n" + _existingNetschoolCache);
+        }
+        final HashMap<String, TableInfo.Column> _columnsLocalSchedulePlan = new HashMap<String, TableInfo.Column>(2);
+        _columnsLocalSchedulePlan.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsLocalSchedulePlan.put("payloadJson", new TableInfo.Column("payloadJson", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysLocalSchedulePlan = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesLocalSchedulePlan = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoLocalSchedulePlan = new TableInfo("local_schedule_plan", _columnsLocalSchedulePlan, _foreignKeysLocalSchedulePlan, _indicesLocalSchedulePlan);
+        final TableInfo _existingLocalSchedulePlan = TableInfo.read(db, "local_schedule_plan");
+        if (!_infoLocalSchedulePlan.equals(_existingLocalSchedulePlan)) {
+          return new RoomOpenHelper.ValidationResult(false, "local_schedule_plan(ru.lessonwidget.LocalSchedulePlanEntity).\n"
+                  + " Expected:\n" + _infoLocalSchedulePlan + "\n"
+                  + " Found:\n" + _existingLocalSchedulePlan);
+        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "f9cb2a39d68dc33a653329792c47df00", "00a23fabe25b705205ca3db26bd90c7f");
+    }, "5ba448cba03bdaa1272f6bf03111f591", "f32a0a027bf669282b023e00b8d84da1");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -161,7 +190,7 @@ public final class AppDatabase_Impl extends AppDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "schedule","events","daily_schedules","change_history");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "schedule","events","daily_schedules","change_history","netschool_cache","local_schedule_plan");
   }
 
   @Override
@@ -174,6 +203,8 @@ public final class AppDatabase_Impl extends AppDatabase {
       _db.execSQL("DELETE FROM `events`");
       _db.execSQL("DELETE FROM `daily_schedules`");
       _db.execSQL("DELETE FROM `change_history`");
+      _db.execSQL("DELETE FROM `netschool_cache`");
+      _db.execSQL("DELETE FROM `local_schedule_plan`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();

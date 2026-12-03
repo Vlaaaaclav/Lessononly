@@ -2,7 +2,6 @@ package ru.lessonwidget
 
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.text.InputType
 import android.view.Gravity
@@ -54,7 +53,7 @@ class ScheduleEditActivity : ThemedActivity() {
         val initialText = Store.scheduleText(this)
         val parsed = ScheduleParser.parse(initialText)
 
-        showScreen { root ->
+        showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
                     "Обычное расписание",
@@ -102,14 +101,11 @@ class ScheduleEditActivity : ThemedActivity() {
                     13f,
                 ),
             )
-            input = EditText(this).apply {
+            input = inputField("", multiline = true).apply {
                 gravity = Gravity.TOP or Gravity.START
                 minLines = 12
                 textSize = 14f
                 typeface = Typeface.MONOSPACE
-                setTextColor(uiText())
-                setHintTextColor(uiMutedText())
-                backgroundTintList = ColorStateList.valueOf(uiAccent())
                 inputType = InputType.TYPE_CLASS_TEXT or
                     InputType.TYPE_TEXT_FLAG_MULTI_LINE or
                     InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -119,7 +115,7 @@ class ScheduleEditActivity : ThemedActivity() {
                 ).apply { topMargin = dp(8) }
             }
             textCard.addView(input)
-            errorView = label("", 13f, topDp = 8).apply { setTextColor(0xFFFF9AA8.toInt()) }
+            errorView = label("", 13f, topDp = 8).apply { setTextColor(uiError()) }
             textCard.addView(errorView)
             textEditor.addView(textCard)
             textEditor.addView(actionButton("Загрузить из файла (.txt)") { pickFile() })
@@ -210,10 +206,16 @@ class ScheduleEditActivity : ThemedActivity() {
             tableValidation.text = ""
             return
         }
-        dayLessons.forEachIndexed { index, fields ->
+        var numberedLesson = 0
+        dayLessons.forEach { fields ->
+            val subject = fields.subject.text.toString().trim()
             fields.container.apply {
                 val heading = findViewWithTag<TextView>("lesson_number")
-                heading?.text = getString(R.string.lesson_number, index + 1)
+                heading?.text = when {
+                    subject.equals("Линейка", ignoreCase = true) -> "Линейка"
+                    subject.startsWith("0.") -> "Нулевой урок"
+                    else -> getString(R.string.lesson_number, ++numberedLesson)
+                }
             }
             rowsContainer.addView(fields.container)
         }
@@ -240,13 +242,9 @@ class ScheduleEditActivity : ThemedActivity() {
         times.addView(end, weightedParams())
         row.addView(times)
 
-        val subject = EditText(this).apply {
-            hint = "Название предмета"
+        val subject = inputField("Название предмета").apply {
             setText(lesson?.subject.orEmpty())
             textSize = 15f
-            setTextColor(uiText())
-            setHintTextColor(uiMutedText())
-            backgroundTintList = ColorStateList.valueOf(uiAccent())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -279,14 +277,10 @@ class ScheduleEditActivity : ThemedActivity() {
         return fields
     }
 
-    private fun timeInput(value: String) = EditText(this).apply {
-        hint = "чч:мм"
+    private fun timeInput(value: String) = inputField("чч:мм").apply {
         setText(value)
         textSize = 15f
         gravity = Gravity.CENTER
-        setTextColor(uiText())
-        setHintTextColor(uiMutedText())
-        backgroundTintList = ColorStateList.valueOf(uiAccent())
         inputType = InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_TIME
         layoutParams = weightedParams()
     }
@@ -379,7 +373,7 @@ class ScheduleEditActivity : ThemedActivity() {
             entries.isNotEmpty() -> "Время уроков не пересекается."
             else -> ""
         }
-        tableValidation.setTextColor(if (issues.isNotEmpty()) 0xFFFF9AA8.toInt() else uiMutedText())
+        tableValidation.setTextColor(if (issues.isNotEmpty()) uiError() else uiMutedText())
     }
 
     private fun parseTime(value: String): LocalTime? {
@@ -434,7 +428,7 @@ class ScheduleEditActivity : ThemedActivity() {
                     invalidDuration -> "Окончание урока должно быть позже начала; уроки через полночь не поддерживаются."
                     else -> "Для каждого урока нужны корректное время и название."
                 }
-                tableValidation.setTextColor(0xFFFF9AA8.toInt())
+                tableValidation.setTextColor(uiError())
                 return
             }
         }

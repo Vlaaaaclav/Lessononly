@@ -10,10 +10,12 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import android.Manifest
 import android.content.pm.PackageManager
+import org.json.JSONException
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -21,6 +23,7 @@ object ReminderScheduler {
     private const val REQUEST_CODE = 301
     private const val NOTIFICATION_ID = 302
     private const val ACTION_REMINDER = "ru.lessonwidget.ACTION_LESSON_REMINDER"
+    private const val TAG = "ReminderScheduler"
 
     fun scheduleNext(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -83,7 +86,7 @@ object ReminderScheduler {
         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, notificationPendingIntent)
     }
 
-    fun show(context: Context, title: String, start: String, end: String) {
+    fun show(context: Context, title: String, start: String, end: String, isEvent: Boolean = false) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -125,6 +128,16 @@ object ReminderScheduler {
                 } else null)
                 .build(),
         )
+        try {
+            Store.recordNotification(context, title, start, end, isEvent)
+        } catch (error: JSONException) {
+            Log.e(TAG, "Failed to write notification history", error)
+        }
+    }
+
+    fun clearCurrentNotification(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(NOTIFICATION_ID)
     }
 
     internal const val EXTRA_TITLE = "title"
@@ -143,6 +156,7 @@ class LessonReminderReceiver : BroadcastReceiver() {
                     title,
                     intent.getStringExtra(ReminderScheduler.EXTRA_START).orEmpty(),
                     intent.getStringExtra(ReminderScheduler.EXTRA_END).orEmpty(),
+                    intent.getBooleanExtra(ReminderScheduler.EXTRA_IS_EVENT, false),
                 )
             }
         }

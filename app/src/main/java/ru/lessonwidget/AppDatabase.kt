@@ -20,10 +20,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeParseException
 
 @Entity(tableName = "schedule")
 data class ScheduleEntity(
@@ -56,6 +58,19 @@ data class DailyScheduleEntity(
 data class ChangeHistoryEntity(
     @PrimaryKey val id: Int = 0,
     val snapshotJson: String,
+)
+
+@Entity(tableName = "netschool_cache")
+data class NetSchoolCacheEntity(
+    @PrimaryKey val category: String,
+    val payloadJson: String,
+    val updatedAt: Long,
+)
+
+@Entity(tableName = "local_schedule_plan")
+data class LocalSchedulePlanEntity(
+    @PrimaryKey val id: Int = 0,
+    val payloadJson: String,
 )
 
 @Dao
@@ -92,6 +107,21 @@ interface LessonDao {
 
     @Query("DELETE FROM change_history")
     suspend fun clearHistory()
+
+    @Query("SELECT * FROM netschool_cache WHERE category = :category")
+    suspend fun getNetSchoolCache(category: String): NetSchoolCacheEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putNetSchoolCache(cache: NetSchoolCacheEntity)
+
+    @Query("SELECT * FROM local_schedule_plan WHERE id = 0")
+    suspend fun getLocalSchedulePlan(): LocalSchedulePlanEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putLocalSchedulePlan(plan: LocalSchedulePlanEntity)
+
+    @Query("DELETE FROM local_schedule_plan")
+    suspend fun clearLocalSchedulePlan()
 }
 
 @Database(
@@ -100,8 +130,10 @@ interface LessonDao {
         EventEntity::class,
         DailyScheduleEntity::class,
         ChangeHistoryEntity::class,
+        NetSchoolCacheEntity::class,
+        LocalSchedulePlanEntity::class,
     ],
-    version = 2,
+    version = 6,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -117,7 +149,13 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "lessonly.db",
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6,
+                ).build().also { instance = it }
             }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -126,6 +164,54 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL(
                     "UPDATE events SET repeatFrequency = 'WEEKLY' " +
                         "WHERE weekday IS NOT NULL OR repeatWeekdays != ''",
+                )
+            }
+        }
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val oldSchedule = db.query("SELECT text FROM schedule WHERE id = 0").use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+                if (oldSchedule != null) {
+                    db.execSQL(
+                        "UPDATE schedule SET text = ? WHERE id = 0",
+                        arrayOf(Schedule.synchronizeBellTimes(oldSchedule)),
+                    )
+                }
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val oldSchedule = db.query("SELECT text FROM schedule WHERE id = 0").use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+                if (oldSchedule != null) {
+                    db.execSQL(
+                        "UPDATE schedule SET text = ? WHERE id = 0",
+                        arrayOf(Schedule.synchronizeBellTimes(oldSchedule)),
+                    )
+                }
+            }
+        }
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS netschool_cache (" +
+                        "category TEXT PRIMARY KEY NOT NULL, " +
+                        "payloadJson TEXT NOT NULL, " +
+                        "updatedAt INTEGER NOT NULL)",
+                )
+            }
+        }
+
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS local_schedule_plan (" +
+                        "id INTEGER PRIMARY KEY NOT NULL, " +
+                        "payloadJson TEXT NOT NULL)",
                 )
             }
         }
@@ -146,11 +232,15 @@ object DatabaseStore {
     private var eventsCache: List<CustomEvent>? = null
     @Volatile
     private var dailySchedulesCache: List<DailySchedule>? = null
+    @Volatile
+    private var localSchedulePlanCache: LocalSchedulePlan? = null
 
     private suspend fun initialize(context: Context, dao: LessonDao) {
         if (dao.getSchedule() != null) return
         val legacy = context.applicationContext.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE)
-        val schedule = legacy.getString(KEY_SCHEDULE, Schedule.DEFAULT_TEXT) ?: Schedule.DEFAULT_TEXT
+        val schedule = legacy.getString(KEY_SCHEDULE, Schedule.DEFAULT_TEXT)
+            ?.let(Schedule::synchronizeBellTimes)
+            ?: Schedule.DEFAULT_TEXT
         val events = legacy.getString(KEY_EVENTS, null)?.let(::parseLegacyEvents).orEmpty()
         val dailySchedules = legacy.getString(KEY_DAILY_SCHEDULES, null)?.let(::parseLegacyDailySchedules).orEmpty()
         dao.putSchedule(ScheduleEntity(text = schedule))
@@ -188,8 +278,72 @@ object DatabaseStore {
     }
 
     fun saveScheduleText(context: Context, text: String) {
-        write(context) { it.putSchedule(ScheduleEntity(text = text)) }
+        write(context) {
+            it.putSchedule(ScheduleEntity(text = text))
+            it.clearLocalSchedulePlan()
+        }
         scheduleCache = text
+        localSchedulePlanCache = null
+    }
+
+    fun localSchedulePlan(context: Context): LocalSchedulePlan {
+        localSchedulePlanCache?.let { return it }
+        return write(context) { dao ->
+            val stored = dao.getLocalSchedulePlan()
+            val parsed = try {
+                stored?.payloadJson?.toLocalSchedulePlan()
+            } catch (error: JSONException) {
+                android.util.Log.w("LocalSchedulePlan", "Saved schedule JSON is invalid; rebuilding from legacy schedule.", error)
+                null
+            } catch (error: DateTimeParseException) {
+                android.util.Log.w("LocalSchedulePlan", "Saved schedule time is invalid; rebuilding from legacy schedule.", error)
+                null
+            } catch (error: IllegalArgumentException) {
+                android.util.Log.w("LocalSchedulePlan", "Saved schedule values are invalid; rebuilding from legacy schedule.", error)
+                null
+            }
+            val validationError = parsed?.validationError()
+            if (parsed != null && validationError == null) {
+                parsed
+            } else {
+                if (validationError != null) {
+                    android.util.Log.w(
+                        "LocalSchedulePlan",
+                        "Saved schedule plan failed validation; rebuilding from legacy schedule: $validationError",
+                    )
+                }
+                if (stored != null) dao.clearLocalSchedulePlan()
+                val text = dao.getSchedule()?.text ?: Schedule.DEFAULT_TEXT
+                val parsed = ScheduleParser.parse(text)
+                val week = if (parsed.errors.isEmpty() && parsed.lessonCount > 0) {
+                    parsed.week
+                } else {
+                    ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
+                }
+                LocalSchedulePlan.fromWeek(week).also { plan ->
+                    dao.putLocalSchedulePlan(LocalSchedulePlanEntity(payloadJson = plan.toJson().toString()))
+                }
+            }
+        }.also { localSchedulePlanCache = it }
+    }
+
+    fun saveLocalSchedulePlan(context: Context, plan: LocalSchedulePlan) {
+        require(plan.validationError() == null) { plan.validationError() ?: "Расписание некорректно." }
+        write(context) {
+            it.putLocalSchedulePlan(LocalSchedulePlanEntity(payloadJson = plan.toJson().toString()))
+        }
+        localSchedulePlanCache = plan
+    }
+
+    fun localSchedulePlanJson(context: Context): String =
+        localSchedulePlan(context).toJson().toString()
+
+    fun parseLocalSchedulePlan(json: String): LocalSchedulePlan =
+        json.toLocalSchedulePlan()
+
+    fun clearLocalSchedulePlan(context: Context) {
+        write(context) { it.clearLocalSchedulePlan() }
+        localSchedulePlanCache = null
     }
 
     fun events(context: Context): List<CustomEvent> {
@@ -231,20 +385,44 @@ object DatabaseStore {
         write(context) { it.clearHistory() }
     }
 
+    fun netSchoolCache(context: Context, category: String): String? =
+        read(context) { it.getNetSchoolCache(category)?.payloadJson }
+
+    fun saveNetSchoolCache(context: Context, category: String, payloadJson: String) {
+        write(context) {
+            it.putNetSchoolCache(
+                NetSchoolCacheEntity(
+                    category = category,
+                    payloadJson = payloadJson,
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
     fun replaceAll(
         context: Context,
         schedule: String,
         events: List<CustomEvent>,
         dailySchedules: List<DailySchedule>,
+        localSchedulePlan: LocalSchedulePlan? = null,
     ) {
         write(context) { dao ->
             dao.putSchedule(ScheduleEntity(text = schedule))
+            if (localSchedulePlan == null) {
+                dao.clearLocalSchedulePlan()
+            } else {
+                dao.putLocalSchedulePlan(
+                    LocalSchedulePlanEntity(payloadJson = localSchedulePlan.toJson().toString()),
+                )
+            }
             dao.clearEvents()
             dao.putEvents(events.map { event -> event.toEntity() })
             dao.clearDailySchedules()
             dao.putDailySchedules(dailySchedules.map { schedule -> schedule.toEntity() })
         }
         scheduleCache = schedule
+        localSchedulePlanCache = localSchedulePlan
         eventsCache = events.toList()
         dailySchedulesCache = dailySchedules.toList()
     }
@@ -351,5 +529,83 @@ object DatabaseStore {
                 )
             },
         )
+    }
+
+    private fun LocalSchedulePlan.toJson() = JSONObject().apply {
+        put("schedules", JSONArray().apply {
+            schedules.forEach { schedule ->
+                put(JSONObject().apply {
+                    put("id", schedule.id)
+                    put("name", schedule.name)
+                    put("bells", JSONArray().apply {
+                        schedule.bells.forEach { bell ->
+                            put(JSONObject().apply {
+                                put("start", bell.start.toString())
+                                put("end", bell.end.toString())
+                                put("numbered", bell.isNumberedLesson)
+                            })
+                        }
+                    })
+                })
+            }
+        })
+        put("defaultScheduleId", defaultScheduleId)
+        put("weekdayScheduleIds", JSONObject().apply {
+            weekdayScheduleIds.forEach { (day, id) -> put(day.name, id) }
+        })
+        put("dateScheduleIds", JSONObject().apply {
+            dateScheduleIds.forEach { (date, id) -> put(date.toString(), id) }
+        })
+        put("subjectsByDay", JSONObject().apply {
+            subjectsByDay.forEach { (day, subjects) ->
+                put(day.name, JSONArray(subjects))
+            }
+        })
+    }
+
+    private fun String.toLocalSchedulePlan(): LocalSchedulePlan {
+        val json = JSONObject(this)
+        val schedulesJson = json.getJSONArray("schedules")
+        val schedules = (0 until schedulesJson.length()).map { index ->
+            val item = schedulesJson.getJSONObject(index)
+            val bellsJson = item.getJSONArray("bells")
+            BellSchedule(
+                id = item.getString("id"),
+                name = item.getString("name"),
+                bells = (0 until bellsJson.length()).map { bellIndex ->
+                    val bell = bellsJson.getJSONObject(bellIndex)
+                    LessonBell(
+                        start = LocalTime.parse(bell.getString("start")),
+                        end = LocalTime.parse(bell.getString("end")),
+                        isNumberedLesson = bell.optBoolean("numbered", true),
+                    )
+                },
+            )
+        }
+        val weekdayJson = json.getJSONObject("weekdayScheduleIds")
+        val weekdays = DayOfWeek.entries.mapNotNull { day ->
+            weekdayJson.optString(day.name).takeIf(String::isNotBlank)?.let { day to it }
+        }.toMap()
+        val dateJson = json.getJSONObject("dateScheduleIds")
+        val dates = dateJson.keys().asSequence().associate { key ->
+            LocalDate.parse(key) to dateJson.getString(key)
+        }
+        val subjectsJson = json.getJSONObject("subjectsByDay")
+        val subjects = DayOfWeek.entries.mapNotNull { day ->
+            subjectsJson.optJSONArray(day.name)?.let { array ->
+                day to (0 until array.length()).map(array::getString)
+            }
+        }.toMap()
+        return LocalSchedulePlan(
+            schedules = schedules,
+            defaultScheduleId = json.getString("defaultScheduleId"),
+            weekdayScheduleIds = weekdays,
+            dateScheduleIds = dates,
+            subjectsByDay = subjects,
+        ).also { plan ->
+            require(plan.validationError() == null) {
+                plan.validationError() ?: "Сохранённое расписание некорректно."
+            }
+        }
     }
 }

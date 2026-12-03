@@ -1,0 +1,46 @@
+[
+    {
+        "merged": "ru.lessonwidget.app-release-19:/xml_lesson_widget_info.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/xml/lesson_widget_info.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable-nodpi_lessonly_calendar_cap_icon.png.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable-nodpi/lessonly_calendar_cap_icon.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable_ic_launcher_fg.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable/ic_launcher_fg.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg_amethyst.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg_amethyst.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg_forest.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg_forest.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable_ic_launcher_bg.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable/ic_launcher_bg.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable-nodpi_lessonly_icon.png.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable-nodpi/lessonly_icon.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/layout_widget_lesson.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/layout/widget_lesson.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg_sunset.xml.flat",
+        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg_sunset.xml"
+    }
+]

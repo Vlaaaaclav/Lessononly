@@ -41,7 +41,145 @@ class ScheduleParserTest {
     fun defaultTextParsesWithoutErrors() {
         val r = ScheduleParser.parse(Schedule.DEFAULT_TEXT)
         assertTrue(r.errors.toString(), r.errors.isEmpty())
-        assertEquals(34, r.lessonCount)
+        assertEquals(36, r.lessonCount)
+    }
+
+    @Test
+    fun defaultScheduleUsesSeparateZeroLessonsAndMondayLineup() {
+        val week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
+        val monday = week.getValue(DayOfWeek.MONDAY)
+        val thursday = week.getValue(DayOfWeek.THURSDAY)
+
+        assertEquals(
+            listOf(
+                "Линейка" to (LocalTime.of(8, 0) to LocalTime.of(8, 10)),
+                "0. Разговоры о важном" to (LocalTime.of(8, 15) to LocalTime.of(8, 45)),
+                "Иностранный язык" to (LocalTime.of(9, 0) to LocalTime.of(9, 40)),
+            ),
+            monday.take(3).map { it.subject to (it.start to it.end) },
+        )
+        assertEquals(
+            listOf(
+                "0. Россия - мои горизонты" to (LocalTime.of(8, 0) to LocalTime.of(8, 30)),
+                "Алгебра" to (LocalTime.of(8, 45) to LocalTime.of(9, 25)),
+            ),
+            thursday.take(2).map { it.subject to (it.start to it.end) },
+        )
+        assertEquals(6, monday.count { it.isNumberedLesson })
+        assertEquals(6, thursday.count { it.isNumberedLesson })
+    }
+
+    @Test
+    fun oneOffNumberedChangesSkipZeroLessonsAndLineup() {
+        val schedule = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
+        val monday = DailyScheduleParser.parse(
+            "Понедельник 07.12.26\n1. Заменённый предмет",
+            schedule,
+        ).schedule
+        val thursday = DailyScheduleParser.parse(
+            "Четверг 03.12.26\n1. Заменённый предмет",
+            schedule,
+        ).schedule
+
+        assertEquals(LocalTime.of(9, 0), monday?.slots?.single()?.start)
+        assertEquals(LocalTime.of(8, 45), thursday?.slots?.single()?.start)
+    }
+
+    @Test
+    fun synchronizesSavedTimetableTimesAndPreservesSubjects() {
+        val oldSchedule = """
+            Расписание
+            Понедельник
+            8:00-8:40 — Разговоры о важном
+            9:00-9:40 — Английский
+            Вторник
+            8:00-8:40 — Биология
+            Четверг
+            8:45-9:25 — Алгебра
+            9:45-10:25 — Английский
+        """.trimIndent()
+
+        val synchronized = Schedule.synchronizeBellTimes(oldSchedule)
+        val parsed = ScheduleParser.parse(synchronized)
+        val monday = parsed.week.getValue(DayOfWeek.MONDAY)
+        val tuesday = parsed.week.getValue(DayOfWeek.TUESDAY)
+        val thursday = parsed.week.getValue(DayOfWeek.THURSDAY)
+
+        assertTrue(parsed.errors.toString(), parsed.errors.isEmpty())
+        assertEquals(
+            listOf(
+                "Линейка" to LocalTime.of(8, 0),
+                "0. Разговоры о важном" to LocalTime.of(8, 15),
+                "Иностранный язык" to LocalTime.of(9, 0),
+            ),
+            monday.map { it.subject to it.start },
+        )
+        assertEquals(LocalTime.of(8, 0), tuesday.single().start)
+        assertEquals("Биология", tuesday.single().subject)
+        assertEquals(
+            listOf(
+                "0. Россия - мои горизонты" to LocalTime.of(8, 0),
+                "Алгебра" to LocalTime.of(8, 45),
+                "Иностранный язык" to LocalTime.of(9, 45),
+            ),
+            thursday.map { it.subject to it.start },
+        )
+        assertEquals(synchronized, Schedule.synchronizeBellTimes(synchronized))
+    }
+
+    @Test
+    fun dropsExcessLessonsAndRemovesDuplicateZeroLessons() {
+        val oldSchedule = """
+            Расписание
+            Понедельник
+            8:00-8:10 — Линейка
+            8:15-8:45 — Разговоры о важном
+            9:00-9:40 — Английский язык
+            10:00-10:40 — Алгебра
+            11:00-11:40 — ОБЗР
+            11:55-12:35 — Русский язык
+            12:45-13:25 — География
+            13:35-14:15 — Физкультура
+            14:25-15:05 — История
+            Четверг
+            8:00-8:30 — Россия - мои горизонты
+            8:45-9:25 — Россия - мои горизонты
+            9:45-10:25 — Алгебра
+            10:45-11:25 — Английский
+            11:40-12:20 — Литература
+            12:35-13:15 — История
+            13:25-14:05 — Химия
+            13:25-14:05 — Физкультура
+        """.trimIndent()
+
+        val synchronized = Schedule.synchronizeBellTimes(oldSchedule)
+        val parsed = ScheduleParser.parse(synchronized)
+        val monday = parsed.week.getValue(DayOfWeek.MONDAY)
+        val thursday = parsed.week.getValue(DayOfWeek.THURSDAY)
+
+        assertTrue(parsed.errors.toString(), parsed.errors.isEmpty())
+        assertEquals(
+            "Физкультура" to (LocalTime.of(13, 35) to LocalTime.of(14, 15)),
+            monday.last().let { it.subject to (it.start to it.end) },
+        )
+        assertTrue(monday.none { it.subject == "История" })
+        assertTrue(monday.zipWithNext().none { (first, second) -> first.end > second.start })
+        assertEquals(
+            listOf(
+                "0. Россия - мои горизонты" to (LocalTime.of(8, 0) to LocalTime.of(8, 30)),
+                "Алгебра" to (LocalTime.of(8, 45) to LocalTime.of(9, 25)),
+                "Иностранный язык" to (LocalTime.of(9, 45) to LocalTime.of(10, 25)),
+                "Литература" to (LocalTime.of(10, 45) to LocalTime.of(11, 25)),
+                "История" to (LocalTime.of(11, 40) to LocalTime.of(12, 20)),
+                "Химия" to (LocalTime.of(12, 35) to LocalTime.of(13, 15)),
+                "Физкультура" to (LocalTime.of(13, 25) to LocalTime.of(14, 5)),
+            ),
+            thursday.map { it.subject to (it.start to it.end) },
+        )
+        assertTrue(
+            thursday.zipWithNext().none { (first, second) -> first.end > second.start },
+        )
+        assertEquals(synchronized, Schedule.synchronizeBellTimes(synchronized))
     }
 
     @Test

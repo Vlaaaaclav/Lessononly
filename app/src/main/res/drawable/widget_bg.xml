@@ -3,7 +3,7 @@
     android:shape="rectangle">
     <gradient
         android:angle="315"
-        android:endColor="#FF14213D"
-        android:startColor="#FF263B73" />
+        android:endColor="@color/lessonly_widget_end"
+        android:startColor="@color/lessonly_widget_start" />
     <corners android:radius="24dp" />
 </shape>

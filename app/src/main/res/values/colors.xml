@@ -1,0 +1,34 @@
+<resources>
+    <color name="lessonly_dark_primary">#3B82F6</color>
+    <color name="lessonly_light_primary">#3779C7</color>
+    <color name="lessonly_widget_start">#172438</color>
+    <color name="lessonly_widget_end">#0B111C</color>
+    <color name="lessonly_primary_track">#554B6073</color>
+    <color name="widget_accent">#398BFF</color>
+    <color name="widget_progress_track">#28364A</color>
+    <color name="widget_divider">#3A4B70</color>
+    <color name="widget_success">#36D98A</color>
+    <color name="widget_text_primary">#F1F5FC</color>
+    <color name="widget_text_secondary">#A5B1C4</color>
+    <color name="widget_outline">#3A568C</color>
+    <color name="lessonly_dark_primary_container">#172B48</color>
+    <color name="lessonly_light_primary_container">#D5E7FA</color>
+    <color name="lessonly_dark_background">#080C13</color>
+    <color name="lessonly_light_background">#F5F8FC</color>
+    <color name="lessonly_dark_surface">#111925</color>
+    <color name="lessonly_light_surface">#E9F1FA</color>
+    <color name="lessonly_dark_surface_high">#172130</color>
+    <color name="lessonly_light_surface_high">#FFFFFF</color>
+    <color name="lessonly_dark_on_surface">#F1F4F9</color>
+    <color name="lessonly_light_on_surface">#17283B</color>
+    <color name="lessonly_dark_on_surface_variant">#9AA8BA</color>
+    <color name="lessonly_light_on_surface_variant">#53677D</color>
+    <color name="lessonly_dark_outline">#28364A</color>
+    <color name="lessonly_light_outline">#CAD8E7</color>
+    <color name="lessonly_dark_success">#62C79E</color>
+    <color name="lessonly_light_success">#269B72</color>
+    <color name="lessonly_dark_warning">#E9B85F</color>
+    <color name="lessonly_light_warning">#D69A35</color>
+    <color name="lessonly_dark_error">#F08B8B</color>
+    <color name="lessonly_light_error">#D65B5B</color>
+</resources>

@@ -13,9 +13,17 @@ data class Lesson(
     val start: LocalTime,
     val end: LocalTime,
     val isEvent: Boolean = false,
+    val isNumberedLesson: Boolean = true,
+    val lessonNumber: Int? = null,
 ) {
     val timeRange: String get() = "${formatTime(start)} – ${formatTime(end)}"
-    val displayName: String get() = if (isEvent) "★ $subject" else subject
+    val displayName: String
+        get() = when {
+            isEvent -> "★ $subject"
+            subject.isNotBlank() -> subject
+            lessonNumber != null -> "Урок $lessonNumber"
+            else -> ""
+        }
 }
 
 /**
@@ -55,7 +63,8 @@ data class CustomEvent(
         } else {
             date
         }
-        if (repeatFrequency != EventRepeatFrequency.ONCE && firstDate == null) {
+        val legacyWeekly = repeatFrequency == EventRepeatFrequency.WEEKLY && weekday != null
+        if (repeatFrequency != EventRepeatFrequency.ONCE && firstDate == null && !legacyWeekly) {
             return "Для повторяющегося события нужно указать дату начала."
         }
         if (repeatUntil != null && firstDate != null && repeatUntil.isBefore(firstDate)) {
@@ -103,6 +112,7 @@ data class ScheduleState(
     val later: List<Lesson>,
     val primaryIsNoLesson: Boolean = false,
     val isBreak: Boolean = false,
+    val isLunchBreak: Boolean = false,
     val phaseDurationMinutes: Long? = null,
     val remainingMinutes: Long? = null,
     val phaseEnd: LocalDateTime? = null,
@@ -140,6 +150,39 @@ fun minutesLabel(minutes: Long): String {
     return "$minutes $unit"
 }
 
+fun durationLabel(minutes: Long): String {
+    val duration = minutes.coerceAtLeast(0)
+    if (duration < 60) return minutesLabel(duration)
+
+    fun unitLabel(value: Long, one: String, few: String, many: String): String {
+        val remainder100 = value % 100
+        val remainder10 = value % 10
+        val unit = when {
+            remainder100 in 11L..14L -> many
+            remainder10 == 1L -> one
+            remainder10 in 2L..4L -> few
+            else -> many
+        }
+        return "$value $unit"
+    }
+
+    val hours = duration / 60
+    val remainingMinutes = duration % 60
+    if (duration < 24 * 60) {
+        return buildList {
+            add(unitLabel(hours, "час", "часа", "часов"))
+            if (remainingMinutes > 0) add(minutesLabel(remainingMinutes))
+        }.joinToString(" ")
+    }
+
+    val days = duration / (24 * 60)
+    val remainingHours = (duration % (24 * 60)) / 60
+    return buildList {
+        add(unitLabel(days, "день", "дня", "дней"))
+        if (remainingHours > 0) add(unitLabel(remainingHours, "час", "часа", "часов"))
+    }.joinToString(" ")
+}
+
 data class DailySlot(
     val number: Int,
     val start: LocalTime,
@@ -166,6 +209,158 @@ data class DailySchedule(
             return "Уроки в разовом расписании пересекаются."
         }
         return null
+    }
+}
+
+data class LessonBell(
+    val start: LocalTime,
+    val end: LocalTime,
+    val isNumberedLesson: Boolean = true,
+)
+
+data class BellSchedule(
+    val id: String,
+    val name: String,
+    val bells: List<LessonBell>,
+) {
+    fun validationError(): String? {
+        if (id.isBlank()) return "У расписания звонков отсутствует идентификатор."
+        if (name.isBlank()) return "У расписания звонков должно быть название."
+        if (bells.isEmpty()) return "Добавь хотя бы один урок в расписание «$name»."
+        bells.forEachIndexed { index, bell ->
+            if (!bell.end.isAfter(bell.start)) {
+                return "Окончание урока ${index + 1} должно быть позже начала."
+            }
+        }
+        val ordered = bells.withIndex().sortedBy { it.value.start }
+        ordered.zipWithNext().forEach { (first, second) ->
+            if (first.value.end > second.value.start) {
+                return "Урок ${first.index + 1} пересекается с уроком ${second.index + 1}."
+            }
+        }
+        return null
+    }
+}
+
+data class LocalSchedulePlan(
+    val schedules: List<BellSchedule>,
+    val defaultScheduleId: String,
+    val weekdayScheduleIds: Map<DayOfWeek, String>,
+    val dateScheduleIds: Map<LocalDate, String>,
+    val subjectsByDay: Map<DayOfWeek, List<String>>,
+) {
+    fun validationError(): String? {
+        if (schedules.isEmpty()) return "Добавь хотя бы одно расписание звонков."
+        if (schedules.map { it.id }.distinct().size != schedules.size) {
+            return "Идентификаторы расписаний звонков должны быть уникальными."
+        }
+        if (schedules.map { it.name.trim().lowercase() }.distinct().size != schedules.size) {
+            return "Названия расписаний звонков должны быть уникальными."
+        }
+        val default = schedules.firstOrNull { it.id == defaultScheduleId }
+            ?: return "Выбранное расписание по умолчанию отсутствует."
+        schedules.forEach { schedule ->
+            schedule.validationError()?.let { return it }
+        }
+        if (weekdayScheduleIds.values.any { id -> schedules.none { it.id == id } } ||
+            dateScheduleIds.values.any { id -> schedules.none { it.id == id } }
+        ) {
+            return "Для дня недели или даты выбрано удалённое расписание."
+        }
+        if (default.bells.isEmpty()) return "Расписание по умолчанию должно содержать хотя бы один урок."
+        return null
+    }
+
+    fun scheduleFor(date: LocalDate): BellSchedule {
+        val id = dateScheduleIds[date] ?: weekdayScheduleIds[date.dayOfWeek] ?: defaultScheduleId
+        return schedules.firstOrNull { it.id == id }
+            ?: schedules.first { it.id == defaultScheduleId }
+    }
+
+    fun lessonsFor(date: LocalDate): List<Lesson> {
+        if (!SchoolCalendar.isSchoolDay(date)) return emptyList()
+        val schedule = scheduleFor(date)
+        val subjects = subjectsByDay[date.dayOfWeek].orEmpty()
+        var lessonNumber = 0
+        return schedule.bells.mapIndexed { index, bell ->
+            if (bell.isNumberedLesson) lessonNumber++
+            Lesson(
+                subject = subjects.getOrNull(index).orEmpty(),
+                start = bell.start,
+                end = bell.end,
+                isNumberedLesson = bell.isNumberedLesson,
+                lessonNumber = lessonNumber.takeIf { bell.isNumberedLesson },
+            )
+        }
+    }
+
+    fun weekLessons(day: DayOfWeek): List<Lesson> =
+        lessonsFor(LocalDate.of(2024, 1, 1).with(day))
+
+    fun toLegacyText(): String = buildString {
+        DayOfWeek.entries.forEach { day ->
+            val lessons = weekLessons(day)
+            if (lessons.isEmpty()) return@forEach
+            appendLine(day.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.forLanguageTag("ru"))
+                .replaceFirstChar { it.titlecase(java.util.Locale.forLanguageTag("ru")) })
+            lessons.forEach { lesson ->
+                val subject = when {
+                    lesson.isNumberedLesson -> lesson.subject.ifBlank { "Урок ${lesson.lessonNumber}" }
+                    lesson.subject.equals("Линейка", ignoreCase = true) -> lesson.subject
+                    lesson.subject.startsWith("0.") -> lesson.subject
+                    else -> "0. ${lesson.subject.ifBlank { "Урок" }}"
+                }
+                appendLine("${formatTime(lesson.start)}-${formatTime(lesson.end)} — $subject")
+            }
+        }
+    }.trimEnd()
+
+    companion object {
+        fun fromWeek(week: Map<DayOfWeek, List<Lesson>>): LocalSchedulePlan {
+            val profilesBySignature = linkedMapOf<List<LessonBell>, BellSchedule>()
+            val weekdayScheduleIds = mutableMapOf<DayOfWeek, String>()
+            val subjectsByDay = mutableMapOf<DayOfWeek, List<String>>()
+            val russian = java.util.Locale.forLanguageTag("ru")
+
+            DayOfWeek.entries.forEach { day ->
+                val lessons = week[day].orEmpty().sortedBy { it.start }
+                if (lessons.isEmpty()) return@forEach
+                val bells = lessons.map { LessonBell(it.start, it.end, it.isNumberedLesson) }
+                val profile = profilesBySignature.getOrPut(bells) {
+                    val id = java.util.UUID.randomUUID().toString()
+                    val name = day.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, russian)
+                        .replaceFirstChar { it.titlecase(russian) }
+                    BellSchedule(id, name, bells)
+                }
+                weekdayScheduleIds[day] = profile.id
+                subjectsByDay[day] = lessons.map { it.subject }
+            }
+
+            val schedules = profilesBySignature.values.toList()
+            val default = schedules.firstOrNull()
+                ?: BellSchedule(
+                    id = java.util.UUID.randomUUID().toString(),
+                    name = "Обычное",
+                    bells = emptyList(),
+                )
+            return LocalSchedulePlan(
+                schedules = schedules.ifEmpty { listOf(default) },
+                defaultScheduleId = default.id,
+                weekdayScheduleIds = weekdayScheduleIds,
+                dateScheduleIds = emptyMap(),
+                subjectsByDay = subjectsByDay,
+            )
+        }
+    }
+}
+
+fun reorderSubjects(subjects: List<String>, fromIndex: Int, toIndex: Int): List<String> {
+    require(fromIndex in subjects.indices && toIndex in subjects.indices) {
+        "Subject positions are outside the list."
+    }
+    if (fromIndex == toIndex) return subjects
+    return subjects.toMutableList().apply {
+        add(toIndex, removeAt(fromIndex))
     }
 }
 
@@ -274,8 +469,11 @@ object ScheduleConflictValidator {
                 emptyList()
             }
             val changes = changesByDate[date]?.slots?.associateBy { it.number }.orEmpty()
+            val numberedLessonNumbers = numberedLessonIndices(regular)
             val entries = regular.mapIndexedNotNull { index, lesson ->
-                when (val change = changes[index + 1]) {
+                val lessonNumber = numberedLessonNumbers[index]
+                    ?: return@mapIndexedNotNull lesson
+                when (val change = changes[lessonNumber]) {
                     null -> lesson
                     else -> change.subject?.let { lesson.copy(subject = it) }
                 }
@@ -346,6 +544,7 @@ object DailyScheduleParser {
             return DailyScheduleParseResult(null, listOf("День недели не совпадает с датой ${date.format(dateFormatter)}."))
         }
         val dayLessons = week[weekday].orEmpty().sortedBy { it.start }
+            .filter { it.isNumberedLesson }
 
         val slots = mutableListOf<DailySlot>()
         val seen = mutableSetOf<Int>()
@@ -384,14 +583,16 @@ class Planner(
     private val week: Map<DayOfWeek, List<Lesson>>,
     private val events: List<CustomEvent>,
     private val dailySchedules: List<DailySchedule> = emptyList(),
+    private val localSchedulePlan: LocalSchedulePlan? = null,
 ) {
     private val dailySchedulesByDate = dailySchedules.associateBy { it.date }
 
     /** Типовая неделя без пользовательских событий. */
-    fun weekLessons(day: DayOfWeek): List<Lesson> = week[day] ?: emptyList()
+    fun weekLessons(day: DayOfWeek): List<Lesson> =
+        localSchedulePlan?.weekLessons(day) ?: week[day].orEmpty()
 
     fun lessonsOn(date: LocalDate): List<Lesson> {
-        val regular = if (SchoolCalendar.isSchoolDay(date)) {
+        val regular = localSchedulePlan?.lessonsFor(date) ?: if (SchoolCalendar.isSchoolDay(date)) {
             week[date.dayOfWeek].orEmpty()
         } else {
             emptyList()
@@ -400,8 +601,11 @@ class Planner(
             ?.slots
             ?.associateBy { it.number }
             .orEmpty()
+        val numberedLessonNumbers = numberedLessonIndices(regular)
         val lessons = regular.mapIndexedNotNull { index, lesson ->
-            when (val change = changes[index + 1]) {
+            val lessonNumber = numberedLessonNumbers[index]
+                ?: return@mapIndexedNotNull lesson
+            when (val change = changes[lessonNumber]) {
                 null -> lesson
                 else -> change.subject?.let { lesson.copy(subject = it) }
             }
@@ -469,6 +673,35 @@ class Planner(
             )
         }
 
+        val explicitLunch = when (today.dayOfWeek) {
+            DayOfWeek.MONDAY -> time >= LocalTime.of(11, 40) && time < LocalTime.of(11, 55)
+            DayOfWeek.THURSDAY -> time >= LocalTime.of(10, 25) && time < LocalTime.of(10, 45)
+            else -> false
+        }
+        if (explicitLunch) {
+            val nextLesson = todays.firstOrNull { it.start > time }
+                ?: todays.firstOrNull()
+            val end = when (today.dayOfWeek) {
+                DayOfWeek.MONDAY -> LocalTime.of(11, 55)
+                DayOfWeek.THURSDAY -> LocalTime.of(10, 45)
+                else -> time
+            }
+            if (nextLesson != null) {
+                return ScheduleState(
+                    nextLesson,
+                    false,
+                    "Сегодня",
+                    todays.dropWhile { it != nextLesson }.drop(1).take(2),
+                    isBreak = true,
+                    isLunchBreak = true,
+                    remainingMinutes = minutesRemaining(now, today.atTime(end)),
+                    phaseEnd = today.atTime(end),
+                    todayReason = todayReason,
+                    todayHolidayName = todayHoliday?.name,
+                )
+            }
+        }
+
         for (offset in 0..7) {
             val day = today.plusDays(offset.toLong())
             val lessons = lessonsOn(day)
@@ -495,12 +728,33 @@ class Planner(
                         val nextLesson = todays.firstOrNull {
                             !today.atTime(it.start).isBefore(nextPeriodStart)
                         } ?: first
+                        val numberedPeriods = (
+                            todays.filter { !it.isEvent && it.isNumberedLesson }.map { it.end } +
+                                todayChanges?.slots.orEmpty()
+                                    .filter { it.subject == null }
+                                    .map { it.end }
+                            ).sorted()
+                        val numberedPeriodsBeforeBreak = numberedPeriods.count {
+                            today.atTime(it) <= previousEnd
+                        }
+                        val lunchAfterLesson = if (
+                            today.dayOfWeek == DayOfWeek.MONDAY ||
+                            today.dayOfWeek == DayOfWeek.THURSDAY
+                        ) {
+                            3
+                        } else {
+                            4
+                        }
                         return ScheduleState(
                             nextLesson,
                             false,
                             "Сегодня",
                             lessons.dropWhile { it != nextLesson }.drop(1).take(2),
                             isBreak = true,
+                            isLunchBreak = numberedPeriodsBeforeBreak == lunchAfterLesson &&
+                                numberedPeriods.getOrNull(lunchAfterLesson - 1)
+                                    ?.let(today::atTime) == previousEnd &&
+                                nextLesson.isNumberedLesson && !nextLesson.isEvent,
                             phaseDurationMinutes = Duration.between(previousEnd, nextPeriodStart).toMinutes(),
                             remainingMinutes = minutesRemaining(now, nextPeriodStart),
                             phaseEnd = nextPeriodStart,
@@ -531,19 +785,30 @@ class Planner(
     }
 
     /**
-     * Ближайший момент, когда содержимое виджета может измениться:
-     * начало или конец записи сегодня, либо полночь (меняется подпись «Завтра» -> «Сегодня»).
+     * Ближайший момент обновления виджета: минутный тик во время урока или перемены,
+     * граница записи сегодня либо полночь.
      */
     fun nextRefresh(now: LocalDateTime): LocalDateTime {
         val today = now.toLocalDate()
         val midnight = today.plusDays(1).atStartOfDay()
         val todayChanges = if (SchoolCalendar.isSchoolDay(today)) dailySchedulesByDate[today] else null
+        val state = compute(now)
         val boundaries = (
             lessonsOn(today).flatMap { listOf(it.start, it.end) } +
                 todayChanges?.slots.orEmpty().flatMap { listOf(it.start, it.end) }
             ).map { today.atTime(it) }
             .filter { it.isAfter(now) }
-        return (boundaries + midnight)
+        val boundaryHit =
+            lessonsOn(today).any { it.start == now.toLocalTime() || it.end == now.toLocalTime() } ||
+                todayChanges?.slots.orEmpty().any {
+                    it.start == now.toLocalTime() || it.end == now.toLocalTime()
+                }
+        val minuteBoundary = when {
+            state.primaryIsCurrent || state.isBreak -> now.withSecond(0).withNano(0).plusMinutes(1)
+            boundaryHit -> now.plusMinutes(1)
+            else -> null
+        }
+        return (boundaries + midnight + listOfNotNull(minuteBoundary))
             .reduce { a, b -> if (a.isBefore(b)) a else b }
     }
 
@@ -595,7 +860,7 @@ object ScheduleParser {
     )
 
     private val lessonRe = Regex(
-        """^(\d{1,2})[:.](\d{2})\s*[-\u2013\u2014]\s*(\d{1,2})[:.](\d{2})\s*[-\u2013\u2014:]?\s*(.+)$"""
+        """^(\d{1,2})[:.](\d{2})\s*(?:-|–|—)\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|—|:)?\s*(.+)$"""
     )
 
     fun parse(text: String): ParseResult {
@@ -638,21 +903,219 @@ object ScheduleParser {
                 errors += "Строка $lineNo: конец не позже начала «$line»"
                 continue
             }
-            week.getOrPut(day) { mutableListOf() }.add(Lesson(m.groupValues[5].trim(), start, end))
+            val subject = m.groupValues[5].trim()
+            val isZeroLesson = subject.matches(Regex("""^0\.\s*.+$"""))
+            week.getOrPut(day) { mutableListOf() }.add(
+                Lesson(
+                    subject = subject,
+                    start = start,
+                    end = end,
+                    isNumberedLesson = !isZeroLesson && !subject.equals("Линейка", ignoreCase = true),
+                ),
+            )
         }
 
-        val sorted = week.mapValues { (_, lessons) -> lessons.sortedBy { it.start } }
+        val sorted = week.mapValues { (_, lessons) ->
+            var lessonNumber = 0
+            lessons.sortedBy { it.start }.map { lesson ->
+                if (!lesson.isNumberedLesson) {
+                    lesson
+                } else {
+                    lessonNumber++
+                    lesson.copy(lessonNumber = lessonNumber)
+                }
+            }
+        }
         return ParseResult(sorted, errors)
     }
 }
 
+private fun numberedLessonIndices(lessons: List<Lesson>): Map<Int, Int> =
+    lessons.indices
+        .filter { lessons[it].isNumberedLesson }
+        .mapIndexed { numberIndex, lessonIndex -> lessonIndex to numberIndex + 1 }
+        .toMap()
+
 object Schedule {
+    private data class BellTime(val start: LocalTime, val end: LocalTime)
+
+    private val regularBellTimes = mapOf(
+        DayOfWeek.TUESDAY to listOf(
+            BellTime(LocalTime.of(8, 0), LocalTime.of(8, 40)),
+            BellTime(LocalTime.of(8, 55), LocalTime.of(9, 35)),
+            BellTime(LocalTime.of(9, 55), LocalTime.of(10, 35)),
+            BellTime(LocalTime.of(10, 55), LocalTime.of(11, 35)),
+            BellTime(LocalTime.of(11, 50), LocalTime.of(12, 30)),
+            BellTime(LocalTime.of(12, 40), LocalTime.of(13, 20)),
+            BellTime(LocalTime.of(13, 30), LocalTime.of(14, 10)),
+        ),
+        DayOfWeek.WEDNESDAY to listOf(
+            BellTime(LocalTime.of(8, 0), LocalTime.of(8, 40)),
+            BellTime(LocalTime.of(8, 55), LocalTime.of(9, 35)),
+            BellTime(LocalTime.of(9, 55), LocalTime.of(10, 35)),
+            BellTime(LocalTime.of(10, 55), LocalTime.of(11, 35)),
+            BellTime(LocalTime.of(11, 50), LocalTime.of(12, 30)),
+            BellTime(LocalTime.of(12, 40), LocalTime.of(13, 20)),
+            BellTime(LocalTime.of(13, 30), LocalTime.of(14, 10)),
+        ),
+        DayOfWeek.FRIDAY to listOf(
+            BellTime(LocalTime.of(8, 0), LocalTime.of(8, 40)),
+            BellTime(LocalTime.of(8, 55), LocalTime.of(9, 35)),
+            BellTime(LocalTime.of(9, 55), LocalTime.of(10, 35)),
+            BellTime(LocalTime.of(10, 55), LocalTime.of(11, 35)),
+            BellTime(LocalTime.of(11, 50), LocalTime.of(12, 30)),
+            BellTime(LocalTime.of(12, 40), LocalTime.of(13, 20)),
+            BellTime(LocalTime.of(13, 30), LocalTime.of(14, 10)),
+        ),
+    )
+
+    private val mondayLineup = BellTime(LocalTime.of(8, 0), LocalTime.of(8, 10))
+    private val mondayZeroLesson = BellTime(LocalTime.of(8, 15), LocalTime.of(8, 45))
+    private val mondayBellTimes = listOf(
+        BellTime(LocalTime.of(9, 0), LocalTime.of(9, 40)),
+        BellTime(LocalTime.of(10, 0), LocalTime.of(10, 40)),
+        BellTime(LocalTime.of(11, 0), LocalTime.of(11, 40)),
+        BellTime(LocalTime.of(11, 55), LocalTime.of(12, 35)),
+        BellTime(LocalTime.of(12, 45), LocalTime.of(13, 25)),
+        BellTime(LocalTime.of(13, 35), LocalTime.of(14, 15)),
+    )
+    private val thursdayZeroLesson = BellTime(LocalTime.of(8, 0), LocalTime.of(8, 30))
+    private val thursdayBellTimes = listOf(
+        BellTime(LocalTime.of(8, 45), LocalTime.of(9, 25)),
+        BellTime(LocalTime.of(9, 45), LocalTime.of(10, 25)),
+        BellTime(LocalTime.of(10, 45), LocalTime.of(11, 25)),
+        BellTime(LocalTime.of(11, 40), LocalTime.of(12, 20)),
+        BellTime(LocalTime.of(12, 35), LocalTime.of(13, 15)),
+        BellTime(LocalTime.of(13, 25), LocalTime.of(14, 5)),
+    )
+
+    fun synchronizeBellTimes(text: String): String {
+        val parsed = ScheduleParser.parse(text)
+        if (parsed.errors.isNotEmpty() || parsed.lessonCount == 0) return text
+
+        fun Lesson.at(time: BellTime): Lesson = copy(
+            start = time.start,
+            end = time.end,
+        )
+
+        fun isNamedAs(subject: String, expected: String): Boolean =
+            subject.replaceFirst(Regex("""^0\.\s*"""), "")
+                .trim()
+                .equals(expected, ignoreCase = true)
+
+        fun normalizedSubject(subject: String): String =
+            if (subject.equals("Английский", ignoreCase = true) ||
+                subject.equals("Английский язык", ignoreCase = true)
+            ) {
+                "Иностранный язык"
+            } else {
+                subject
+            }
+
+        val synchronizedWeek = mutableMapOf<DayOfWeek, List<Lesson>>()
+        val weekdays = listOf(
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY,
+        )
+        weekdays.forEach { day ->
+            val lessons = parsed.week[day].orEmpty()
+                .map { it.copy(subject = normalizedSubject(it.subject)) }
+                .sortedBy { it.start }
+            synchronizedWeek[day] = when (day) {
+                DayOfWeek.MONDAY -> {
+                    val lineupIndex = lessons.indexOfFirst { isNamedAs(it.subject, "Линейка") }
+                    val zeroIndex = lessons.indexOfFirst { isNamedAs(it.subject, "Разговоры о важном") }
+                    val lineup = lessons.getOrNull(lineupIndex)
+                        ?.copy(subject = "Линейка", isNumberedLesson = false)
+                        ?: Lesson("Линейка", mondayLineup.start, mondayLineup.end, isNumberedLesson = false)
+                    val zeroLesson = lessons.getOrNull(zeroIndex)
+                        ?.copy(subject = "0. Разговоры о важном", isNumberedLesson = false)
+                        ?.at(mondayZeroLesson)
+                        ?: Lesson(
+                            "0. Разговоры о важном",
+                            mondayZeroLesson.start,
+                            mondayZeroLesson.end,
+                            isNumberedLesson = false,
+                        )
+                    val regular = lessons.filterIndexed { index, lesson ->
+                        index != lineupIndex && index != zeroIndex &&
+                            !isNamedAs(lesson.subject, "Линейка") &&
+                            !isNamedAs(lesson.subject, "Разговоры о важном")
+                    }
+                    listOf(lineup.at(mondayLineup), zeroLesson) +
+                        regular.mapIndexedNotNull { index, lesson ->
+                            mondayBellTimes.getOrNull(index)?.let(lesson::at)
+                        }
+                }
+
+                DayOfWeek.THURSDAY -> {
+                    val zeroIndex = lessons.indexOfFirst {
+                        isNamedAs(it.subject, "Россия - мои горизонты") ||
+                            isNamedAs(it.subject, "Россия — мои горизонты")
+                    }
+                    val zeroLesson = lessons.getOrNull(zeroIndex)
+                        ?.copy(subject = "0. Россия - мои горизонты", isNumberedLesson = false)
+                        ?.at(thursdayZeroLesson)
+                        ?: Lesson(
+                            "0. Россия - мои горизонты",
+                            thursdayZeroLesson.start,
+                            thursdayZeroLesson.end,
+                            isNumberedLesson = false,
+                        )
+                    val regular = lessons.filterIndexed { index, lesson ->
+                        index != zeroIndex &&
+                            !isNamedAs(lesson.subject, "Россия - мои горизонты") &&
+                            !isNamedAs(lesson.subject, "Россия — мои горизонты")
+                    }
+                    listOf(zeroLesson) + regular.mapIndexedNotNull { index, lesson ->
+                        thursdayBellTimes.getOrNull(index)?.let(lesson::at)
+                    }
+                }
+
+                else -> lessons.mapIndexedNotNull { index, lesson ->
+                    regularBellTimes[day]?.getOrNull(index)?.let(lesson::at)
+                }
+            }.sortedBy { it.start }
+        }
+        listOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY).forEach { day ->
+            parsed.week[day]?.let { lessons ->
+                synchronizedWeek[day] = lessons.map {
+                    it.copy(subject = normalizedSubject(it.subject))
+                }.sortedBy(Lesson::start)
+            }
+        }
+
+        return buildString {
+            appendLine("Расписание")
+            synchronizedWeek.forEach { (day, lessons) ->
+                appendLine(dayNames.getValue(day))
+                lessons.forEach { lesson ->
+                    appendLine("${formatTime(lesson.start)}-${formatTime(lesson.end)} — ${lesson.subject}")
+                }
+            }
+        }.trimEnd()
+    }
+
+    private val dayNames = mapOf(
+        DayOfWeek.MONDAY to "Понедельник",
+        DayOfWeek.TUESDAY to "Вторник",
+        DayOfWeek.WEDNESDAY to "Среда",
+        DayOfWeek.THURSDAY to "Четверг",
+        DayOfWeek.FRIDAY to "Пятница",
+        DayOfWeek.SATURDAY to "Суббота",
+        DayOfWeek.SUNDAY to "Воскресенье",
+    )
+
     /** Расписание по умолчанию (то же, что пользователь вставляет в приложении). */
     val DEFAULT_TEXT: String = """
         Расписание
         Понедельник
-        8:00-8:40 — Разговоры о важном
-        9:00-9:40 — Английский
+        8:00-8:10 — Линейка
+        8:15-8:45 — 0. Разговоры о важном
+        9:00-9:40 — Иностранный язык
         10:00-10:40 — Алгебра
         11:00-11:40 — ОБЗР
         11:55-12:35 — Русский язык
@@ -673,10 +1136,11 @@ object Schedule {
         10:55-11:35 — Литература
         11:50-12:30 — Физкультура
         12:40-13:20 — География
-        13:30-14:10 — Английский
+        13:30-14:10 — Иностранный язык
         Четверг
+        8:00-8:30 — 0. Россия - мои горизонты
         8:45-9:25 — Алгебра
-        9:45-10:25 — Английский
+        9:45-10:25 — Иностранный язык
         10:45-11:25 — Литература
         11:40-12:20 — История
         12:35-13:15 — Химия
