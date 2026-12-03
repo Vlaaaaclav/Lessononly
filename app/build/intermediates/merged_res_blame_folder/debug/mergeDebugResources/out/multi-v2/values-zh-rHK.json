@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-17:/values-zh-rHK/values-zh-rHK.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-27:/values-zh-rHK/values-zh-rHK.xml",
             "map": [
                 {
                     "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/res/values-zh-rHK/values-zh-rHK.xml",

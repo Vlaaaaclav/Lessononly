@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lessonly_dark_background">#111E2B</color>
+    <color name="lessonly_dark_error">#F08B8B</color>
+    <color name="lessonly_dark_on_surface">#DCE5EF</color>
+    <color name="lessonly_dark_on_surface_variant">#9AABBD</color>
+    <color name="lessonly_dark_outline">#41566B</color>
+    <color name="lessonly_dark_primary">#E6B978</color>
+    <color name="lessonly_dark_primary_container">#2A3D50</color>
+    <color name="lessonly_dark_success">#62C79E</color>
+    <color name="lessonly_dark_surface">#223A54</color>
+    <color name="lessonly_dark_surface_high">#1B3046</color>
+    <color name="lessonly_dark_warning">#E9B85F</color>
+    <color name="lessonly_light_background">#F5F8FC</color>
+    <color name="lessonly_light_error">#D65B5B</color>
+    <color name="lessonly_light_on_surface">#17283B</color>
+    <color name="lessonly_light_on_surface_variant">#53677D</color>
+    <color name="lessonly_light_outline">#CAD8E7</color>
+    <color name="lessonly_light_primary">#3779C7</color>
+    <color name="lessonly_light_primary_container">#D5E7FA</color>
+    <color name="lessonly_light_success">#269B72</color>
+    <color name="lessonly_light_surface">#E9F1FA</color>
+    <color name="lessonly_light_surface_high">#FFFFFF</color>
+    <color name="lessonly_light_warning">#D69A35</color>
+    <color name="lessonly_primary_track">#554B6073</color>
+    <color name="lessonly_widget_end">#17283B</color>
+    <color name="lessonly_widget_start">#263D59</color>
+    <string name="app_name">Lessonly</string>
+    <string name="backup_error">Ошибка: %1$s</string>
+    <string name="backup_processing_error">не удалось обработать файл</string>
+    <string name="event_date">Дата: %1$s (%2$s)</string>
+    <string name="event_end">Конец: %1$s</string>
+    <string name="event_start">Начало: %1$s</string>
+    <string name="file_read_error">Не удалось прочитать файл: %1$s</string>
+    <string name="lesson_number">Урок %1$d</string>
+    <string name="unknown_error">неизвестная ошибка</string>
+    <string name="widget_break_heading">ПЕРЕМЕНА</string>
+    <string name="widget_break_title">Перемена</string>
+    <string name="widget_countdown_until_end_of_break">Осталось до конца перемены:</string>
+    <string name="widget_countdown_until_end_of_free_period">Осталось до конца свободного времени:</string>
+    <string name="widget_countdown_until_end_of_lesson">Осталось до конца урока:</string>
+    <string name="widget_countdown_until_lesson">Осталось до урока:</string>
+    <string name="widget_countdown_until_next_lesson">До следующего урока:</string>
+    <string name="widget_countdown_until_start_of_lesson">Осталось до начала урока:</string>
+    <string name="widget_description">Следующий урок и ближайшие после него</string>
+    <string name="widget_later_heading">ДАЛЬШЕ</string>
+    <string name="widget_lunch_heading">СТОЛОВАЯ</string>
+    <string name="widget_lunch_title">Столовая · перемена</string>
+    <string name="widget_next_lesson_heading">СЛЕДУЮЩИЙ УРОК</string>
+    <string name="widget_no_lesson_heading">СЕЙЧАС УРОКА НЕТ</string>
+    <string name="widget_no_lessons">Уроков больше нет</string>
+    <string name="widget_now_heading">СЕЙЧАС</string>
+    <string name="widget_text_size">Размер текста: %1$d%%</string>
+    <string name="widget_today_heading">СЕГОДНЯ</string>
+    <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/lessonly_dark_primary</item>
+        <item name="android:statusBarColor">@color/lessonly_dark_background</item>
+        <item name="android:navigationBarColor">@color/lessonly_dark_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/lessonly_dark_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/lessonly_light_primary</item>
+        <item name="android:statusBarColor">@color/lessonly_light_background</item>
+        <item name="android:navigationBarColor">@color/lessonly_light_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/lessonly_light_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

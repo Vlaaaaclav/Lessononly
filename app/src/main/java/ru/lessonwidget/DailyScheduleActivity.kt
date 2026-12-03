@@ -2,7 +2,6 @@ package ru.lessonwidget
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -26,7 +25,7 @@ class DailyScheduleActivity : ThemedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showScreen { root ->
+        showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
                     "Изменения на один день",
@@ -35,14 +34,13 @@ class DailyScheduleActivity : ThemedActivity() {
             )
 
             val editor = card()
-            input = EditText(this).apply {
-                hint = "Среда 02.12.26\n1. Нет\n2. Нет\n3. Физика"
+            input = inputField(
+                "Среда 02.12.26\n1. Нет\n2. Нет\n3. Физика",
+                multiline = true,
+            ).apply {
                 gravity = Gravity.TOP or Gravity.START
                 minLines = 9
                 textSize = 15f
-                setTextColor(uiText())
-                setHintTextColor(uiMutedText())
-                backgroundTintList = ColorStateList.valueOf(uiAccent())
                 setPadding(dp(12), dp(12), dp(12), dp(12))
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or
                     android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
@@ -72,11 +70,11 @@ class DailyScheduleActivity : ThemedActivity() {
     }
 
     private fun preview() {
-        val parsed = DailyScheduleParser.parse(input.text.toString(), Store.scheduleText(this))
+        val parsed = DailyScheduleParser.parse(input.text.toString(), Store.scheduleWeek(this))
         val schedule = parsed.schedule
         if (schedule == null) {
             feedback.text = parsed.errors.firstOrNull().orEmpty()
-            feedback.setTextColor(0xFFFF9AA8.toInt())
+            feedback.setTextColor(uiError())
             return
         }
         val weekday = schedule.date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, russian)
@@ -87,7 +85,7 @@ class DailyScheduleActivity : ThemedActivity() {
                 appendLine("${slot.number}. ${formatTime(slot.start)}–${formatTime(slot.end)}  ${slot.subject ?: "Урока нет"}")
             }
         }
-        feedback.setTextColor(0xFFB7C7E9.toInt())
+        feedback.setTextColor(uiMutedText())
     }
 
     private fun pasteFromClipboard() {
@@ -95,7 +93,7 @@ class DailyScheduleActivity : ThemedActivity() {
         val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
         if (text.isNullOrBlank()) {
             feedback.text = "В буфере обмена нет текста."
-            feedback.setTextColor(0xFFFF9AA8.toInt())
+            feedback.setTextColor(uiError())
             return
         }
         input.setText(text)
@@ -103,11 +101,11 @@ class DailyScheduleActivity : ThemedActivity() {
     }
 
     private fun save() {
-        val result = DailyScheduleParser.parse(input.text.toString(), Store.scheduleText(this))
+        val result = DailyScheduleParser.parse(input.text.toString(), Store.scheduleWeek(this))
         val schedule = result.schedule
         if (schedule == null) {
             feedback.text = result.errors.joinToString("\n")
-            feedback.setTextColor(0xFFFF9AA8.toInt())
+            feedback.setTextColor(uiError())
             return
         }
         val dailySchedules = Store.dailySchedules(this)
@@ -120,7 +118,7 @@ class DailyScheduleActivity : ThemedActivity() {
         if (conflicts.isNotEmpty()) {
             feedback.text = "Изменение пересекается с другими уроками или событиями:\n" +
                 ScheduleConflictValidator.describe(conflicts)
-            feedback.setTextColor(0xFFFF9AA8.toInt())
+            feedback.setTextColor(uiError())
             return
         }
         Store.saveDailySchedule(this, schedule)

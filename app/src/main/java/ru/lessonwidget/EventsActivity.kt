@@ -6,11 +6,15 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -50,7 +54,7 @@ class EventsActivity : ThemedActivity() {
             root.addView(
                 screenHeader(
                     "Дополнительные занятия",
-                    "Консультации и события появятся в виджете рядом с уроками.",
+                    "События и консультации по датам",
                 ),
             )
 
@@ -60,12 +64,8 @@ class EventsActivity : ThemedActivity() {
             val editor = card()
             editor.addView(label("Дополнительное занятие", 18f, bold = true))
 
-            titleInput = EditText(this).apply {
-                hint = "Название, например «Консультация по алгебре»"
-                setTextColor(uiText())
-                setHintTextColor(uiMutedText())
-                backgroundTintList = ColorStateList.valueOf(uiAccent())
-            }
+            titleInput = inputField("Название, например «Консультация по алгебре»", multiline = true)
+                .apply { minLines = 1 }
             editor.addView(titleInput)
 
             dateButton = actionButton("") { pickDate() }
@@ -105,17 +105,17 @@ class EventsActivity : ThemedActivity() {
                 CheckBox(this).apply {
                     text = day.getDisplayName(TextStyle.FULL_STANDALONE, ru)
                     visibility = android.view.View.GONE
+                    buttonTintList = ColorStateList.valueOf(uiAccent())
                 }.also(editor::addView)
             }
             repeatUntilButton = actionButton("Без даты окончания") { pickRepeatUntil() }.apply {
                 visibility = android.view.View.GONE
             }
             editor.addView(repeatUntilButton)
-            excludedDatesInput = EditText(this).apply {
-                hint = "Исключить даты: 08.12.2026, 15.12.2026"
-                setTextColor(uiText())
-                setHintTextColor(uiMutedText())
-                backgroundTintList = ColorStateList.valueOf(uiAccent())
+            excludedDatesInput = inputField(
+                "Исключить даты: 08.12.2026, 15.12.2026",
+                multiline = true,
+            ).apply {
                 visibility = android.view.View.GONE
             }
             editor.addView(excludedDatesInput)
@@ -336,17 +336,159 @@ class EventsActivity : ThemedActivity() {
             ),
         )
         if (events.isEmpty()) {
-            listContainer.addView(label("Событий пока нет.", 14f, topDp = 12))
+            listContainer.addView(
+                emptyState(
+                    "●",
+                    "Событий пока нет",
+                    "Добавь занятие ниже — оно появится в расписании по дате.",
+                ),
+            )
             return
         }
-        events.forEach { e ->
-            val item = card()
-            item.addView(label(e.title, 16f, bold = true))
-            item.addView(label(describe(e), 13f, topDp = 4))
-            item.addView(actionButton("Изменить") { editEvent(e) })
-            item.addView(actionButton("Удалить") { deleteEvent(e.id) })
-            listContainer.addView(item)
+
+        val today = LocalDate.now()
+        val nowTime = LocalTime.now()
+        val upcoming = (0L..60L).asSequence()
+            .map(today::plusDays)
+            .flatMap { day ->
+                events.asSequence()
+                    .filter { it.occursOn(day) && (day != today || it.end.isAfter(nowTime)) }
+                    .map { day to it }
+            }
+            .take(24)
+            .toList()
+
+        if (upcoming.isEmpty()) {
+            listContainer.addView(
+                emptyState("●", "Ближайших событий нет", "Добавленные события будут сгруппированы по дате."),
+            )
+        } else {
+            val russian = Locale.forLanguageTag("ru")
+            upcoming.groupBy { it.first }.forEach { (day, entries) ->
+                val heading = when (day) {
+                    today -> "Сегодня"
+                    today.plusDays(1) -> "Завтра"
+                    else -> day.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", russian))
+                        .replaceFirstChar { it.titlecase(russian) }
+                }
+                listContainer.addView(sectionHeading(heading))
+                val dayCard = card()
+                entries.forEachIndexed { index, (eventDate, event) ->
+                    if (index > 0) addDivider(dayCard)
+                    dayCard.addView(eventTimelineRow(eventDate, event, today))
+                }
+                listContainer.addView(dayCard)
+            }
         }
+
+        val pastEvents = events.filter { event ->
+            event.repeatFrequency == EventRepeatFrequency.ONCE &&
+                event.date != null && event.date.isBefore(today)
+        }
+        if (pastEvents.isNotEmpty()) {
+            listContainer.addView(sectionHeading("Прошедшие события"))
+            val pastCard = card()
+            pastEvents.forEachIndexed { index, event ->
+                if (index > 0) addDivider(pastCard)
+                pastCard.addView(eventManagementRow(event))
+            }
+            listContainer.addView(pastCard)
+        }
+
+        val listedIds = upcoming.mapTo(mutableSetOf()) { it.second.id } +
+            pastEvents.map { it.id }
+        val otherEvents = events.filter { it.id !in listedIds }
+        if (otherEvents.isNotEmpty()) {
+            listContainer.addView(sectionHeading("Другие события"))
+            val otherCard = card()
+            otherEvents.forEachIndexed { index, event ->
+                if (index > 0) addDivider(otherCard)
+                otherCard.addView(eventManagementRow(event))
+            }
+            listContainer.addView(otherCard)
+        }
+    }
+
+    private fun eventTimelineRow(
+        eventDate: LocalDate,
+        event: CustomEvent,
+        today: LocalDate,
+    ): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.TOP
+        setPadding(0, dp(8), 0, dp(8))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            addView(View(context).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(if (eventDate == today) uiAccent() else uiSuccess())
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(9), dp(9)).apply {
+                    topMargin = dp(4)
+                }
+            })
+            addView(View(context).apply {
+                setBackgroundColor(uiOutline())
+                layoutParams = LinearLayout.LayoutParams(dp(1), dp(45)).apply {
+                    topMargin = dp(4)
+                }
+            })
+            layoutParams = LinearLayout.LayoutParams(dp(20), ViewGroup.LayoutParams.MATCH_PARENT)
+        })
+        addView(eventManagementRow(event, eventDate), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    }
+
+    private fun eventManagementRow(event: CustomEvent, eventDate: LocalDate? = null): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(event.title, 14f, bold = true))
+            addView(
+                label(
+                    buildString {
+                        if (eventDate != null) append("${formatTime(event.start)}–${formatTime(event.end)}")
+                        else append(describe(event))
+                        if (eventDate != null && event.repeatFrequency != EventRepeatFrequency.ONCE) {
+                            append(" · ${repeatSummary(event)}")
+                        }
+                    },
+                    11f,
+                    topDp = 3,
+                ).apply { setTextColor(uiMutedText()) },
+            )
+            val actions = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.START
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(4) }
+            }
+            actions.addView(smallEventAction("Изменить") { editEvent(event) })
+            actions.addView(smallEventAction("Удалить") { deleteEvent(event.id) })
+            addView(actions)
+        }
+
+    private fun smallEventAction(title: String, onClick: () -> Unit): TextView =
+        TextView(this).apply {
+            text = title
+            textSize = 12f
+            setTextColor(if (title == "Удалить") uiError() else uiAccent())
+            setPadding(dp(8), dp(8), dp(12), dp(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+
+    private fun repeatSummary(event: CustomEvent): String = when (event.repeatFrequency) {
+        EventRepeatFrequency.ONCE -> "Разовое"
+        EventRepeatFrequency.DAILY -> "Ежедневно"
+        EventRepeatFrequency.WEEKLY -> event.repeatWeekdays.ifEmpty { setOfNotNull(event.weekday) }
+            .sortedBy { it.value }
+            .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, ru).removeSuffix(".") }
+            .ifBlank { "Еженедельно" }
+        EventRepeatFrequency.MONTHLY -> "Ежемесячно"
     }
 
     private companion object {

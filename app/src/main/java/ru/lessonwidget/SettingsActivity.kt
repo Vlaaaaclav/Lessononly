@@ -2,8 +2,11 @@ package ru.lessonwidget
 
 import android.Manifest
 import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.widget.ArrayAdapter
@@ -18,6 +21,7 @@ import java.time.format.DateTimeFormatter
 class SettingsActivity : ThemedActivity() {
 
     private val retentionOptions = listOf(0, 7, 30, 90)
+    private val reminderTimingOptions = listOf(0, 5, 10, 15, 30, 45, 60)
     private val calendarDateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     private lateinit var paletteSpinner: Spinner
@@ -25,17 +29,17 @@ class SettingsActivity : ThemedActivity() {
     private lateinit var scaleLabel: TextView
     private lateinit var widgetContentMode: Spinner
     private lateinit var hideFutureCountdown: CheckBox
-    private lateinit var reminders: CheckBox
-    private lateinit var lessonTiming: Spinner
-    private lateinit var eventTiming: Spinner
-    private lateinit var sound: CheckBox
-    private lateinit var vibration: CheckBox
     private lateinit var dailyScheduleRetention: Spinner
-    private lateinit var darkMode: CheckBox
+    private lateinit var themeMode: Spinner
     private lateinit var compactMode: CheckBox
     private lateinit var animations: CheckBox
     private lateinit var accentSpinner: Spinner
     private lateinit var backupStatus: TextView
+    private lateinit var remindersEnabled: CheckBox
+    private lateinit var lessonReminderTiming: Spinner
+    private lateinit var eventReminderTiming: Spinner
+    private lateinit var reminderSound: CheckBox
+    private lateinit var reminderVibration: CheckBox
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,10 +47,10 @@ class SettingsActivity : ThemedActivity() {
         val appearance = Store.appAppearance(this)
 
         showScreen { root ->
-            root.addView(screenHeader("Настройки", "Виджет, интерфейс и напоминания"))
+            root.addView(screenHeader("Настройки", "Виджет, интерфейс и данные"))
 
+            root.addView(sectionHeading("Виджеты"))
             val widgetCard = card()
-            widgetCard.addView(label("Виджет", 18f, bold = true))
             widgetCard.addView(label("Цветовая тема", 13f, topDp = 12))
             paletteSpinner = spinner(WidgetStyle.paletteNames).apply {
                 setSelection(WidgetStyle.palettes.indexOfFirst {
@@ -55,12 +59,17 @@ class SettingsActivity : ThemedActivity() {
                 }.coerceAtLeast(0))
             }
             widgetCard.addView(paletteSpinner)
+            widgetCard.addView(actionButton("Фон каждого экземпляра виджета") {
+                configureWidgetInstance()
+            })
 
             scaleLabel = label("Размер текста: ${(style.textScale * 100).toInt()}%", 13f, topDp = 12)
             widgetCard.addView(scaleLabel)
             scale = SeekBar(this).apply {
                 max = 60
                 progress = ((style.textScale * 100).toInt() - 80).coerceIn(0, max)
+                progressTintList = ColorStateList.valueOf(uiAccent())
+                thumbTintList = ColorStateList.valueOf(uiAccent())
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                         scaleLabel.text = getString(R.string.widget_text_size, progress + 80)
@@ -90,8 +99,9 @@ class SettingsActivity : ThemedActivity() {
             widgetCard.addView(hideFutureCountdown)
             root.addView(widgetCard)
 
+            root.addView(sectionHeading("Расписание"))
             val calendarCard = card()
-            calendarCard.addView(label("Каникулы 2025-26", 18f, bold = true))
+            calendarCard.addView(label("Учебные каникулы", 14f, bold = true))
             SchoolCalendar.breaks.forEach { schoolBreak ->
                 calendarCard.addView(
                     label(
@@ -102,22 +112,7 @@ class SettingsActivity : ThemedActivity() {
                     ),
                 )
             }
-            root.addView(calendarCard)
-
-            val appCard = card()
-            appCard.addView(label("Внешний вид приложения", 18f, bold = true))
-            darkMode = checkbox("Тёмная тема", appearance.darkMode)
-            compactMode = checkbox("Компактный режим", appearance.compact)
-            animations = checkbox("Анимации интерфейса", appearance.animations)
-            appCard.addView(darkMode)
-            appCard.addView(compactMode)
-            appCard.addView(animations)
-            appCard.addView(label("Акцентный цвет", 13f, topDp = 8))
-            accentSpinner = spinner(AppAppearance.accentNames).apply {
-                setSelection(appearance.accentIndex)
-            }
-            appCard.addView(accentSpinner)
-            appCard.addView(label("Хранить прошедшие разовые изменения", 13f, topDp = 12))
+            calendarCard.addView(label("Хранить прошедшие разовые изменения", 13f, topDp = 12))
             dailyScheduleRetention = spinner(
                 listOf("До конца дня", "7 дней", "30 дней", "90 дней"),
             ).apply {
@@ -125,27 +120,54 @@ class SettingsActivity : ThemedActivity() {
                     retentionOptions.indexOf(Store.dailyScheduleRetentionDays(this@SettingsActivity)).coerceAtLeast(0),
                 )
             }
-            appCard.addView(dailyScheduleRetention)
-            root.addView(appCard)
+            calendarCard.addView(dailyScheduleRetention)
+            root.addView(calendarCard)
 
+            root.addView(sectionHeading("Напоминания"))
             val reminderCard = card()
-            reminderCard.addView(label("Напоминания", 18f, bold = true))
-            reminders = checkbox("Включить уведомления", Store.remindersEnabled(this))
-            reminderCard.addView(reminders)
-            reminderCard.addView(label("Перед уроками", 13f, topDp = 8))
-            lessonTiming = timingSpinner(Store.lessonReminderMinutes(this))
-            reminderCard.addView(lessonTiming)
-            reminderCard.addView(label("Перед дополнительными занятиями", 13f, topDp = 8))
-            eventTiming = timingSpinner(Store.eventReminderMinutes(this))
-            reminderCard.addView(eventTiming)
-            sound = checkbox("Звук", Store.reminderSoundEnabled(this))
-            vibration = checkbox("Вибрация", Store.reminderVibrationEnabled(this))
-            reminderCard.addView(sound)
-            reminderCard.addView(vibration)
+            remindersEnabled = checkbox("Напоминания включены", Store.remindersEnabled(this))
+            lessonReminderTiming = reminderTimingSpinner(Store.lessonReminderMinutes(this))
+            eventReminderTiming = reminderTimingSpinner(Store.eventReminderMinutes(this))
+            reminderSound = checkbox("Звук", Store.reminderSoundEnabled(this))
+            reminderVibration = checkbox("Вибрация", Store.reminderVibrationEnabled(this))
+            reminderCard.addView(remindersEnabled)
+            reminderCard.addView(label("Перед уроком", 13f, topDp = 8))
+            reminderCard.addView(lessonReminderTiming)
+            reminderCard.addView(label("Перед событием", 13f, topDp = 8))
+            reminderCard.addView(eventReminderTiming)
+            reminderCard.addView(reminderSound)
+            reminderCard.addView(reminderVibration)
             root.addView(reminderCard)
 
+            root.addView(sectionHeading("Внешний вид"))
+            val appCard = card()
+            appCard.addView(label("Тема приложения", 13f, topDp = 4))
+            themeMode = spinner(listOf("Как в системе", "Светлая", "Тёмная")).apply {
+                setSelection(appearance.themeMode.ordinal)
+            }
+            compactMode = checkbox("Компактный режим", appearance.compact)
+            animations = checkbox("Анимации интерфейса", appearance.animations)
+            appCard.addView(themeMode)
+            appCard.addView(compactMode)
+            appCard.addView(animations)
+            appCard.addView(label("Акцентный цвет", 13f, topDp = 8))
+            accentSpinner = spinner(AppAppearance.accentNames).apply {
+                setSelection(appearance.accentIndex)
+            }
+            appCard.addView(accentSpinner)
+            root.addView(appCard)
+
+            root.addView(sectionHeading("NetSchool"))
+            val diaryCard = card()
+            diaryCard.addView(unavailableTile(
+                "◉",
+                "Подключение дневника",
+                "В приложении пока нет авторизации и синхронизации оценок.",
+            ))
+            root.addView(diaryCard)
+
+            root.addView(sectionHeading("Данные"))
             val backupCard = card()
-            backupCard.addView(label("Резервная копия", 18f, bold = true))
             backupCard.addView(label("Сохрани или восстанови расписание и настройки.", 13f, topDp = 4))
             backupCard.addView(actionButton("Экспортировать в файл") { exportBackup() })
             backupCard.addView(actionButton("Импортировать из файла") { importBackup() })
@@ -160,22 +182,32 @@ class SettingsActivity : ThemedActivity() {
             })
             root.addView(backupCard)
 
+            val aboutCard = card()
+            aboutCard.addView(label("О приложении", 18f, bold = true))
+            val appVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: "—"
+            aboutCard.addView(label("Lessonly · версия $appVersion", 13f, topDp = 5)
+                .apply { setTextColor(uiMutedText()) })
+            root.addView(aboutCard)
+
             root.addView(actionButton("Сохранить настройки") { save() })
         }
     }
 
     private fun spinner(entries: List<String>) = Spinner(this).apply {
         adapter = ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, entries)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(uiSurfaceHigh())
+            cornerRadius = dp(12).toFloat()
+            setStroke(dp(1), uiOutline())
+        }
+        setPadding(dp(10), 0, dp(10), 0)
     }
 
     private fun checkbox(title: String, checked: Boolean) = CheckBox(this).apply {
         text = title
         isChecked = checked
-        setTextColor(if (Store.appAppearance(this@SettingsActivity).darkMode) 0xFFE9EEFF.toInt() else 0xFF192235.toInt())
-    }
-
-    private fun timingSpinner(minutes: Int) = spinner(timingLabels).apply {
-        setSelection(timingValues.indexOf(minutes).coerceAtLeast(0))
+        setTextColor(uiText())
+        buttonTintList = ColorStateList.valueOf(uiAccent())
     }
 
     private fun save() {
@@ -193,39 +225,93 @@ class SettingsActivity : ThemedActivity() {
         Store.saveAppAppearance(
             this,
             AppAppearance(
-                darkMode = darkMode.isChecked,
+                darkMode = themeMode.selectedItemPosition == ThemeMode.DARK.ordinal,
                 accentIndex = accentSpinner.selectedItemPosition,
                 compact = compactMode.isChecked,
                 animations = animations.isChecked,
+                themeMode = ThemeMode.entries[themeMode.selectedItemPosition],
             ),
         )
         Store.saveDailyScheduleRetentionDays(
             this,
             retentionOptions[dailyScheduleRetention.selectedItemPosition],
         )
-        requestWidgetRefresh(this)
-
-        if (reminders.isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        if (remindersEnabled.isChecked &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATION_PERMISSION,
+            )
             return
         }
-        saveReminderSettings(reminders.isChecked)
+        persistReminderSettings()
+    }
+
+    private fun persistReminderSettings() {
+        Store.saveReminderSettings(
+            this,
+            remindersEnabled.isChecked,
+            reminderTimingOptions[lessonReminderTiming.selectedItemPosition],
+            reminderTimingOptions[eventReminderTiming.selectedItemPosition],
+            reminderSound.isChecked,
+            reminderVibration.isChecked,
+        )
+        requestWidgetRefresh(this)
+
         Toast.makeText(this, "Настройки сохранены", Toast.LENGTH_SHORT).show()
         finish()
     }
 
-    private fun saveReminderSettings(enabled: Boolean) {
-        Store.saveReminderSettings(
-            this,
-            enabled,
-            timingValues[lessonTiming.selectedItemPosition],
-            timingValues[eventTiming.selectedItemPosition],
-            sound.isChecked,
-            vibration.isChecked,
+    private fun reminderTimingSpinner(selectedMinutes: Int) = spinner(
+        reminderTimingOptions.map { minutes ->
+            if (minutes == 0) "В момент начала" else "За $minutes мин."
+        },
+    ).apply {
+        setSelection(reminderTimingOptions.indexOf(selectedMinutes).coerceAtLeast(0))
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_NOTIFICATION_PERMISSION) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            persistReminderSettings()
+        } else {
+            remindersEnabled.isChecked = false
+            persistReminderSettings()
+            Toast.makeText(this, "Разрешение на уведомления не выдано", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun configureWidgetInstance() {
+        val manager = AppWidgetManager.getInstance(this)
+        val ids = manager.getAppWidgetIds(
+            ComponentName(this, LessonWidgetProvider::class.java),
         )
+        if (ids.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setMessage("Сначала добавь виджет на главный экран.")
+                .setPositiveButton("Понятно", null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Выбери виджет")
+            .setItems(ids.mapIndexed { index, id -> "Виджет ${index + 1} · ID $id" }.toTypedArray()) { _, index ->
+                startActivity(
+                    Intent(this, WidgetConfigActivity::class.java)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, ids[index]),
+                )
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun exportBackup() {
@@ -294,26 +380,9 @@ class SettingsActivity : ThemedActivity() {
         }
     }
 
-    @Deprecated("Deprecated in Android")
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != REQUEST_NOTIFICATIONS) return
-        val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
-        saveReminderSettings(granted)
-        if (!granted) {
-            reminders.isChecked = false
-            Toast.makeText(this, "Разреши уведомления в настройках Android, чтобы получать напоминания.", Toast.LENGTH_LONG).show()
-            return
-        }
-        Toast.makeText(this, "Напоминания включены", Toast.LENGTH_SHORT).show()
-        finish()
-    }
-
     private companion object {
-        const val REQUEST_NOTIFICATIONS = 4001
         const val REQUEST_EXPORT = 4002
         const val REQUEST_IMPORT = 4003
-        val timingValues = listOf(0, 5, 10, 15)
-        val timingLabels = listOf("В начале", "За 5 минут", "За 10 минут", "За 15 минут")
+        const val REQUEST_NOTIFICATION_PERMISSION = 4004
     }
 }

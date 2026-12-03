@@ -35,6 +35,20 @@ class ScheduleTest {
     }
 
     @Test
+    fun nextRefreshTicksEveryMinuteDuringCurrentLesson() {
+        val thursday = Planner(
+            mapOf(
+                DayOfWeek.THURSDAY to listOf(
+                    Lesson("Математика", LocalTime.of(8, 0), LocalTime.of(8, 40)),
+                ),
+            ),
+            emptyList(),
+        )
+
+        assertEquals(at(3, 8, 18), thursday.nextRefresh(at(3, 8, 17, 34)))
+    }
+
+    @Test
     fun lessonStartBoundaryIsInclusive_endIsExclusive() {
         assertTrue(planner.compute(at(1, 8, 0)).primaryIsCurrent)
         val atEnd = planner.compute(at(1, 8, 40))
@@ -48,8 +62,27 @@ class ScheduleTest {
         assertEquals("Физика", st.primary?.subject)
         assertFalse(st.primaryIsCurrent)
         assertTrue(st.isBreak)
+        assertFalse(st.isLunchBreak)
         assertEquals(15L, st.phaseDurationMinutes)
         assertEquals(10L, st.remainingMinutes)
+    }
+
+    @Test
+    fun lunchBreakIsAfterFourthLessonOnTuesday() {
+        val state = planner.compute(at(8, 11, 40))
+
+        assertTrue(state.isBreak)
+        assertTrue(state.isLunchBreak)
+        assertEquals("Химия", state.primary?.subject)
+    }
+
+    @Test
+    fun lunchBreakIsAfterThirdLessonOnMondayAndThursday() {
+        val monday = planner.compute(LocalDate.of(2026, 12, 7).atTime(11, 45))
+        val thursday = planner.compute(LocalDate.of(2026, 12, 10).atTime(10, 30))
+
+        assertTrue(monday.isLunchBreak)
+        assertTrue(thursday.isLunchBreak)
     }
 
     @Test
@@ -63,14 +96,14 @@ class ScheduleTest {
     @Test
     fun fridayEvening_showsMondayWithWeekdayLabel() {
         val st = planner.compute(at(4, 20, 0))
-        assertEquals("Разговоры о важном", st.primary?.subject)
+        assertEquals("Линейка", st.primary?.subject)
         assertEquals("В понедельник", st.dayLabel)
     }
 
     @Test
     fun weekend_showsMonday() {
         val st = planner.compute(at(5, 12, 0))
-        assertEquals("Разговоры о важном", st.primary?.subject)
+        assertEquals("Линейка", st.primary?.subject)
         assertEquals("В понедельник", st.dayLabel)
         assertEquals(TodayReason.WEEKEND, st.todayReason)
     }
@@ -80,9 +113,40 @@ class ScheduleTest {
         val now = LocalDateTime.of(2025, 10, 27, 12, 0)
         val state = planner.compute(now)
 
-        assertEquals("Разговоры о важном", state.primary?.subject)
+        assertEquals("Линейка", state.primary?.subject)
         assertEquals(TodayReason.HOLIDAY, state.todayReason)
         assertEquals("Осенние каникулы", state.todayReasonText)
+    }
+
+    @Test
+    fun mondayLineupAndZeroLessonAreSeparateScheduleEntries() {
+        val monday = LocalDate.of(2026, 12, 7)
+        val beforeLineup = planner.compute(monday.atTime(8, 5))
+        val duringZeroLesson = planner.compute(monday.atTime(8, 20))
+
+        assertEquals("Линейка", beforeLineup.primary?.subject)
+        assertTrue(beforeLineup.primaryIsCurrent)
+        assertEquals("0. Разговоры о важном", duringZeroLesson.primary?.subject)
+        assertTrue(duringZeroLesson.primaryIsCurrent)
+    }
+
+    @Test
+    fun mondayOneOffChangeTargetsLessonOneAfterLineupAndZeroLesson() {
+        val date = LocalDate.of(2026, 12, 7)
+        val change = DailyScheduleParser.parse(
+            "Понедельник 07.12.26\n1. Заменённый предмет",
+            Schedule.DEFAULT_TEXT,
+        ).schedule!!
+        val dayLessons = Planner(
+            ScheduleParser.parse(Schedule.DEFAULT_TEXT).week,
+            emptyList(),
+            listOf(change),
+        ).lessonsOn(date)
+
+        assertEquals(
+            listOf("Линейка", "0. Разговоры о важном", "Заменённый предмет"),
+            dayLessons.take(3).map { it.subject },
+        )
     }
 
     @Test
@@ -121,6 +185,16 @@ class ScheduleTest {
         assertEquals("2 минуты", minutesLabel(2))
         assertEquals("5 минут", minutesLabel(5))
         assertEquals("11 минут", minutesLabel(11))
+    }
+
+    @Test
+    fun durationLabelsScaleFromMinutesToHoursAndDays() {
+        assertEquals("59 минут", durationLabel(59))
+        assertEquals("1 час", durationLabel(60))
+        assertEquals("1 час 5 минут", durationLabel(65))
+        assertEquals("23 часа 59 минут", durationLabel(1439))
+        assertEquals("1 день", durationLabel(1440))
+        assertEquals("1 день 2 часа", durationLabel(1560))
     }
 
     @Test
@@ -325,7 +399,7 @@ class ScheduleTest {
         )
 
         assertEquals(
-            listOf("Физика", "Литература", "Физкультура", "География", "Английский"),
+            listOf("Физика", "Литература", "Физкультура", "География", "Иностранный язык"),
             planner.lessonsOn(LocalDate.of(2026, 12, 2)).map { it.subject },
         )
         assertEquals(
@@ -493,5 +567,128 @@ class ScheduleTest {
         assertEquals(2, adaptiveLaterCount(360, 180, configuredCount = 2, enabled = true))
         assertEquals(1, adaptiveLaterCount(360, 180, configuredCount = 1, enabled = true))
         assertEquals(0, adaptiveLaterCount(360, 180, configuredCount = 2, enabled = false))
+    }
+
+    @Test
+    fun localScheduleUsesDaySubjectsAndAssignedBellProfile() {
+        val standard = BellSchedule(
+            "standard",
+            "Обычное",
+            listOf(
+                LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 40)),
+                LessonBell(LocalTime.of(8, 50), LocalTime.of(9, 30)),
+            ),
+        )
+        val short = BellSchedule(
+            "short",
+            "Сокращённое",
+            listOf(LessonBell(LocalTime.of(9, 0), LocalTime.of(9, 30))),
+        )
+        val plan = LocalSchedulePlan(
+            schedules = listOf(standard, short),
+            defaultScheduleId = standard.id,
+            weekdayScheduleIds = mapOf(DayOfWeek.MONDAY to short.id),
+            dateScheduleIds = emptyMap(),
+            subjectsByDay = mapOf(
+                DayOfWeek.MONDAY to listOf("Алгебра"),
+                DayOfWeek.TUESDAY to listOf("Русский", "История"),
+            ),
+        )
+        val planner = Planner(emptyMap(), emptyList(), localSchedulePlan = plan)
+
+        assertEquals(
+            listOf("Алгебра"),
+            planner.lessonsOn(LocalDate.of(2026, 11, 30)).map { it.subject },
+        )
+        val tuesday = planner.lessonsOn(LocalDate.of(2026, 12, 1))
+        assertEquals(listOf(LocalTime.of(8, 0), LocalTime.of(8, 50)), tuesday.map { it.start })
+        assertEquals(listOf("Русский", "История"), tuesday.map { it.subject })
+    }
+
+    @Test
+    fun dateSpecificBellSelectionOverridesOnlyThatDate() {
+        val standard = BellSchedule(
+            "standard",
+            "Обычное",
+            listOf(LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 40))),
+        )
+        val short = BellSchedule(
+            "short",
+            "Сокращённое",
+            listOf(LessonBell(LocalTime.of(9, 0), LocalTime.of(9, 30))),
+        )
+        val today = LocalDate.of(2026, 12, 1)
+        val plan = LocalSchedulePlan(
+            schedules = listOf(standard, short),
+            defaultScheduleId = standard.id,
+            weekdayScheduleIds = mapOf(DayOfWeek.TUESDAY to standard.id),
+            dateScheduleIds = mapOf(today to short.id),
+            subjectsByDay = mapOf(DayOfWeek.TUESDAY to listOf("Физика")),
+        )
+
+        assertEquals(LocalTime.of(9, 0), plan.lessonsFor(today).single().start)
+        assertEquals(LocalTime.of(8, 0), plan.lessonsFor(today.plusWeeks(1)).single().start)
+    }
+
+    @Test
+    fun missingSubjectKeepsNumberAndBellTime() {
+        val profile = BellSchedule(
+            "standard",
+            "Обычное",
+            listOf(
+                LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 40)),
+                LessonBell(LocalTime.of(8, 50), LocalTime.of(9, 30)),
+            ),
+        )
+        val plan = LocalSchedulePlan(
+            schedules = listOf(profile),
+            defaultScheduleId = profile.id,
+            weekdayScheduleIds = mapOf(DayOfWeek.TUESDAY to profile.id),
+            dateScheduleIds = emptyMap(),
+            subjectsByDay = mapOf(DayOfWeek.TUESDAY to listOf("Математика")),
+        )
+
+        val missing = plan.lessonsFor(LocalDate.of(2026, 12, 1)).last()
+        assertEquals("Урок 2", missing.displayName)
+        assertEquals(LocalTime.of(8, 50), missing.start)
+    }
+
+    @Test
+    fun bellScheduleRejectsOverlappingIntervals() {
+        val profile = BellSchedule(
+            "overlap",
+            "Ошибочное",
+            listOf(
+                LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 45)),
+                LessonBell(LocalTime.of(8, 40), LocalTime.of(9, 20)),
+            ),
+        )
+
+        assertTrue(profile.validationError()?.contains("пересекается") == true)
+    }
+
+    @Test
+    fun parserNumbersLessonsAfterLineupAndZeroLesson() {
+        val parsed = ScheduleParser.parse(
+            """
+                Понедельник
+                08:00-08:10 — Линейка
+                08:15-08:45 — 0. Разговоры о важном
+                09:00-09:40 — Математика
+                09:50-10:30 — Русский
+            """.trimIndent(),
+        )
+
+        assertEquals(
+            listOf(null, null, 1, 2),
+            parsed.week.getValue(DayOfWeek.MONDAY).map { it.lessonNumber },
+        )
+    }
+
+    @Test
+    fun dragReorderingMovesSubjectsWithoutChangingTheirBellSlots() {
+        val reordered = reorderSubjects(listOf("Алгебра", "Русский", "История", "Физика", "География"), 0, 4)
+
+        assertEquals(listOf("Русский", "История", "Физика", "География", "Алгебра"), reordered)
     }
 }

@@ -1,19 +1,33 @@
 package ru.lessonwidget
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.UUID
+
+data class AppNotification(
+    val id: String,
+    val title: String,
+    val start: String,
+    val end: String,
+    val isEvent: Boolean,
+    val timestampMillis: Long,
+)
 
 /** Хранилище расписания в Room и настроек в Preferences DataStore. */
 object Store {
     private const val KEY_SCHEDULE = "schedule_text"
+    private const val KEY_LOCAL_SCHEDULE_PLAN = "local_schedule_plan_json"
     private const val KEY_EVENTS = "events_json"
     private const val KEY_DAILY_SCHEDULES = "daily_schedules_json"
     private const val KEY_DAILY_SCHEDULE_RETENTION_DAYS = "daily_schedule_retention_days"
     private const val KEY_WIDGET_THEME = "widget_theme"
+    private const val KEY_WIDGET_BACKGROUND_PREFIX = "widget_background_"
     private const val KEY_WIDGET_TEXT_SCALE = "widget_text_scale"
     private const val KEY_WIDGET_SHOW_LATER = "widget_show_later"
     private const val KEY_WIDGET_LATER_COUNT = "widget_later_count"
@@ -24,17 +38,30 @@ object Store {
     private const val KEY_EVENT_REMINDER_MINUTES = "event_reminder_minutes"
     private const val KEY_REMINDER_SOUND = "reminder_sound"
     private const val KEY_REMINDER_VIBRATION = "reminder_vibration"
+    private const val KEY_NOTIFICATION_HISTORY = "notification_history"
     private const val KEY_DARK_MODE = "dark_mode"
+    private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_UI_ACCENT = "ui_accent"
     private const val KEY_COMPACT_MODE = "compact_mode"
     private const val KEY_ANIMATIONS = "animations"
+    private const val MAX_NOTIFICATION_HISTORY = 100
 
     fun scheduleText(context: Context): String =
-        DatabaseStore.scheduleText(context)
+        DatabaseStore.localSchedulePlan(context).toLegacyText()
 
     fun saveScheduleText(context: Context, text: String) {
         saveUndoSnapshot(context)
         DatabaseStore.saveScheduleText(context, text)
+        requestWidgetRefresh(context)
+        ReminderScheduler.scheduleNext(context)
+    }
+
+    fun localSchedulePlan(context: Context): LocalSchedulePlan =
+        DatabaseStore.localSchedulePlan(context)
+
+    fun saveLocalSchedulePlan(context: Context, plan: LocalSchedulePlan) {
+        saveUndoSnapshot(context)
+        DatabaseStore.saveLocalSchedulePlan(context, plan)
         requestWidgetRefresh(context)
         ReminderScheduler.scheduleNext(context)
     }
@@ -114,13 +141,22 @@ object Store {
 
     /** Текущее расписание с событиями. Если сохранённый текст вдруг не разбирается — берётся исходное. */
     fun scheduleWeek(context: Context): Map<DayOfWeek, List<Lesson>> {
+        val plan = DatabaseStore.localSchedulePlan(context)
+        if (plan.schedules.isNotEmpty()) {
+            return DayOfWeek.entries.associateWith(plan::weekLessons)
+        }
         var week = ScheduleParser.parse(scheduleText(context)).week
         if (week.isEmpty()) week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
         return week
     }
 
     fun planner(context: Context): Planner =
-        Planner(scheduleWeek(context), events(context), dailySchedules(context))
+        Planner(
+            scheduleWeek(context),
+            events(context),
+            dailySchedules(context),
+            DatabaseStore.localSchedulePlan(context),
+        )
 
     private fun toJson(e: CustomEvent) = JSONObject().apply {
         put("id", e.id)
@@ -189,6 +225,67 @@ object Store {
         )
     }
 
+    fun widgetBackground(context: Context, appWidgetId: Int): WidgetBackground =
+        try {
+            val raw = AppSettings.string(
+                context,
+                "$KEY_WIDGET_BACKGROUND_PREFIX$appWidgetId",
+                "",
+            )
+            if (raw.isBlank()) {
+                WidgetBackground()
+            } else {
+                val json = JSONObject(raw)
+                WidgetBackground(
+                    type = WidgetBackgroundType.valueOf(json.optString("type", "DEFAULT")),
+                    colorStart = json.optInt("colorStart", 0xFF263D59.toInt()),
+                    colorEnd = json.optInt("colorEnd", 0xFF17283B.toInt()),
+                    direction = GradientDirection.valueOf(json.optString("direction", "DIAGONAL")),
+                    alpha = json.optInt("alpha", 255).coerceIn(0, 255),
+                    imageFileName = json.optString("imageFileName")
+                        .takeIf { it.isNotBlank() && '/' !in it && '\\' !in it },
+                )
+            }
+        } catch (error: JSONException) {
+            Log.w("WidgetBackground", "Stored widget background is invalid; using the default.", error)
+            WidgetBackground()
+        } catch (error: IllegalArgumentException) {
+            Log.w("WidgetBackground", "Stored widget background type is invalid; using the default.", error)
+            WidgetBackground()
+        }
+
+    fun saveWidgetBackground(context: Context, appWidgetId: Int, background: WidgetBackground) {
+        require(appWidgetId >= 0) { "Invalid app widget ID." }
+        require(background.type != WidgetBackgroundType.IMAGE || !background.imageFileName.isNullOrBlank()) {
+            "Choose an image before saving this background."
+        }
+        val previous = widgetBackground(context, appWidgetId)
+        val imageFileName = background.imageFileName.takeIf {
+            background.type == WidgetBackgroundType.IMAGE
+        }
+        val json = JSONObject()
+            .put("type", background.type.name)
+            .put("colorStart", background.colorStart)
+            .put("colorEnd", background.colorEnd)
+            .put("direction", background.direction.name)
+            .put("alpha", background.alpha.coerceIn(0, 255))
+            .put("imageFileName", imageFileName)
+        AppSettings.put(context, "$KEY_WIDGET_BACKGROUND_PREFIX$appWidgetId", json.toString())
+        if (previous.imageFileName != null && previous.imageFileName != imageFileName) {
+            java.io.File(context.filesDir, "widget-backgrounds/${previous.imageFileName}").delete()
+        }
+        requestWidgetRefresh(context, appWidgetId)
+    }
+
+    fun deleteWidgetBackground(context: Context, appWidgetId: Int) {
+        val previous = widgetBackground(context, appWidgetId)
+        AppSettings.remove(context, "$KEY_WIDGET_BACKGROUND_PREFIX$appWidgetId")
+        previous.imageFileName?.let {
+            java.io.File(context.filesDir, "widget-backgrounds/$it").delete()
+        }
+        java.io.File(context.filesDir, "widget-backgrounds/widget_$appWidgetId.jpg").delete()
+    }
+
     fun remindersEnabled(context: Context): Boolean =
         AppSettings.boolean(context, KEY_REMINDERS_ENABLED, false)
 
@@ -241,12 +338,73 @@ object Store {
         ReminderScheduler.scheduleNext(context)
     }
 
+    fun notificationHistory(context: Context): List<AppNotification> {
+        val raw = AppSettings.string(context, KEY_NOTIFICATION_HISTORY, "[]")
+        val entries = JSONArray(raw)
+        return (0 until entries.length()).map { index ->
+            val entry = entries.getJSONObject(index)
+            AppNotification(
+                id = entry.getString("id"),
+                title = entry.getString("title"),
+                start = entry.getString("start"),
+                end = entry.getString("end"),
+                isEvent = entry.optBoolean("isEvent", false),
+                timestampMillis = entry.getLong("timestamp"),
+            )
+        }.sortedByDescending { it.timestampMillis }
+    }
+
+    fun recordNotification(context: Context, title: String, start: String, end: String, isEvent: Boolean) {
+        val entry = AppNotification(
+            id = UUID.randomUUID().toString(),
+            title = title,
+            start = start,
+            end = end,
+            isEvent = isEvent,
+            timestampMillis = System.currentTimeMillis(),
+        )
+        val history = (notificationHistory(context) + entry)
+            .sortedByDescending { it.timestampMillis }
+            .take(MAX_NOTIFICATION_HISTORY)
+        AppSettings.put(
+            context,
+            KEY_NOTIFICATION_HISTORY,
+            JSONArray().apply {
+                history.forEach { notification ->
+                    put(JSONObject().apply {
+                        put("id", notification.id)
+                        put("title", notification.title)
+                        put("start", notification.start)
+                        put("end", notification.end)
+                        put("isEvent", notification.isEvent)
+                        put("timestamp", notification.timestampMillis)
+                    })
+                }
+            }.toString(),
+        )
+    }
+
+    fun clearNotificationHistory(context: Context) {
+        AppSettings.put(context, KEY_NOTIFICATION_HISTORY, "[]")
+    }
+
     fun appAppearance(context: Context): AppAppearance {
+        val storedThemeMode = AppSettings.int(context, KEY_THEME_MODE, -1)
+        val themeMode = ThemeMode.entries.getOrNull(storedThemeMode)
+            ?: if (AppSettings.boolean(context, KEY_DARK_MODE, true)) ThemeMode.DARK else ThemeMode.LIGHT
+        val isSystemDark = context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
         return AppAppearance(
-            darkMode = AppSettings.boolean(context, KEY_DARK_MODE, true),
+            darkMode = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            },
             accentIndex = AppSettings.int(context, KEY_UI_ACCENT, 0).coerceIn(0, AppAppearance.accents.lastIndex),
             compact = AppSettings.boolean(context, KEY_COMPACT_MODE, false),
             animations = AppSettings.boolean(context, KEY_ANIMATIONS, true),
+            themeMode = themeMode,
         )
     }
 
@@ -255,6 +413,7 @@ object Store {
             context,
             mapOf(
                 KEY_DARK_MODE to appearance.darkMode,
+                KEY_THEME_MODE to appearance.themeMode.ordinal,
                 KEY_UI_ACCENT to appearance.accentIndex.coerceIn(0, AppAppearance.accents.lastIndex),
                 KEY_COMPACT_MODE to appearance.compact,
                 KEY_ANIMATIONS to appearance.animations,
@@ -265,11 +424,12 @@ object Store {
     fun exportBackup(context: Context): String {
         val data = AppSettings.export(context)
             .put(KEY_SCHEDULE, scheduleText(context))
+            .put(KEY_LOCAL_SCHEDULE_PLAN, DatabaseStore.localSchedulePlanJson(context))
             .put(KEY_EVENTS, JSONArray().apply { events(context).forEach { put(toJson(it)) } }.toString())
             .put(KEY_DAILY_SCHEDULES, dailySchedulesToJson(dailySchedules(context)).toString())
         return JSONObject()
             .put("format", "lessonwidget-backup")
-            .put("version", 2)
+            .put("version", 3)
             .put("preferences", data)
             .toString(2)
     }
@@ -287,6 +447,7 @@ object Store {
     private data class ParsedBackup(
         val preferences: JSONObject,
         val schedule: String,
+        val localSchedulePlan: LocalSchedulePlan,
         val events: List<CustomEvent>,
         val dailySchedules: List<DailySchedule>,
         val preview: BackupPreview,
@@ -299,6 +460,7 @@ object Store {
         saveUndoSnapshot(context)
         val settings = JSONObject(backupData.preferences.toString()).apply {
             remove(KEY_SCHEDULE)
+            remove(KEY_LOCAL_SCHEDULE_PLAN)
             remove(KEY_EVENTS)
             remove(KEY_DAILY_SCHEDULES)
         }
@@ -307,6 +469,7 @@ object Store {
             backupData.schedule,
             backupData.events,
             backupData.dailySchedules,
+            backupData.localSchedulePlan,
         )
         AppSettings.import(context, settings)
         requestWidgetRefresh(context)
@@ -316,7 +479,7 @@ object Store {
     private fun parseBackup(raw: String): ParsedBackup {
         val backup = JSONObject(raw)
         require(backup.getString("format") == "lessonwidget-backup") { "Файл не является резервной копией LessonWidget." }
-        require(backup.getInt("version") in 1..2) { "Версия резервной копии не поддерживается." }
+        require(backup.getInt("version") in 1..3) { "Версия резервной копии не поддерживается." }
         val data = backup.getJSONObject("preferences")
         val schedule = data.optString(KEY_SCHEDULE, Schedule.DEFAULT_TEXT)
         val parsedSchedule = ScheduleParser.parse(schedule)
@@ -325,6 +488,14 @@ object Store {
         }
         require(!SchoolCalendar.hasWeekendLessons(parsedSchedule.week)) {
             "В резервной копии есть уроки в субботу или воскресенье."
+        }
+        val localSchedulePlan = data.optString(KEY_LOCAL_SCHEDULE_PLAN)
+            .takeIf(String::isNotBlank)
+            ?.let(DatabaseStore::parseLocalSchedulePlan)
+            ?: LocalSchedulePlan.fromWeek(parsedSchedule.week)
+        require(localSchedulePlan.validationError() == null) {
+            "В резервной копии некорректное расписание звонков: " +
+                (localSchedulePlan.validationError() ?: "проверь настройки профилей.")
         }
         val importedEvents = data.optString(KEY_EVENTS, null)?.let { raw ->
             val array = JSONArray(raw)
@@ -349,7 +520,7 @@ object Store {
             "В резервной копии некорректное разовое расписание: ${invalidDailySchedule?.validationError()}"
         }
         val conflicts = ScheduleConflictValidator.findConflicts(
-            parsedSchedule.week,
+            DayOfWeek.entries.associateWith(localSchedulePlan::weekLessons),
             importedEvents,
             importedDailySchedules,
         )
@@ -358,6 +529,7 @@ object Store {
         }
         val settings = JSONObject(data.toString()).apply {
             remove(KEY_SCHEDULE)
+            remove(KEY_LOCAL_SCHEDULE_PLAN)
             remove(KEY_EVENTS)
             remove(KEY_DAILY_SCHEDULES)
         }
@@ -365,6 +537,7 @@ object Store {
         return ParsedBackup(
             preferences = data,
             schedule = schedule,
+            localSchedulePlan = localSchedulePlan,
             events = importedEvents,
             dailySchedules = importedDailySchedules,
             preview = BackupPreview(
@@ -378,7 +551,13 @@ object Store {
     fun undoLastChange(context: Context): Boolean {
         val snapshot = DatabaseStore.history(context) ?: return false
         val parsed = parseSnapshot(snapshot)
-        DatabaseStore.replaceAll(context, parsed.first, parsed.second, parsed.third)
+        DatabaseStore.replaceAll(
+            context,
+            parsed.schedule,
+            parsed.events,
+            parsed.dailySchedules,
+            parsed.localSchedulePlan,
+        )
         DatabaseStore.clearHistory(context)
         requestWidgetRefresh(context)
         ReminderScheduler.scheduleNext(context)
@@ -388,19 +567,34 @@ object Store {
     private fun saveUndoSnapshot(context: Context) {
         val snapshot = JSONObject()
             .put(KEY_SCHEDULE, scheduleText(context))
+            .put(KEY_LOCAL_SCHEDULE_PLAN, DatabaseStore.localSchedulePlanJson(context))
             .put(KEY_EVENTS, JSONArray().apply { events(context).forEach { put(toJson(it)) } })
             .put(KEY_DAILY_SCHEDULES, dailySchedulesToJson(dailySchedules(context)))
         DatabaseStore.saveHistory(context, snapshot.toString())
     }
 
-    private fun parseSnapshot(raw: String): Triple<String, List<CustomEvent>, List<DailySchedule>> {
+    private data class ParsedSnapshot(
+        val schedule: String,
+        val events: List<CustomEvent>,
+        val dailySchedules: List<DailySchedule>,
+        val localSchedulePlan: LocalSchedulePlan,
+    )
+
+    private fun parseSnapshot(raw: String): ParsedSnapshot {
         val snapshot = JSONObject(raw)
         val eventArray = snapshot.getJSONArray(KEY_EVENTS)
         val scheduleArray = snapshot.getJSONArray(KEY_DAILY_SCHEDULES)
-        return Triple(
-            snapshot.getString(KEY_SCHEDULE),
-            (0 until eventArray.length()).map { fromJson(eventArray.getJSONObject(it)) },
-            (0 until scheduleArray.length()).map { dailyScheduleFromJson(scheduleArray.getJSONObject(it)) },
+        val schedule = snapshot.getString(KEY_SCHEDULE)
+        val parsedSchedule = ScheduleParser.parse(schedule)
+        val localSchedulePlan = snapshot.optString(KEY_LOCAL_SCHEDULE_PLAN)
+            .takeIf(String::isNotBlank)
+            ?.let(DatabaseStore::parseLocalSchedulePlan)
+            ?: LocalSchedulePlan.fromWeek(parsedSchedule.week)
+        return ParsedSnapshot(
+            schedule = schedule,
+            events = (0 until eventArray.length()).map { fromJson(eventArray.getJSONObject(it)) },
+            dailySchedules = (0 until scheduleArray.length()).map { dailyScheduleFromJson(scheduleArray.getJSONObject(it)) },
+            localSchedulePlan = localSchedulePlan,
         )
     }
 }
@@ -410,22 +604,52 @@ data class AppAppearance(
     val accentIndex: Int = 0,
     val compact: Boolean = false,
     val animations: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.DARK,
 ) {
     companion object {
         val accents = listOf(
-            0xFF8EAFFF.toInt(),
+            0xFF3B82F6.toInt(),
             0xFFFF8FAB.toInt(),
             0xFF73D7B3.toInt(),
             0xFFFFC078.toInt(),
             0xFFC3A6FF.toInt(),
         )
-        val accentNames = listOf("Лазурный", "Розовый", "Мятный", "Янтарный", "Лавандовый")
+        val accentNames = listOf("Синий", "Розовый", "Мятный", "Янтарный", "Лавандовый")
     }
 }
 
+enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK,
+}
+
+enum class WidgetBackgroundType {
+    DEFAULT,
+    SOLID,
+    GRADIENT,
+    IMAGE,
+    TRANSPARENT,
+}
+
+enum class GradientDirection {
+    HORIZONTAL,
+    VERTICAL,
+    DIAGONAL,
+}
+
+data class WidgetBackground(
+    val type: WidgetBackgroundType = WidgetBackgroundType.DEFAULT,
+    val colorStart: Int = 0xFF172438.toInt(),
+    val colorEnd: Int = 0xFF0B111C.toInt(),
+    val direction: GradientDirection = GradientDirection.DIAGONAL,
+    val alpha: Int = 255,
+    val imageFileName: String? = null,
+)
+
 data class WidgetStyle(
-    val backgroundStart: Int = 0xFF263B73.toInt(),
-    val backgroundEnd: Int = 0xFF14213D.toInt(),
+    val backgroundStart: Int = 0xFF172438.toInt(),
+    val backgroundEnd: Int = 0xFF0B111C.toInt(),
     val textScale: Float = 1.0f,
     val showLater: Boolean = true,
     val laterCount: Int = 2,
@@ -440,7 +664,7 @@ data class WidgetStyle(
     }
 
     fun dimTextColor(): Int {
-        return 0xFFB7C3D9.toInt()
+        return 0xFFA5B1C4.toInt()
     }
 
     companion object {

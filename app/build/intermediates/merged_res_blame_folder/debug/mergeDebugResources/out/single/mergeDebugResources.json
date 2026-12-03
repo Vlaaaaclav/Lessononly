@@ -1,42 +1,274 @@
 [
     {
-        "merged": "ru.lessonwidget.app-debug-19:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_literature_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_literature_light.png"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/layout_widget_lesson.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/layout/widget_lesson.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_nav_home.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_nav_home.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg_sunset.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg_sunset.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_computer_code_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_computer_code_light.png"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable-nodpi_lessonly_icon.png.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable-nodpi/lessonly_icon.png"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_status_pill.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_status_pill.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg_amethyst.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg_amethyst.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_geography_globe_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_geography_globe_dark.png"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg_forest.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg_forest.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_lessonly_calendar_cap_icon.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/lessonly_calendar_cap_icon.png"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable_ic_launcher_fg.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable/ic_launcher_fg.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_biology_leaf_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_biology_leaf_dark.png"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable_widget_bg.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable/widget_bg.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_logo.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_logo.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/xml_lesson_widget_info.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/xml/lesson_widget_info.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_physics_atom_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_physics_atom_dark.png"
     },
     {
-        "merged": "ru.lessonwidget.app-debug-19:/drawable_ic_launcher_bg.xml.flat",
-        "source": "ru.lessonwidget.app-main-21:/drawable/ic_launcher_bg.xml"
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_art_palette_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_art_palette_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_music_note_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_music_note_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_history_column_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_history_column_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_sport_ball_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_sport_ball_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_conversation_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_conversation_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_physics_atom_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_physics_atom_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_progress.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_progress.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_algebra_power_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_algebra_power_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_safety_shield_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_safety_shield_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_week_surface.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_week_surface.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_bg_sunset.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_bg_sunset.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_settings.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_settings.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/layout_widget_lesson.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/layout/widget_lesson.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_bg.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_bg.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_conversation_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_conversation_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_biology_leaf_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_biology_leaf_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_art_palette_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_art_palette_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_literature_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_literature_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_nav_more.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_nav_more.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_calendar.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_calendar.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_number_badge.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_number_badge.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_timer_surface.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_timer_surface.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_outline.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_outline.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_accent_bar.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_accent_bar.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_social_people_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_social_people_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_clock_surface.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_clock_surface.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_launcher_bg.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_launcher_bg.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_bg_forest.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_bg_forest.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_chemistry_flask_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_chemistry_flask_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_language_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_language_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_chemistry_flask_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_chemistry_flask_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_geometry_ruler_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_geometry_ruler_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_music_note_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_music_note_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_lessonly_icon.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/lessonly_icon.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_algebra_power_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_algebra_power_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_math_root_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_math_root_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_geography_globe_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_geography_globe_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_language_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_language_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_geometry_angle_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_geometry_angle_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_sport_ball_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_sport_ball_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_computer_code_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_computer_code_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_astronomy_planet_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_astronomy_planet_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_astronomy_planet_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_astronomy_planet_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_social_people_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_social_people_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_technology_gear_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_technology_gear_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_technology_gear_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_technology_gear_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_safety_shield_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_safety_shield_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_hourglass.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_hourglass.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_geometry_angle_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_geometry_angle_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_nav_diary.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_nav_diary.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_nav_schedule.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_nav_schedule.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_bg_amethyst.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_bg_amethyst.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/xml_lesson_widget_info.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/xml/lesson_widget_info.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_notifications.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_notifications.xml"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_history_column_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_history_column_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_geometry_ruler_dark.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_geometry_ruler_dark.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_math_root_light.png.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_math_root_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_ic_launcher_fg.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/ic_launcher_fg.xml"
     }
 ]

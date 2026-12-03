@@ -31,6 +31,7 @@ private val SETTINGS_KEYS = setOf(
     "reminder_sound",
     "reminder_vibration",
     "dark_mode",
+    "theme_mode",
     "ui_accent",
     "compact_mode",
     "animations",
@@ -44,6 +45,7 @@ private val INTEGER_SETTING_KEYS = setOf(
     "lesson_reminder_minutes",
     "event_reminder_minutes",
     "ui_accent",
+    "theme_mode",
 )
 private val BOOLEAN_SETTING_KEYS = setOf(
     "widget_show_later",
@@ -96,11 +98,20 @@ object AppSettings {
     fun boolean(context: Context, name: String, default: Boolean): Boolean =
         settings(context)[booleanPreferencesKey(name)] ?: default
 
+    fun string(context: Context, name: String, default: String): String =
+        settings(context)[stringPreferencesKey(name)] ?: default
+
     fun put(context: Context, name: String, value: Int) =
         update(context) { it[intPreferencesKey(name)] = value }
 
     fun put(context: Context, name: String, value: Boolean) =
         update(context) { it[booleanPreferencesKey(name)] = value }
+
+    fun put(context: Context, name: String, value: String) =
+        update(context) { it[stringPreferencesKey(name)] = value }
+
+    fun remove(context: Context, name: String) =
+        update(context) { it.remove(stringPreferencesKey(name)) }
 
     fun putAll(context: Context, values: Map<String, Any>) = update(context) { preferences ->
         values.forEach { (name, value) ->

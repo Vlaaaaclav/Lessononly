@@ -39,11 +39,17 @@ public final class LessonDao_Impl implements LessonDao {
 
   private final EntityInsertionAdapter<ChangeHistoryEntity> __insertionAdapterOfChangeHistoryEntity;
 
+  private final EntityInsertionAdapter<NetSchoolCacheEntity> __insertionAdapterOfNetSchoolCacheEntity;
+
+  private final EntityInsertionAdapter<LocalSchedulePlanEntity> __insertionAdapterOfLocalSchedulePlanEntity;
+
   private final SharedSQLiteStatement __preparedStmtOfClearEvents;
 
   private final SharedSQLiteStatement __preparedStmtOfClearDailySchedules;
 
   private final SharedSQLiteStatement __preparedStmtOfClearHistory;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearLocalSchedulePlan;
 
   public LessonDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
@@ -128,6 +134,35 @@ public final class LessonDao_Impl implements LessonDao {
         statement.bindString(2, entity.getSnapshotJson());
       }
     };
+    this.__insertionAdapterOfNetSchoolCacheEntity = new EntityInsertionAdapter<NetSchoolCacheEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `netschool_cache` (`category`,`payloadJson`,`updatedAt`) VALUES (?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final NetSchoolCacheEntity entity) {
+        statement.bindString(1, entity.getCategory());
+        statement.bindString(2, entity.getPayloadJson());
+        statement.bindLong(3, entity.getUpdatedAt());
+      }
+    };
+    this.__insertionAdapterOfLocalSchedulePlanEntity = new EntityInsertionAdapter<LocalSchedulePlanEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `local_schedule_plan` (`id`,`payloadJson`) VALUES (?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final LocalSchedulePlanEntity entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindString(2, entity.getPayloadJson());
+      }
+    };
     this.__preparedStmtOfClearEvents = new SharedSQLiteStatement(__db) {
       @Override
       @NonNull
@@ -149,6 +184,14 @@ public final class LessonDao_Impl implements LessonDao {
       @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM change_history";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearLocalSchedulePlan = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM local_schedule_plan";
         return _query;
       }
     };
@@ -231,6 +274,44 @@ public final class LessonDao_Impl implements LessonDao {
   }
 
   @Override
+  public Object putNetSchoolCache(final NetSchoolCacheEntity cache,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfNetSchoolCacheEntity.insert(cache);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object putLocalSchedulePlan(final LocalSchedulePlanEntity plan,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfLocalSchedulePlanEntity.insert(plan);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
   public Object clearEvents(final Continuation<? super Unit> $completion) {
     return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
       @Override
@@ -294,6 +375,29 @@ public final class LessonDao_Impl implements LessonDao {
           }
         } finally {
           __preparedStmtOfClearHistory.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearLocalSchedulePlan(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearLocalSchedulePlan.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearLocalSchedulePlan.release(_stmt);
         }
       }
     }, $completion);
@@ -459,6 +563,77 @@ public final class LessonDao_Impl implements LessonDao {
             final String _tmpSnapshotJson;
             _tmpSnapshotJson = _cursor.getString(_cursorIndexOfSnapshotJson);
             _result = new ChangeHistoryEntity(_tmpId,_tmpSnapshotJson);
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getNetSchoolCache(final String category,
+      final Continuation<? super NetSchoolCacheEntity> $completion) {
+    final String _sql = "SELECT * FROM netschool_cache WHERE category = ?";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    _statement.bindString(_argIndex, category);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<NetSchoolCacheEntity>() {
+      @Override
+      @Nullable
+      public NetSchoolCacheEntity call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfCategory = CursorUtil.getColumnIndexOrThrow(_cursor, "category");
+          final int _cursorIndexOfPayloadJson = CursorUtil.getColumnIndexOrThrow(_cursor, "payloadJson");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final NetSchoolCacheEntity _result;
+          if (_cursor.moveToFirst()) {
+            final String _tmpCategory;
+            _tmpCategory = _cursor.getString(_cursorIndexOfCategory);
+            final String _tmpPayloadJson;
+            _tmpPayloadJson = _cursor.getString(_cursorIndexOfPayloadJson);
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _result = new NetSchoolCacheEntity(_tmpCategory,_tmpPayloadJson,_tmpUpdatedAt);
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getLocalSchedulePlan(
+      final Continuation<? super LocalSchedulePlanEntity> $completion) {
+    final String _sql = "SELECT * FROM local_schedule_plan WHERE id = 0";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<LocalSchedulePlanEntity>() {
+      @Override
+      @Nullable
+      public LocalSchedulePlanEntity call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfPayloadJson = CursorUtil.getColumnIndexOrThrow(_cursor, "payloadJson");
+          final LocalSchedulePlanEntity _result;
+          if (_cursor.moveToFirst()) {
+            final int _tmpId;
+            _tmpId = _cursor.getInt(_cursorIndexOfId);
+            final String _tmpPayloadJson;
+            _tmpPayloadJson = _cursor.getString(_cursorIndexOfPayloadJson);
+            _result = new LocalSchedulePlanEntity(_tmpId,_tmpPayloadJson);
           } else {
             _result = null;
           }

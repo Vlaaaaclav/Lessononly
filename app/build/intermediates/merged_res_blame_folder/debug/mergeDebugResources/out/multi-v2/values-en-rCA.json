@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-17:/values-en-rCA/values-en-rCA.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-27:/values-en-rCA/values-en-rCA.xml",
             "map": [
                 {
                     "source": "/home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/res/values-en-rCA/values-en-rCA.xml",
