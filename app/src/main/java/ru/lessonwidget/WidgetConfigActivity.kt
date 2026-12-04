@@ -86,7 +86,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 screenHeader(
                     "Настройки виджета",
                     "Класс и оформление настраиваются отдельно для этого экземпляра.",
-                ),
+                ) { finish() },
             )
             val classCard = card()
             classCard.addView(label("Класс расписания", 14f, bold = true))

@@ -22,7 +22,7 @@ class NotificationsActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showScreen { root ->
-            root.addView(screenHeader("Уведомления", "История уведомлений Lessonly"))
+            root.addView(screenHeader("Уведомления", "История уведомлений Lessonly") { finish() })
             historyContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
             }

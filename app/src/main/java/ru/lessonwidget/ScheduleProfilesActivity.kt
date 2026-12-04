@@ -48,7 +48,7 @@ class ScheduleProfilesActivity : ThemedActivity() {
                 screenHeader(
                     "Расписания и звонки",
                     "Класс ${schoolClass.name} · звонки задают время, предметы и кабинеты хранятся по дням.",
-                ),
+                ) { finish() },
             )
 
             val defaultCard = card()
@@ -84,20 +84,20 @@ class ScheduleProfilesActivity : ThemedActivity() {
             defaultCard.addView(todaySchedulePicker)
             root.addView(defaultCard)
 
-            root.addView(label("Профили звонков", 19f, bold = true, topDp = 14))
+            root.addView(label("Профили звонков", 16f, bold = true, topDp = 12))
             profilesContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
             }
             root.addView(profilesContainer)
             root.addView(actionButton("+ Создать расписание звонков") { addProfile() })
 
-            root.addView(label("Расписание по дням недели", 19f, bold = true, topDp = 14))
+            root.addView(label("Расписание по дням недели", 16f, bold = true, topDp = 12))
             assignmentsContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
             }
             root.addView(assignmentsContainer)
 
-            root.addView(label("Предметы по дням", 19f, bold = true, topDp = 14))
+            root.addView(label("Предметы по дням", 16f, bold = true, topDp = 12))
             val subjectsCard = card()
             dayPicker = LessonlyDialogs.selectionField(
                 this,

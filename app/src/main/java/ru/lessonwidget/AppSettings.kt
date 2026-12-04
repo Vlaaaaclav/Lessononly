@@ -35,6 +35,7 @@ private val SETTINGS_KEYS = setOf(
     "ui_accent",
     "compact_mode",
     "animations",
+    "navigation_style",
 )
 private val INTEGER_SETTING_KEYS = setOf(
     "daily_schedule_retention_days",
@@ -46,6 +47,7 @@ private val INTEGER_SETTING_KEYS = setOf(
     "event_reminder_minutes",
     "ui_accent",
     "theme_mode",
+    "navigation_style",
 )
 private val BOOLEAN_SETTING_KEYS = setOf(
     "widget_show_later",

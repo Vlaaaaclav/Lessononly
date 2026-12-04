@@ -87,16 +87,11 @@ class NetSchoolLoginActivity : ThemedActivity() {
         val toolbar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(backButton { finish() })
             addView(
                 label("Вход через NetSchool / ЕСИА", 18f, bold = true),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
             )
-            addView(actionButton("Отмена") { finish() }.apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
-            })
         }
         root.addView(toolbar)
 

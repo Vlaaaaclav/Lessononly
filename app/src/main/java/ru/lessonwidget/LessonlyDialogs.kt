@@ -82,7 +82,7 @@ object LessonlyDialogs {
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(context.dp(14), context.dp(14), context.dp(14), context.dp(14))
+                setPadding(context.dp(12), context.dp(11), context.dp(12), context.dp(11))
                 background = RippleDrawable(
                     context.uiAccentRipple(65),
                     roundedBackground(
@@ -232,24 +232,24 @@ object LessonlyDialogs {
         }
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(context.dp(20), context.dp(12), context.dp(20), context.dp(12))
-            background = roundedBackground(context, context.uiSurfaceHigh(), context.dp(22), context.uiOutline())
+            setPadding(context.dp(16), context.dp(10), context.dp(16), context.dp(10))
+            background = roundedBackground(context, context.uiSurfaceHigh(), context.dp(18), context.uiOutline())
             addView(View(context).apply {
                 background = roundedBackground(context, context.uiOutline(), context.dp(2), Color.TRANSPARENT)
                 visibility = if (bottomSheet) View.VISIBLE else View.GONE
                 layoutParams = LinearLayout.LayoutParams(context.dp(34), context.dp(4)).apply {
                     gravity = Gravity.CENTER_HORIZONTAL
-                    bottomMargin = context.dp(12)
+                    bottomMargin = context.dp(10)
                 }
             })
             if (!title.isNullOrBlank()) {
                 addView(TextView(context).apply {
                     text = title
-                    textSize = 18f
+                    textSize = 17f
                     setTextColor(context.uiText())
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
-                        bottomMargin = context.dp(12)
+                        bottomMargin = context.dp(10)
                     }
                 })
             }
@@ -260,10 +260,10 @@ object LessonlyDialogs {
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime(),
             ).bottom
             view.setPadding(
-                context.dp(20),
-                context.dp(12),
-                context.dp(20),
-                context.dp(12) + bottomInset,
+                context.dp(16),
+                context.dp(10),
+                context.dp(16),
+                context.dp(10) + bottomInset,
             )
             insets
         }
@@ -273,7 +273,7 @@ object LessonlyDialogs {
                 gravity = if (bottomSheet) Gravity.BOTTOM else Gravity.CENTER
                 leftMargin = if (bottomSheet) 0 else context.dp(16)
                 rightMargin = if (bottomSheet) 0 else context.dp(16)
-                bottomMargin = if (bottomSheet) context.dp(4) else 0
+                bottomMargin = 0
             })
         }
         dialog.setContentView(frame)
@@ -301,20 +301,20 @@ object LessonlyDialogs {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
             layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
-                topMargin = context.dp(14)
+                topMargin = context.dp(10)
             }
         }
         if (negativeText != null) {
             actions.addView(action(context, negativeText, primary = false) {
                 parts.dialog.dismiss()
-            }, LinearLayout.LayoutParams(0, context.dp(46), 1f).apply {
+            }, LinearLayout.LayoutParams(0, context.dp(42), 1f).apply {
                 marginEnd = context.dp(8)
             })
         }
         actions.addView(action(context, positiveText, primary = true) {
             if (onPositive()) parts.dialog.dismiss()
         },
-            LinearLayout.LayoutParams(0, context.dp(46), 1f))
+            LinearLayout.LayoutParams(0, context.dp(42), 1f))
         parts.content.addView(actions)
     }
 
@@ -334,7 +334,7 @@ object LessonlyDialogs {
             roundedBackground(
                 context,
                 if (primary) context.uiPrimaryContainer() else context.uiSurface(),
-                context.dp(14),
+                context.dp(12),
                 if (primary) context.uiAccent() else context.uiOutline(),
             ),
             null,
@@ -401,13 +401,13 @@ class LessonlySelectionField internal constructor(
         textSize = 14f
         setTextColor(context.uiText())
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(context.dp(12), context.dp(12), context.dp(12), context.dp(12))
-        minHeight = context.dp(48)
+        setPadding(context.dp(11), context.dp(9), context.dp(11), context.dp(9))
+        minHeight = context.dp(44)
         background = RippleDrawable(
             context.uiAccentRipple(55),
             GradientDrawable().apply {
                 setColor(context.uiSurfaceHigh())
-                cornerRadius = context.dp(12).toFloat()
+                cornerRadius = context.dp(10).toFloat()
                 setStroke(context.dp(1), context.uiOutline())
             },
             null,

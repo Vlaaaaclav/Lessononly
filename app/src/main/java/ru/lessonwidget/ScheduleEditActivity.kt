@@ -63,7 +63,7 @@ class ScheduleEditActivity : ThemedActivity() {
                 screenHeader(
                     "Обычное расписание",
                     "Класс ${schoolClass.name} · настрой уроки и кабинеты или отредактируй расписание текстом.",
-                ),
+                ) { finish() },
             )
 
             val modeCard = card()

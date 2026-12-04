@@ -51,6 +51,7 @@ object Store {
     private const val KEY_UI_ACCENT = "ui_accent"
     private const val KEY_COMPACT_MODE = "compact_mode"
     private const val KEY_ANIMATIONS = "animations"
+    private const val KEY_NAVIGATION_STYLE = "navigation_style"
     private const val MAX_NOTIFICATION_HISTORY = 100
 
     fun selectedClassId(context: Context): String {
@@ -523,6 +524,10 @@ object Store {
             accentIndex = AppSettings.int(context, KEY_UI_ACCENT, 0).coerceIn(0, AppAppearance.accents.lastIndex),
             compact = AppSettings.boolean(context, KEY_COMPACT_MODE, false),
             animations = AppSettings.boolean(context, KEY_ANIMATIONS, true),
+            navigationStyle = when (AppSettings.int(context, KEY_NAVIGATION_STYLE, 1)) {
+                2 -> NavigationStyle.OPAQUE
+                else -> NavigationStyle.BLURRED_TRANSPARENT
+            },
             themeMode = themeMode,
         )
     }
@@ -536,6 +541,7 @@ object Store {
                 KEY_UI_ACCENT to appearance.accentIndex.coerceIn(0, AppAppearance.accents.lastIndex),
                 KEY_COMPACT_MODE to appearance.compact,
                 KEY_ANIMATIONS to appearance.animations,
+                KEY_NAVIGATION_STYLE to appearance.navigationStyle.storageValue,
             ),
         )
     }
@@ -658,6 +664,7 @@ object Store {
         }
         backupData.classSchedules.forEach { ClassScheduleRepository.save(context, it) }
         AppSettings.import(context, settings)
+        ClassScheduleRepository.invalidateInitialization()
         AppSettings.put(context, KEY_PRESERVED_BACKUP_FIELDS, raw)
         AppSettings.put(context, KEY_FILE_CREATED_AT, System.currentTimeMillis().toString())
         history?.let { DatabaseStore.saveHistory(context, it) }
@@ -1084,11 +1091,12 @@ data class AppAppearance(
     val accentIndex: Int = 0,
     val compact: Boolean = false,
     val animations: Boolean = true,
+    val navigationStyle: NavigationStyle = NavigationStyle.BLURRED_TRANSPARENT,
     val themeMode: ThemeMode = ThemeMode.DARK,
 ) {
     companion object {
         val accents = listOf(
-            0xFF3B82F6.toInt(),
+            0xFF2F8CFF.toInt(),
             0xFFFF8FAB.toInt(),
             0xFF73D7B3.toInt(),
             0xFFFFC078.toInt(),
@@ -1096,6 +1104,11 @@ data class AppAppearance(
         )
         val accentNames = listOf("Синий", "Розовый", "Мятный", "Янтарный", "Лавандовый")
     }
+}
+
+enum class NavigationStyle(val storageValue: Int) {
+    BLURRED_TRANSPARENT(1),
+    OPAQUE(2),
 }
 
 enum class ThemeMode {
