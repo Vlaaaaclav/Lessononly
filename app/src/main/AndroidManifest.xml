@@ -12,6 +12,8 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/lessonly_calendar_cap_icon"
         android:supportsRtl="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@style/AppThemeDark">
 
         <activity
@@ -34,6 +36,14 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ClassPickerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ScheduleCopyActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".WidgetConfigActivity"
             android:exported="false"
             android:label="Фон виджета" />
@@ -54,6 +64,10 @@
 
         <activity
             android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".NetSchoolActivity"
             android:exported="false" />
 
         <activity

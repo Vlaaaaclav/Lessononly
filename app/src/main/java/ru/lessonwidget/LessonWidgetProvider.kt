@@ -118,7 +118,9 @@ class LessonWidgetProvider : AppWidgetProvider() {
 
         private fun updateWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
             val now = LocalDateTime.now()
-            val planner = Store.planner(context)
+            val classId = Store.widgetClassId(context, appWidgetId)
+            val schoolClass = Store.schoolClasses(context).first { it.id == classId }
+            val planner = Store.planner(context, classId)
             val state = planner.compute(now)
             val style = Store.widgetStyle(context)
             val options = manager.getAppWidgetOptions(appWidgetId)
@@ -225,6 +227,11 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 state.primaryIsNoLesson -> context.getString(R.string.widget_no_lesson_heading)
                 else -> primary?.displayName ?: state.todayReasonText
                     ?: context.getString(R.string.widget_no_lessons)
+            } + if (!state.isBreak && primary?.status == LessonStatus.REPLACED) " · Замена" else ""
+            val primaryRoom = if (state.isBreak || state.primaryIsNoLesson) {
+                ""
+            } else {
+                primary?.room?.takeIf(String::isNotBlank)?.let { " · Каб. $it" }.orEmpty()
             }
             val primaryTime = when {
                 state.isBreak -> "До ${state.phaseEnd?.let { formatTime(it.toLocalTime()) }.orEmpty()}"
@@ -267,13 +274,15 @@ class LessonWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(R.id.widget_heading, primaryHeading)
             views.setTextViewText(R.id.widget_lesson_name, primaryTitle)
-            views.setTextViewText(R.id.widget_lesson_time, primaryTime)
+            views.setTextViewText(R.id.widget_lesson_time, "$primaryTime$primaryRoom")
             views.setTextViewText(R.id.widget_day, formattedDate)
+            views.setTextViewText(R.id.widget_brand, "Lessonly · ${schoolClass.name}")
+            views.setTextViewText(R.id.widget_medium_brand, "Lessonly · ${schoolClass.name}")
 
             views.setTextViewText(R.id.widget_medium_day, formattedDate)
             views.setTextViewText(R.id.widget_medium_heading, primaryHeading)
             views.setTextViewText(R.id.widget_medium_current, primaryTitle)
-            views.setTextViewText(R.id.widget_medium_time, primaryTime)
+            views.setTextViewText(R.id.widget_medium_time, "$primaryTime$primaryRoom")
             views.setTextViewText(R.id.widget_medium_live_label, countdownCaption)
             views.setTextViewText(R.id.widget_medium_progress_percent, progress?.let { "$it%" } ?: "")
             views.setTextViewText(
@@ -332,7 +341,9 @@ class LessonWidgetProvider : AppWidgetProvider() {
             }
             views.setTextColor(R.id.widget_status_text, statusColor)
             views.setTextColor(R.id.widget_status_dot, statusColor)
-            val lessonCountToday = planner.lessonsOn(now.toLocalDate()).count { !it.isEvent }
+            val lessonCountToday = planner.lessonsOn(now.toLocalDate()).count {
+                !it.isEvent && it.status != LessonStatus.CANCELLED
+            }
             val lessonCountText = context.resources.getQuantityString(
                 R.plurals.widget_lessons_today,
                 lessonCountToday,
@@ -386,7 +397,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 visibility(largeNextLessons.isNotEmpty()),
             )
             views.setTextViewText(R.id.widget_small_date, formatLongWidgetDate(now.toLocalDate()))
-            views.setTextViewText(R.id.widget_small_lessons_today, lessonCountText)
+            views.setTextViewText(R.id.widget_small_lessons_today, "${schoolClass.name} · $lessonCountText")
             views.setTextViewText(R.id.widget_small_live_label, countdownCaption)
             views.setTextViewText(R.id.widget_small_progress_percent, progress?.let { "$it%" } ?: "")
             views.setViewVisibility(
@@ -422,7 +433,9 @@ class LessonWidgetProvider : AppWidgetProvider() {
             )
             val weekStart = now.toLocalDate().minusDays((now.dayOfWeek.value - 1).toLong())
             val weekCounts = (0L..6L).map { offset ->
-                planner.lessonsOn(weekStart.plusDays(offset)).count { !it.isEvent }
+                planner.lessonsOn(weekStart.plusDays(offset)).count {
+                    !it.isEvent && it.status != LessonStatus.CANCELLED
+                }
             }
             val weekTotal = weekCounts.sum()
             val maxLessonsInDay = weekCounts.maxOrNull()?.coerceAtLeast(1) ?: 1
@@ -469,10 +482,10 @@ class LessonWidgetProvider : AppWidgetProvider() {
                     false,
                 )
             }
-            val compactCurrent = when {
+            val compactCurrent = "${schoolClass.name} · " + when {
                 state.isBreak -> "$primaryHeading · $primaryTime"
                 state.primaryIsNoLesson -> "$primaryHeading · $primaryTime"
-                primary != null -> "$primaryHeading: $primaryTitle"
+                primary != null -> "$primaryHeading: $primaryTitle$primaryRoom"
                 else -> primaryHeading
             }
             views.setTextViewText(R.id.widget_compact_current, compactCurrent)
@@ -482,7 +495,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 visibility(style.showLater),
             )
 
-            val dailySchedules = Store.dailySchedules(context)
+            val dailySchedules = Store.dailySchedules(context, classId)
             val hasTodayDailyChange = SchoolCalendar.isSchoolDay(now.toLocalDate()) &&
                 dailySchedules.any { it.date == now.toLocalDate() }
             val todayStatus = listOfNotNull(
@@ -604,6 +617,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_today_status, android.util.TypedValue.COMPLEX_UNIT_SP, 10f * scale)
 
             val launchIntent = Intent(context, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_CLASS_ID, classId)
             val launchPendingIntent = PendingIntent.getActivity(
                 context,
                 appWidgetId,
@@ -613,6 +627,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, launchPendingIntent)
             val dayIntent = Intent(context, DayScheduleActivity::class.java)
                 .putExtra(DayScheduleActivity.EXTRA_DATE, (lessonDate ?: now.toLocalDate()).toString())
+                .putExtra(DayScheduleActivity.EXTRA_CLASS_ID, classId)
             val dayPendingIntent = PendingIntent.getActivity(
                 context,
                 appWidgetId + 10_000,
@@ -656,14 +671,20 @@ class LessonWidgetProvider : AppWidgetProvider() {
             val sameDay = planner.lessonsOn(startDate)
             val primaryIndex = sameDay.indexOf(current)
             val nextSameDay = if (primaryIndex >= 0) {
-                sameDay.drop(primaryIndex + 1).firstOrNull()
+                sameDay.drop(primaryIndex + 1).firstOrNull {
+                    it.status != LessonStatus.CANCELLED
+                }
             } else {
-                sameDay.firstOrNull { !it.start.isBefore(current.end) }
+                sameDay.firstOrNull {
+                    it.status != LessonStatus.CANCELLED && !it.start.isBefore(current.end)
+                }
             }
             if (nextSameDay != null) return DatedLesson(startDate, nextSameDay)
             for (offset in 1L..7L) {
                 val date = startDate.plusDays(offset)
-                planner.lessonsOn(date).firstOrNull()?.let { return DatedLesson(date, it) }
+                planner.lessonsOn(date).firstOrNull {
+                    it.status != LessonStatus.CANCELLED
+                }?.let { return DatedLesson(date, it) }
             }
             return null
         }
@@ -678,7 +699,13 @@ class LessonWidgetProvider : AppWidgetProvider() {
             } else {
                 "${formatWidgetDate(entry.date)} · "
             }
-            return "$datePrefix${entry.lesson.widgetTitle(context)} · ${entry.lesson.timeRange}"
+            val room = entry.lesson.room?.takeIf(String::isNotBlank)?.let { " · Каб. $it" }.orEmpty()
+            val status = when (entry.lesson.status) {
+                LessonStatus.SCHEDULED -> ""
+                LessonStatus.REPLACED -> " · Заменён"
+                LessonStatus.CANCELLED -> " · Отменён"
+            }
+            return "$datePrefix${entry.lesson.widgetTitle(context)} · ${entry.lesson.timeRange}$room$status"
         }
 
         private fun widgetUpcomingText(
@@ -692,7 +719,13 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 "${formatWidgetDate(entry.date)} · "
             }
             val title = "$datePrefix${entry.lesson.displayName}"
-            val text = "$title\n${entry.lesson.timeRange}"
+            val room = entry.lesson.room?.takeIf(String::isNotBlank)?.let { " · Каб. $it" }.orEmpty()
+            val status = when (entry.lesson.status) {
+                LessonStatus.SCHEDULED -> ""
+                LessonStatus.REPLACED -> " · Замена"
+                LessonStatus.CANCELLED -> " · Отменён"
+            }
+            val text = "$title\n${entry.lesson.timeRange}$room$status"
             return SpannableString(text).apply {
                 setSpan(
                     ForegroundColorSpan(dimColor),
@@ -942,10 +975,21 @@ object Alarms {
 
     /** Ставит будильник на ближайшую минуту урока/перемены, границу расписания или полночь. */
     fun scheduleWidgetRefresh(context: Context) {
-        val next = Store.planner(context).nextRefresh(LocalDateTime.now())
+        val now = LocalDateTime.now()
+        val manager = AppWidgetManager.getInstance(context)
+        val widgetIds = manager.getAppWidgetIds(
+            ComponentName(context, LessonWidgetProvider::class.java),
+        )
+        val classIds = widgetIds.map { Store.widgetClassId(context, it) }
+            .distinct()
+            .ifEmpty { listOf(Store.selectedClassId(context)) }
+        val next = classIds
+            .map { classId -> Store.planner(context, classId).nextRefresh(now) }
+            .minOrNull()
+            ?: Store.planner(context).nextRefresh(now)
         val triggerAt = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1000
         alarmManager(context).setAndAllowWhileIdle(
-            AlarmManager.RTC,
+            AlarmManager.RTC_WAKEUP,
             triggerAt,
             refreshIntent(context),
         )

@@ -20,20 +20,22 @@ class DayScheduleActivity : ThemedActivity() {
         val date = intent.getStringExtra(EXTRA_DATE)
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             ?: LocalDate.now()
-        val planner = Store.planner(this)
+        val classId = intent.getStringExtra(EXTRA_CLASS_ID) ?: Store.selectedClassId(this)
+        val schoolClass = Store.schoolClasses(this).first { it.id == classId }
+        val planner = Store.planner(this, classId)
         val now = LocalDateTime.now()
         val russian = Locale.forLanguageTag("ru")
         val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, russian)
             .replaceFirstChar { it.titlecase(russian) }
         val dateLabel = date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", russian))
-        val dailyChanges = Store.dailySchedules(this).firstOrNull { it.date == date }
+        val dailyChanges = Store.dailySchedules(this, classId).firstOrNull { it.date == date }
         val lessons = planner.lessonsOn(date)
 
         showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
                     weekday,
-                    dateLabel,
+                    "$dateLabel · ${schoolClass.name}",
                 ),
             )
             val dateNavigation = LinearLayout(this).apply {
@@ -69,7 +71,8 @@ class DayScheduleActivity : ThemedActivity() {
             }
             root.addView(actionButton("Изменить разовое расписание") {
                 startActivity(
-                    android.content.Intent(this, DailyScheduleActivity::class.java),
+                    android.content.Intent(this, DailyScheduleActivity::class.java)
+                        .putExtra(DailyScheduleActivity.EXTRA_CLASS_ID, classId),
                 )
             })
             dailyChanges?.let { changes ->
@@ -77,7 +80,9 @@ class DayScheduleActivity : ThemedActivity() {
                 changes.slots.forEach { slot ->
                     root.addView(
                         label(
-                            "${slot.number}. ${slot.subject ?: "Урока нет"} · ${formatTime(slot.start)}–${formatTime(slot.end)}",
+                            "${slot.number}. ${slot.subject ?: "Урока нет"} · " +
+                                "${formatTime(slot.start)}–${formatTime(slot.end)}" +
+                                (slot.room?.let { " · Каб. $it" } ?: ""),
                             13f,
                             topDp = 4,
                         ).apply { setTextColor(uiMutedText()) },
@@ -105,20 +110,10 @@ class DayScheduleActivity : ThemedActivity() {
                         it.displayName,
                         isNumberedLesson = it.isNumberedLesson,
                         number = it.lessonNumber,
+                        room = it.room,
+                        status = it.status,
                     )
-                } +
-                    dailyChanges?.slots.orEmpty()
-                        .filter { it.subject == null }
-                        .map {
-                            DayEntry(
-                                it.start,
-                                it.end,
-                                "Урока нет",
-                                isNumberedLesson = true,
-                                number = it.number,
-                            )
-                        })
-                    .sortedBy { it.start }
+                }).sortedBy { it.start }
                 val entries = buildList {
                     var previousEnd: java.time.LocalTime? = null
                     var numberedLessonsPassed = 0
@@ -146,7 +141,7 @@ class DayScheduleActivity : ThemedActivity() {
                             )
                         }
                         add(entry)
-                        if (entry.isNumberedLesson) {
+                        if (entry.isNumberedLesson && entry.status != LessonStatus.CANCELLED) {
                             numberedLessonsPassed++
                             lastNumberedLessonEnd = entry.end
                         }
@@ -155,6 +150,7 @@ class DayScheduleActivity : ThemedActivity() {
                 }
                 entries.forEach { entry ->
                     val isCurrent = date == now.toLocalDate() &&
+                        entry.status != LessonStatus.CANCELLED &&
                         now.toLocalTime() >= entry.start && now.toLocalTime() < entry.end
                     dayCard.addView(timelineRow(entry, isCurrent))
                 }
@@ -171,6 +167,8 @@ class DayScheduleActivity : ThemedActivity() {
         val isLunchBreak: Boolean = false,
         val isNumberedLesson: Boolean = false,
         val number: Int? = null,
+        val room: String? = null,
+        val status: LessonStatus = LessonStatus.SCHEDULED,
     )
 
     private fun timelineRow(entry: DayEntry, isCurrent: Boolean): LinearLayout =
@@ -213,8 +211,23 @@ class DayScheduleActivity : ThemedActivity() {
                     text = entry.title
                     textSize = 15f
                     setTextColor(if (entry.isBreak && !entry.isLunchBreak) uiMutedText() else uiText())
+                    if (entry.status == LessonStatus.CANCELLED) setTextColor(uiError())
                     if (isCurrent) setTypeface(typeface, android.graphics.Typeface.BOLD)
                 })
+                entry.room?.takeIf(String::isNotBlank)?.let { room ->
+                    addView(TextView(context).apply {
+                        text = "Кабинет $room"
+                        textSize = 11f
+                        setTextColor(uiMutedText())
+                    })
+                }
+                if (entry.status != LessonStatus.SCHEDULED) {
+                    addView(TextView(context).apply {
+                        text = if (entry.status == LessonStatus.CANCELLED) "Отменён" else "Заменён"
+                        textSize = 11f
+                        setTextColor(if (entry.status == LessonStatus.CANCELLED) uiError() else uiWarning())
+                    })
+                }
             }
             addView(
                 details,
@@ -224,5 +237,6 @@ class DayScheduleActivity : ThemedActivity() {
 
     companion object {
         const val EXTRA_DATE = "ru.lessonwidget.extra.DAY_SCHEDULE_DATE"
+        const val EXTRA_CLASS_ID = "ru.lessonwidget.extra.DAY_SCHEDULE_CLASS_ID"
     }
 }

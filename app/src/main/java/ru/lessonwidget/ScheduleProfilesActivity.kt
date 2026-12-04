@@ -48,11 +48,12 @@ class ScheduleProfilesActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         plan = Store.localSchedulePlan(this)
+        val schoolClass = Store.schoolClasses(this).first { it.id == plan.classId }
         showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
                     "Расписания и звонки",
-                    "Звонки задают время, предметы хранятся отдельно для каждого дня.",
+                    "Класс ${schoolClass.name} · звонки задают время, предметы и кабинеты хранятся по дням.",
                 ),
             )
 
@@ -259,8 +260,20 @@ class ScheduleProfilesActivity : ThemedActivity() {
         var lessonNumber = 0
         val updatedSubjects = subjects.toMutableList()
         while (updatedSubjects.size < rowCount) updatedSubjects += ""
-        if (updatedSubjects != subjects) {
-            plan = plan.copy(subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to updatedSubjects))
+        val updatedDetails = plan.lessonDetailsByDay[selectedSubjectDay].orEmpty().toMutableList()
+        while (updatedDetails.size < rowCount) {
+            updatedDetails += LessonDetails(UUID.randomUUID().toString())
+        }
+        profile.bells.forEachIndexed { index, bell ->
+            if (!bell.isNumberedLesson && updatedDetails[index].lessonNumber != null) {
+                updatedDetails[index] = updatedDetails[index].copy(lessonNumber = null)
+            }
+        }
+        if (updatedSubjects != subjects || updatedDetails != plan.lessonDetailsByDay[selectedSubjectDay]) {
+            plan = plan.copy(
+                subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to updatedSubjects),
+                lessonDetailsByDay = plan.lessonDetailsByDay + (selectedSubjectDay to updatedDetails),
+            )
         }
         repeat(rowCount) { index ->
             val bell = profile.bells.getOrNull(index)
@@ -294,7 +307,67 @@ class ScheduleProfilesActivity : ThemedActivity() {
                 override fun afterTextChanged(s: android.text.Editable?) = Unit
             })
             row.addView(subject)
-            row.addView(label(if (bell == null || bell.isNumberedLesson) "№$lessonNumber" else "Доп.", 12f))
+            val detail = updatedDetails[index]
+            val metadataRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val number = inputField("№ урока").apply {
+                setText(detail.lessonNumber?.toString() ?: lessonNumber.takeIf {
+                    bell == null || bell.isNumberedLesson
+                }?.toString().orEmpty())
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                isEnabled = bell == null || bell.isNumberedLesson
+                layoutParams = weighted()
+            }
+            number.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    val value = s?.toString()?.toIntOrNull()
+                    updateLessonDetail(index) { it.copy(lessonNumber = value) }
+                }
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+            metadataRow.addView(number)
+            val room = inputField("Кабинет").apply {
+                setText(detail.room.orEmpty())
+                layoutParams = weighted()
+            }
+            room.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    updateLessonDetail(index) {
+                        it.copy(room = s?.toString()?.trim()?.takeIf(String::isNotEmpty))
+                    }
+                }
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+            metadataRow.addView(room)
+            val status = Spinner(this).apply {
+                adapter = adapter(listOf("Обычный", "Замена", "Отменён"))
+                setSelection(
+                    when (detail.status) {
+                        LessonStatus.SCHEDULED -> 0
+                        LessonStatus.REPLACED -> 1
+                        LessonStatus.CANCELLED -> 2
+                    },
+                )
+                onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+                    override fun onItemSelected(
+                        parent: AdapterView<*>?,
+                        view: View?,
+                        position: Int,
+                        id: Long,
+                    ) {
+                        updateLessonDetail(index) {
+                            it.copy(status = LessonStatus.entries[position])
+                        }
+                    }
+                }
+            }
+            metadataRow.addView(status, weighted())
+            row.addView(metadataRow)
             row.addView(actionButton("×") { removeSubject(index) })
             row.setOnDragListener { view, event ->
                 when (event.action) {
@@ -341,10 +414,24 @@ class ScheduleProfilesActivity : ThemedActivity() {
         plan = plan.copy(subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to subjects))
     }
 
+    private fun updateLessonDetail(index: Int, update: (LessonDetails) -> LessonDetails) {
+        val details = plan.lessonDetailsByDay[selectedSubjectDay].orEmpty().toMutableList()
+        while (details.size <= index) details += LessonDetails(UUID.randomUUID().toString())
+        details[index] = update(details[index])
+        plan = plan.copy(
+            lessonDetailsByDay = plan.lessonDetailsByDay + (selectedSubjectDay to details),
+        )
+    }
+
     private fun addSubject() {
         val subjects = plan.subjectsByDay[selectedSubjectDay].orEmpty().toMutableList()
         subjects += ""
-        plan = plan.copy(subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to subjects))
+        val details = plan.lessonDetailsByDay[selectedSubjectDay].orEmpty().toMutableList()
+        details += LessonDetails(UUID.randomUUID().toString())
+        plan = plan.copy(
+            subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to subjects),
+            lessonDetailsByDay = plan.lessonDetailsByDay + (selectedSubjectDay to details),
+        )
         renderSubjects()
         subjectsContainer.post {
             (subjectsContainer.getChildAt(subjectsContainer.childCount - 1) as? ViewGroup)
@@ -357,7 +444,12 @@ class ScheduleProfilesActivity : ThemedActivity() {
         val subjects = plan.subjectsByDay[selectedSubjectDay].orEmpty().toMutableList()
         if (index !in subjects.indices) return
         subjects.removeAt(index)
-        plan = plan.copy(subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to subjects))
+        val details = plan.lessonDetailsByDay[selectedSubjectDay].orEmpty().toMutableList()
+        if (index in details.indices) details.removeAt(index)
+        plan = plan.copy(
+            subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to subjects),
+            lessonDetailsByDay = plan.lessonDetailsByDay + (selectedSubjectDay to details),
+        )
         renderSubjects()
     }
 
@@ -365,7 +457,18 @@ class ScheduleProfilesActivity : ThemedActivity() {
         val subjects = plan.subjectsByDay[selectedSubjectDay].orEmpty().toMutableList()
         if (from !in subjects.indices || to !in subjects.indices || from == to) return
         val reordered = reorderSubjects(subjects, from, to)
-        plan = plan.copy(subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to reordered))
+        val details = plan.lessonDetailsByDay[selectedSubjectDay].orEmpty()
+        val reorderedDetails = if (details.size == subjects.size) {
+            details.toMutableList().apply {
+                add(to, removeAt(from))
+            }
+        } else {
+            details
+        }
+        plan = plan.copy(
+            subjectsByDay = plan.subjectsByDay + (selectedSubjectDay to reordered),
+            lessonDetailsByDay = plan.lessonDetailsByDay + (selectedSubjectDay to reorderedDetails),
+        )
         renderSubjects()
     }
 
@@ -520,10 +623,19 @@ class ScheduleProfilesActivity : ThemedActivity() {
             Store.events(this),
             Store.dailySchedules(this),
         )
-        if (conflicts.isNotEmpty()) {
-            showError("Расписание пересекается с другими уроками или событиями:\n" +
-                ScheduleConflictValidator.describe(conflicts))
-            return
+        val orderIssues = ScheduleConflictValidator.findLessonOrderIssues(week)
+        val candidate = ClassScheduleRepository.schedule(this, plan.classId).copy(plan = plan)
+        val roomConflicts = Store.roomConflicts(this, candidate)
+        val warnings = buildList {
+            if (conflicts.isNotEmpty()) {
+                add("Пересечения в расписании:\n${ScheduleConflictValidator.describe(conflicts)}")
+            }
+            if (roomConflicts.isNotEmpty()) {
+                add("Конфликт кабинета:\n${ClassScheduleConflictValidator.describeRoomConflicts(roomConflicts)}")
+            }
+            if (orderIssues.isNotEmpty()) {
+                add("Проверь порядок уроков:\n${orderIssues.joinToString("\n")}")
+            }
         }
         val tooManySubjects = days.any { day ->
             val profile = plan.schedules.firstOrNull {
@@ -531,9 +643,17 @@ class ScheduleProfilesActivity : ThemedActivity() {
             } ?: return@any false
             plan.subjectsByDay[day].orEmpty().count { it.isNotBlank() } > profile.bells.size
         }
-        if (tooManySubjects) {
+        if (warnings.isNotEmpty() || tooManySubjects) {
             AlertDialog.Builder(this)
-                .setMessage("Есть предметы без соответствующего звонка. Они не будут участвовать в расчёте текущего урока. Всё равно сохранить?")
+                .setTitle(if (warnings.isNotEmpty()) "Есть конфликты" else "Есть предметы без времени")
+                .setMessage(buildString {
+                    if (warnings.isNotEmpty()) append(warnings.joinToString("\n\n"))
+                    if (tooManySubjects) {
+                        if (isNotEmpty()) append("\n\n")
+                        append("Есть предметы без соответствующего звонка. Они не будут участвовать в расчёте текущего урока.")
+                    }
+                    append("\n\nСохранить всё равно?")
+                })
                 .setPositiveButton("Сохранить") { _, _ -> persistPlan() }
                 .setNegativeButton("Проверить", null)
                 .show()

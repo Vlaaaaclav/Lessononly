@@ -50,6 +50,7 @@ class WidgetConfigActivity : ComponentActivity() {
     private lateinit var alphaSlider: SeekBar
     private lateinit var alphaLabel: TextView
     private lateinit var errorText: TextView
+    private lateinit var classPicker: Spinner
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(
@@ -82,10 +83,21 @@ class WidgetConfigActivity : ComponentActivity() {
         showScreen(selectedSection = MainSection.MORE) { root ->
             root.addView(
                 screenHeader(
-                    "Фон виджета",
-                    "Настройка применяется только к этому экземпляру.",
+                    "Настройки виджета",
+                    "Класс и оформление настраиваются отдельно для этого экземпляра.",
                 ),
             )
+            val classCard = card()
+            classCard.addView(label("Класс расписания", 14f, bold = true))
+            val classes = Store.schoolClasses(this)
+            classPicker = Spinner(this).apply {
+                adapter = adapter(classes.map { it.name })
+                setSelection(classes.indexOfFirst { it.id == Store.widgetClassId(this@WidgetConfigActivity, appWidgetId) }
+                    .coerceAtLeast(0))
+            }
+            classCard.addView(classPicker)
+            root.addView(classCard)
+
             val backgroundCard = card()
             backgroundCard.addView(label("Тип фона", 14f, bold = true))
             typePicker = Spinner(this).apply {
@@ -261,8 +273,14 @@ class WidgetConfigActivity : ComponentActivity() {
             errorText.text = "Изображение недоступно. Выбери его снова."
             return
         }
+        val selectedClass = Store.schoolClasses(this).getOrNull(classPicker.selectedItemPosition)
+        if (selectedClass == null) {
+            errorText.text = "Выбери класс для виджета."
+            return
+        }
         try {
             Store.saveWidgetBackground(this, appWidgetId, updated)
+            Store.saveWidgetClassId(this, appWidgetId, selectedClass.id)
         } catch (error: IllegalArgumentException) {
             errorText.text = error.message ?: "Не удалось сохранить фон."
             return

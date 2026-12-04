@@ -341,7 +341,7 @@ class ScheduleTest {
     }
 
     @Test
-    fun dailyScheduleValidationRejectsDuplicateAndOverlappingSlots() {
+    fun dailyScheduleValidationRejectsDuplicateNumbersButLeavesOverlapsForConfirmation() {
         val date = LocalDate.of(2026, 12, 1)
         val duplicate = DailySchedule(
             date,
@@ -359,7 +359,7 @@ class ScheduleTest {
         )
 
         assertTrue(duplicate.validationError()?.contains("несколько") == true)
-        assertTrue(overlap.validationError()?.contains("пересекаются") == true)
+        assertNull(overlap.validationError())
         assertNull(DailySchedule(date, emptyList()).validationError())
     }
 
@@ -654,7 +654,7 @@ class ScheduleTest {
     }
 
     @Test
-    fun bellScheduleRejectsOverlappingIntervals() {
+    fun bellScheduleLeavesOverlappingIntervalsForConflictConfirmation() {
         val profile = BellSchedule(
             "overlap",
             "Ошибочное",
@@ -664,7 +664,18 @@ class ScheduleTest {
             ),
         )
 
-        assertTrue(profile.validationError()?.contains("пересекается") == true)
+        assertNull(profile.validationError())
+        val conflicts = ScheduleConflictValidator.findConflicts(
+            mapOf(
+                DayOfWeek.TUESDAY to listOf(
+                    Lesson("Физика", LocalTime.of(8, 0), LocalTime.of(8, 45)),
+                    Lesson("Химия", LocalTime.of(8, 40), LocalTime.of(9, 20)),
+                ),
+            ),
+            emptyList(),
+            emptyList(),
+        )
+        assertTrue(conflicts.isNotEmpty())
     }
 
     @Test
@@ -690,5 +701,117 @@ class ScheduleTest {
         val reordered = reorderSubjects(listOf("Алгебра", "Русский", "История", "Физика", "География"), 0, 4)
 
         assertEquals(listOf("Русский", "История", "Физика", "География", "Алгебра"), reordered)
+    }
+
+    @Test
+    fun classCatalogContainsExactlyTheRequestedClasses() {
+        assertEquals(
+            listOf("5А", "5Б", "6А", "6Б", "7А", "7Б", "8А", "8Б", "8В", "9А", "9Б", "10", "11"),
+            SchoolClasses.initial.map { it.name },
+        )
+    }
+
+    @Test
+    fun weeklyPlanTextRoundTripPreservesRoomStatusAndLessonNumber() {
+        val source = LocalSchedulePlan.fromWeek(
+            mapOf(
+                DayOfWeek.MONDAY to listOf(
+                    Lesson(
+                        subject = "Математика",
+                        start = LocalTime.of(8, 0),
+                        end = LocalTime.of(8, 40),
+                        lessonNumber = 3,
+                        id = "lesson-3",
+                        room = "205А",
+                        status = LessonStatus.REPLACED,
+                    ),
+                ),
+            ),
+            classId = "grade-8a",
+        )
+
+        val parsed = ScheduleParser.parse(source.toLegacyText())
+        val restored = parsed.week.getValue(DayOfWeek.MONDAY).single()
+
+        assertTrue(parsed.errors.toString(), parsed.errors.isEmpty())
+        assertEquals("205А", restored.room)
+        assertEquals(LessonStatus.REPLACED, restored.status)
+        assertEquals(3, restored.lessonNumber)
+    }
+
+    @Test
+    fun copyingWeeklyPlanCreatesIndependentLessonIdsAndPayloads() {
+        val source = LocalSchedulePlan.fromWeek(
+            mapOf(
+                DayOfWeek.MONDAY to listOf(
+                    Lesson("Математика", LocalTime.of(8, 0), LocalTime.of(8, 40), room = "205"),
+                ),
+            ),
+            classId = "grade-8a",
+        )
+
+        val copy = source.independentCopyForClass("grade-8b")
+
+        assertEquals("grade-8b", copy.classId)
+        assertEquals(source.schedules, copy.schedules)
+        assertEquals(source.subjectsByDay, copy.subjectsByDay)
+        assertTrue(
+            source.lessonDetailsByDay.getValue(DayOfWeek.MONDAY).single().id !=
+                copy.lessonDetailsByDay.getValue(DayOfWeek.MONDAY).single().id,
+        )
+        assertEquals(
+            source.lessonDetailsByDay.getValue(DayOfWeek.MONDAY).single().room,
+            copy.lessonDetailsByDay.getValue(DayOfWeek.MONDAY).single().room,
+        )
+    }
+
+    @Test
+    fun roomConflictValidatorFindsCrossClassOverlappingRoomUse() {
+        val classes = SchoolClasses.initial.take(2)
+        val schedules = classes.map { schoolClass ->
+            ClassScheduleData(
+                schoolClass = schoolClass,
+                plan = LocalSchedulePlan.fromWeek(
+                    mapOf(
+                        DayOfWeek.MONDAY to listOf(
+                            Lesson(
+                                subject = "Математика",
+                                start = LocalTime.of(8, 0),
+                                end = LocalTime.of(8, 40),
+                                lessonNumber = 1,
+                                room = "205А",
+                            ),
+                        ),
+                    ),
+                    classId = schoolClass.id,
+                ),
+                events = emptyList(),
+                dailySchedules = emptyList(),
+            )
+        }
+
+        val conflicts = ClassScheduleConflictValidator.findRoomConflicts(schedules)
+
+        assertEquals(1, conflicts.size)
+        assertEquals("205А", conflicts.single().room)
+        assertEquals("5А", conflicts.single().firstClass)
+        assertEquals("5Б", conflicts.single().secondClass)
+        assertEquals(LocalTime.of(8, 0), conflicts.single().start)
+        assertEquals(LocalTime.of(8, 40), conflicts.single().end)
+    }
+
+    @Test
+    fun lessonOrderValidatorReportsNonAscendingExplicitNumbers() {
+        val issues = ScheduleConflictValidator.findLessonOrderIssues(
+            mapOf(
+                DayOfWeek.MONDAY to listOf(
+                    Lesson("Алгебра", LocalTime.of(8, 0), LocalTime.of(8, 40), lessonNumber = 2),
+                    Lesson("Физика", LocalTime.of(8, 50), LocalTime.of(9, 30), lessonNumber = 1),
+                ),
+            ),
+        )
+
+        assertEquals(1, issues.size)
+        assertTrue(issues.single().contains("№2 идёт по времени перед №1"))
     }
 }

@@ -37,6 +37,8 @@ object ReminderScheduler {
         alarmManager.cancel(pendingIntent)
         if (!Store.remindersEnabled(context)) return
 
+        val classId = Store.selectedClassId(context)
+        val schoolClass = Store.schoolClasses(context).first { it.id == classId }
         val now = LocalDateTime.now()
         val today = now.toLocalDate()
         val events = Store.events(context)
@@ -51,12 +53,14 @@ object ReminderScheduler {
             40L,
             lastRelevantDay?.toEpochDay()?.minus(today.toEpochDay())?.plus(1) ?: 0L,
         )
-        val planner = Store.planner(context)
+        val planner = Store.planner(context, classId)
         val next = (0L..daysToSearch)
             .asSequence()
             .flatMap { offset ->
                 val date = today.plusDays(offset)
-                planner.lessonsOn(date).asSequence().map { lesson ->
+                planner.lessonsOn(date).asSequence()
+                    .filter { it.status != LessonStatus.CANCELLED }
+                    .map { lesson ->
                     val leadTime = if (lesson.isEvent) {
                         Store.eventReminderMinutes(context)
                     } else {
@@ -76,6 +80,9 @@ object ReminderScheduler {
             .putExtra(EXTRA_START, formatTime(lesson.start))
             .putExtra(EXTRA_END, formatTime(lesson.end))
             .putExtra(EXTRA_IS_EVENT, lesson.isEvent)
+            .putExtra(EXTRA_CLASS_ID, classId)
+            .putExtra(EXTRA_CLASS_NAME, schoolClass.name)
+            .putExtra(EXTRA_ROOM, lesson.room)
         val notificationPendingIntent = PendingIntent.getBroadcast(
             context,
             REQUEST_CODE,
@@ -86,7 +93,15 @@ object ReminderScheduler {
         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, notificationPendingIntent)
     }
 
-    fun show(context: Context, title: String, start: String, end: String, isEvent: Boolean = false) {
+    fun show(
+        context: Context,
+        title: String,
+        start: String,
+        end: String,
+        isEvent: Boolean = false,
+        className: String? = null,
+        room: String? = null,
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -116,8 +131,10 @@ object ReminderScheduler {
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(title)
-                .setContentText("$start – $end")
+                .setContentTitle(listOfNotNull(className, title).joinToString(" · "))
+                .setContentText(
+                    "$start – $end" + room?.takeIf(String::isNotBlank)?.let { " · Кабинет $it" }.orEmpty(),
+                )
                 .setContentIntent(openApp)
                 .setAutoCancel(true)
                 .setSound(if (sound && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -144,11 +161,17 @@ object ReminderScheduler {
     internal const val EXTRA_START = "start"
     internal const val EXTRA_END = "end"
     internal const val EXTRA_IS_EVENT = "is_event"
+    internal const val EXTRA_CLASS_ID = "class_id"
+    internal const val EXTRA_CLASS_NAME = "class_name"
+    internal const val EXTRA_ROOM = "room"
 }
 
 class LessonReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (Store.remindersEnabled(context)) {
+        val reminderClassId = intent.getStringExtra(ReminderScheduler.EXTRA_CLASS_ID)
+        if (Store.remindersEnabled(context) &&
+            (reminderClassId == null || reminderClassId == Store.selectedClassId(context))
+        ) {
             val title = intent.getStringExtra(ReminderScheduler.EXTRA_TITLE)
             if (title != null) {
                 ReminderScheduler.show(
@@ -157,6 +180,8 @@ class LessonReminderReceiver : BroadcastReceiver() {
                     intent.getStringExtra(ReminderScheduler.EXTRA_START).orEmpty(),
                     intent.getStringExtra(ReminderScheduler.EXTRA_END).orEmpty(),
                     intent.getBooleanExtra(ReminderScheduler.EXTRA_IS_EVENT, false),
+                    intent.getStringExtra(ReminderScheduler.EXTRA_CLASS_NAME),
+                    intent.getStringExtra(ReminderScheduler.EXTRA_ROOM),
                 )
             }
         }

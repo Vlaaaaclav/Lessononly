@@ -38,6 +38,63 @@ class ScheduleParserTest {
     }
 
     @Test
+    fun parsesRoomStatusAndExplicitLessonNumber() {
+        val result = ScheduleParser.parse(
+            "Понедельник\n8:00-8:40 — Математика [№2] [Заменён] — Кабинет 205А",
+        )
+
+        assertTrue(result.errors.toString(), result.errors.isEmpty())
+        val lesson = result.week.getValue(DayOfWeek.MONDAY).single()
+        assertEquals("Математика", lesson.subject)
+        assertEquals(2, lesson.lessonNumber)
+        assertEquals("205А", lesson.room)
+        assertEquals(LessonStatus.REPLACED, lesson.status)
+    }
+
+    @Test
+    fun parsesCancelledLessonWithoutInventingSubject() {
+        val result = ScheduleParser.parse(
+            "Понедельник\n8:00-8:40 — [№3] [Отменён]",
+        )
+
+        assertTrue(result.errors.toString(), result.errors.isEmpty())
+        val lesson = result.week.getValue(DayOfWeek.MONDAY).single()
+        assertEquals("", lesson.subject)
+        assertEquals(3, lesson.lessonNumber)
+        assertEquals(LessonStatus.CANCELLED, lesson.status)
+    }
+
+    @Test
+    fun parsesRoomForOneOffChanges() {
+        val result = DailyScheduleParser.parse(
+            "Среда 02.12.26\n1. Физика — Кабинет 18/19",
+            Schedule.DEFAULT_TEXT,
+        )
+
+        assertTrue(result.errors.toString(), result.errors.isEmpty())
+        assertEquals("Физика", result.schedule?.slots?.single()?.subject)
+        assertEquals("18/19", result.schedule?.slots?.single()?.room)
+    }
+
+    @Test
+    fun oneOffChangesResolveExplicitLessonNumbers() {
+        val week = mapOf(
+            DayOfWeek.WEDNESDAY to listOf(
+                Lesson("Физика", LocalTime.of(9, 0), LocalTime.of(9, 40), lessonNumber = 3),
+                Lesson("Математика", LocalTime.of(10, 0), LocalTime.of(10, 40), lessonNumber = 5),
+            ),
+        )
+
+        val result = DailyScheduleParser.parse(
+            "Среда 02.12.26\n5. Алгебра",
+            week,
+        )
+
+        assertTrue(result.errors.toString(), result.errors.isEmpty())
+        assertEquals(LocalTime.of(10, 0), result.schedule?.slots?.single()?.start)
+    }
+
+    @Test
     fun defaultTextParsesWithoutErrors() {
         val r = ScheduleParser.parse(Schedule.DEFAULT_TEXT)
         assertTrue(r.errors.toString(), r.errors.isEmpty())

@@ -49,12 +49,13 @@ class EventsActivity : ThemedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val schoolClass = Store.schoolClasses(this).first { it.id == Store.selectedClassId(this) }
 
         showScreen { root ->
             root.addView(
                 screenHeader(
                     "Дополнительные занятия",
-                    "События и консультации по датам",
+                    "Класс ${schoolClass.name} · события и консультации по датам",
                 ),
             )
 
@@ -248,11 +249,16 @@ class EventsActivity : ThemedActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Есть пересечение по времени")
                 .setMessage(ScheduleConflictValidator.describe(conflicts))
-                .setPositiveButton("Понятно", null)
+                .setPositiveButton("Сохранить") { _, _ -> persistEvents(updated) }
+                .setNegativeButton("Проверить", null)
                 .show()
             return
         }
-        Store.saveEvents(this, updated)
+        persistEvents(updated)
+    }
+
+    private fun persistEvents(events: List<CustomEvent>) {
+        Store.saveEvents(this, events)
         requestWidgetRefresh(this)
         titleInput.setText("")
         editingEventId = null

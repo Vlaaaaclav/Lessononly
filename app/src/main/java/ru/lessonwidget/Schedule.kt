@@ -7,6 +7,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.util.UUID
 
 data class Lesson(
     val subject: String,
@@ -15,6 +16,9 @@ data class Lesson(
     val isEvent: Boolean = false,
     val isNumberedLesson: Boolean = true,
     val lessonNumber: Int? = null,
+    val id: String = "",
+    val room: String? = null,
+    val status: LessonStatus = LessonStatus.SCHEDULED,
 ) {
     val timeRange: String get() = "${formatTime(start)} – ${formatTime(end)}"
     val displayName: String
@@ -24,6 +28,66 @@ data class Lesson(
             lessonNumber != null -> "Урок $lessonNumber"
             else -> ""
         }
+}
+
+enum class LessonStatus {
+    SCHEDULED,
+    REPLACED,
+    CANCELLED,
+}
+
+data class LessonDetails(
+    val id: String,
+    val room: String? = null,
+    val status: LessonStatus = LessonStatus.SCHEDULED,
+    val lessonNumber: Int? = null,
+)
+
+private fun stableLessonId(classId: String, day: DayOfWeek, index: Int, subject: String): String =
+    UUID.nameUUIDFromBytes("$classId:${day.name}:$index:$subject".toByteArray()).toString()
+
+data class SchoolClass(
+    val id: String,
+    val name: String,
+    val grade: Int,
+)
+
+data class ClassScheduleData(
+    val schoolClass: SchoolClass,
+    val plan: LocalSchedulePlan,
+    val events: List<CustomEvent>,
+    val dailySchedules: List<DailySchedule>,
+) {
+    fun validationError(): String? {
+        if (plan.classId != schoolClass.id) return "Расписание не соответствует выбранному классу."
+        plan.validationError()?.let { return it }
+        events.firstOrNull { it.validationError() != null }?.let { return it.validationError() }
+        dailySchedules.firstOrNull { it.validationError() != null }?.let { return it.validationError() }
+        if (dailySchedules.map { it.date }.distinct().size != dailySchedules.size) {
+            return "Для одного класса нельзя сохранить несколько изменений на одну дату."
+        }
+        return null
+    }
+}
+
+object SchoolClasses {
+    const val LEGACY_CLASS_ID = "grade-9a"
+
+    val initial = listOf(
+        SchoolClass("grade-5a", "5А", 5),
+        SchoolClass("grade-5b", "5Б", 5),
+        SchoolClass("grade-6a", "6А", 6),
+        SchoolClass("grade-6b", "6Б", 6),
+        SchoolClass("grade-7a", "7А", 7),
+        SchoolClass("grade-7b", "7Б", 7),
+        SchoolClass("grade-8a", "8А", 8),
+        SchoolClass("grade-8b", "8Б", 8),
+        SchoolClass("grade-8v", "8В", 8),
+        SchoolClass("grade-9a", "9А", 9),
+        SchoolClass("grade-9b", "9Б", 9),
+        SchoolClass("grade-10", "10", 10),
+        SchoolClass("grade-11", "11", 11),
+    )
 }
 
 /**
@@ -188,6 +252,7 @@ data class DailySlot(
     val start: LocalTime,
     val end: LocalTime,
     val subject: String?,
+    val room: String? = null,
 )
 
 data class DailySchedule(
@@ -203,10 +268,6 @@ data class DailySchedule(
         }
         if (slots.any { !it.end.isAfter(it.start) }) {
             return "Окончание урока в разовом расписании должно быть позже начала."
-        }
-        val ordered = slots.sortedBy { it.start }
-        if (ordered.zipWithNext().any { (first, second) -> first.end > second.start }) {
-            return "Уроки в разовом расписании пересекаются."
         }
         return null
     }
@@ -232,12 +293,6 @@ data class BellSchedule(
                 return "Окончание урока ${index + 1} должно быть позже начала."
             }
         }
-        val ordered = bells.withIndex().sortedBy { it.value.start }
-        ordered.zipWithNext().forEach { (first, second) ->
-            if (first.value.end > second.value.start) {
-                return "Урок ${first.index + 1} пересекается с уроком ${second.index + 1}."
-            }
-        }
         return null
     }
 }
@@ -248,6 +303,8 @@ data class LocalSchedulePlan(
     val weekdayScheduleIds: Map<DayOfWeek, String>,
     val dateScheduleIds: Map<LocalDate, String>,
     val subjectsByDay: Map<DayOfWeek, List<String>>,
+    val lessonDetailsByDay: Map<DayOfWeek, List<LessonDetails>> = emptyMap(),
+    val classId: String = "legacy",
 ) {
     fun validationError(): String? {
         if (schedules.isEmpty()) return "Добавь хотя бы одно расписание звонков."
@@ -267,6 +324,15 @@ data class LocalSchedulePlan(
         ) {
             return "Для дня недели или даты выбрано удалённое расписание."
         }
+        val lessonDetails = lessonDetailsByDay.values.flatten()
+        lessonDetails.firstOrNull {
+            it.id.isBlank() || it.lessonNumber?.let { number -> number < 1 } == true
+        }?.let {
+            return "У каждого урока должен быть идентификатор и корректный номер."
+        }
+        if (lessonDetails.map(LessonDetails::id).distinct().size != lessonDetails.size) {
+            return "Идентификаторы уроков должны быть уникальными."
+        }
         if (default.bells.isEmpty()) return "Расписание по умолчанию должно содержать хотя бы один урок."
         return null
     }
@@ -279,19 +345,30 @@ data class LocalSchedulePlan(
 
     fun lessonsFor(date: LocalDate): List<Lesson> {
         if (!SchoolCalendar.isSchoolDay(date)) return emptyList()
+        val daySubjects = subjectsByDay[date.dayOfWeek] ?: return emptyList()
         val schedule = scheduleFor(date)
-        val subjects = subjectsByDay[date.dayOfWeek].orEmpty()
+        val subjects = daySubjects
+        val details = lessonDetailsByDay[date.dayOfWeek].orEmpty()
         var lessonNumber = 0
         return schedule.bells.mapIndexed { index, bell ->
             if (bell.isNumberedLesson) lessonNumber++
+            val detail = details.getOrNull(index)
             Lesson(
                 subject = subjects.getOrNull(index).orEmpty(),
                 start = bell.start,
                 end = bell.end,
                 isNumberedLesson = bell.isNumberedLesson,
-                lessonNumber = lessonNumber.takeIf { bell.isNumberedLesson },
+                lessonNumber = detail?.lessonNumber ?: lessonNumber.takeIf { bell.isNumberedLesson },
+                id = detail?.id ?: stableLessonId(
+                    classId,
+                    date.dayOfWeek,
+                    index,
+                    subjects.getOrNull(index).orEmpty(),
+                ),
+                room = detail?.room,
+                status = detail?.status ?: LessonStatus.SCHEDULED,
             )
-        }
+        }.filter { it.subject.isNotBlank() || it.status == LessonStatus.CANCELLED }
     }
 
     fun weekLessons(day: DayOfWeek): List<Lesson> =
@@ -304,22 +381,40 @@ data class LocalSchedulePlan(
             appendLine(day.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.forLanguageTag("ru"))
                 .replaceFirstChar { it.titlecase(java.util.Locale.forLanguageTag("ru")) })
             lessons.forEach { lesson ->
-                val subject = when {
-                    lesson.isNumberedLesson -> lesson.subject.ifBlank { "Урок ${lesson.lessonNumber}" }
-                    lesson.subject.equals("Линейка", ignoreCase = true) -> lesson.subject
-                    lesson.subject.startsWith("0.") -> lesson.subject
-                    else -> "0. ${lesson.subject.ifBlank { "Урок" }}"
+                val subject = if (
+                    lesson.status == LessonStatus.CANCELLED && lesson.subject.isBlank()
+                ) {
+                    ""
+                } else {
+                    when {
+                        lesson.isNumberedLesson -> lesson.subject.ifBlank { "Урок ${lesson.lessonNumber}" }
+                        lesson.subject.equals("Линейка", ignoreCase = true) -> lesson.subject
+                        lesson.subject.startsWith("0.") -> lesson.subject
+                        else -> "0. ${lesson.subject.ifBlank { "Урок" }}"
+                    }
                 }
-                appendLine("${formatTime(lesson.start)}-${formatTime(lesson.end)} — $subject")
+                val status = when (lesson.status) {
+                    LessonStatus.SCHEDULED -> ""
+                    LessonStatus.REPLACED -> " [Заменён]"
+                    LessonStatus.CANCELLED -> " [Отменён]"
+                }
+                val number = lesson.lessonNumber?.takeIf { lesson.isNumberedLesson }
+                    ?.let { " [№$it]" }.orEmpty()
+                val room = lesson.room?.takeIf(String::isNotBlank)?.let { " — Кабинет $it" }.orEmpty()
+                appendLine("${formatTime(lesson.start)}-${formatTime(lesson.end)} — $subject$number$status$room")
             }
         }
     }.trimEnd()
 
     companion object {
-        fun fromWeek(week: Map<DayOfWeek, List<Lesson>>): LocalSchedulePlan {
+        fun fromWeek(
+            week: Map<DayOfWeek, List<Lesson>>,
+            classId: String = "legacy",
+        ): LocalSchedulePlan {
             val profilesBySignature = linkedMapOf<List<LessonBell>, BellSchedule>()
             val weekdayScheduleIds = mutableMapOf<DayOfWeek, String>()
             val subjectsByDay = mutableMapOf<DayOfWeek, List<String>>()
+            val lessonDetailsByDay = mutableMapOf<DayOfWeek, List<LessonDetails>>()
             val russian = java.util.Locale.forLanguageTag("ru")
 
             DayOfWeek.entries.forEach { day ->
@@ -334,6 +429,18 @@ data class LocalSchedulePlan(
                 }
                 weekdayScheduleIds[day] = profile.id
                 subjectsByDay[day] = lessons.map { it.subject }
+                lessonDetailsByDay[day] = lessons.mapIndexed { index, lesson ->
+                    LessonDetails(
+                        id = lesson.id.ifBlank {
+                            UUID.nameUUIDFromBytes(
+                                "$classId:${day.name}:$index:${lesson.start}:${lesson.end}".toByteArray(),
+                            ).toString()
+                        },
+                        room = lesson.room,
+                        status = lesson.status,
+                        lessonNumber = lesson.lessonNumber,
+                    )
+                }
             }
 
             val schedules = profilesBySignature.values.toList()
@@ -349,10 +456,23 @@ data class LocalSchedulePlan(
                 weekdayScheduleIds = weekdayScheduleIds,
                 dateScheduleIds = emptyMap(),
                 subjectsByDay = subjectsByDay,
+                lessonDetailsByDay = lessonDetailsByDay,
+                classId = classId,
             )
         }
     }
 }
+
+fun LocalSchedulePlan.independentCopyForClass(classId: String): LocalSchedulePlan = copy(
+    schedules = schedules.map { it.copy(bells = it.bells.toList()) },
+    weekdayScheduleIds = weekdayScheduleIds.toMap(),
+    dateScheduleIds = dateScheduleIds.toMap(),
+    subjectsByDay = subjectsByDay.mapValues { (_, subjects) -> subjects.toList() },
+    lessonDetailsByDay = lessonDetailsByDay.mapValues { (_, details) ->
+        details.map { it.copy(id = UUID.randomUUID().toString()) }
+    },
+    classId = classId,
+)
 
 fun reorderSubjects(subjects: List<String>, fromIndex: Int, toIndex: Int): List<String> {
     require(fromIndex in subjects.indices && toIndex in subjects.indices) {
@@ -475,9 +595,14 @@ object ScheduleConflictValidator {
                     ?: return@mapIndexedNotNull lesson
                 when (val change = changes[lessonNumber]) {
                     null -> lesson
-                    else -> change.subject?.let { lesson.copy(subject = it) }
+                    else -> lesson.copy(
+                        subject = change.subject ?: lesson.subject,
+                        room = change.room ?: lesson.room,
+                        status = if (change.subject == null) LessonStatus.CANCELLED else LessonStatus.REPLACED,
+                    )
                 }
-            } + events.filter { it.occursOn(date) }.map { it.toLesson() }
+            }.filter { it.status != LessonStatus.CANCELLED } +
+                events.filter { it.occursOn(date) }.map { it.toLesson() }
 
             entries.forEachIndexed { index, first ->
                 for (otherIndex in index + 1 until entries.size) {
@@ -504,6 +629,105 @@ object ScheduleConflictValidator {
             "${conflict.date.format(dateFormat)} · ${formatTime(conflict.start)}–${formatTime(conflict.end)}: " +
                 "${conflict.first} и ${conflict.second}"
         } + if (conflicts.size > 5) "\n…и ещё ${conflicts.size - 5}" else ""
+
+    fun findLessonOrderIssues(week: Map<DayOfWeek, List<Lesson>>): List<String> =
+        buildList {
+            week.forEach { (day, lessons) ->
+                val numbered = lessons.filter { it.isNumberedLesson }.sortedBy { it.start }
+                val numbers = numbered.mapIndexed { index, lesson ->
+                    lesson.lessonNumber ?: index + 1
+                }
+                val name = day.getDisplayName(
+                    java.time.format.TextStyle.FULL_STANDALONE,
+                    java.util.Locale.forLanguageTag("ru"),
+                ).replaceFirstChar { it.titlecase(java.util.Locale.forLanguageTag("ru")) }
+                numbers.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.forEach { duplicate ->
+                    add("$name: номер №$duplicate указан нескольким урокам.")
+                }
+                val issueIndex = numbers.zipWithNext().indexOfFirst { (first, second) -> second < first }
+                if (issueIndex >= 0) {
+                    add("$name: №${numbers[issueIndex]} идёт по времени перед №${numbers[issueIndex + 1]}.")
+                }
+            }
+        }
+}
+
+data class ClassroomConflict(
+    val room: String,
+    val firstClass: String,
+    val firstLesson: String,
+    val secondClass: String,
+    val secondLesson: String,
+    val date: LocalDate,
+    val start: LocalTime,
+    val end: LocalTime,
+)
+
+object ClassScheduleConflictValidator {
+    fun findRoomConflicts(schedules: List<ClassScheduleData>): List<ClassroomConflict> {
+        val sampleMonday = LocalDate.of(2026, 2, 2)
+        val dates = ((0L..13L).map(sampleMonday::plusDays) +
+            schedules.flatMap { data ->
+                data.dailySchedules.map { it.date } +
+                    data.events.mapNotNull { it.date } +
+                    data.events.mapNotNull { it.repeatFrom }
+            }).distinct().sorted()
+        val planners = schedules.associate { data ->
+            data.schoolClass.id to Planner(
+                DayOfWeek.entries.associateWith(data.plan::weekLessons),
+                data.events,
+                data.dailySchedules,
+                data.plan,
+            )
+        }
+        val conflicts = mutableListOf<ClassroomConflict>()
+        dates.forEach { date ->
+            val entries = schedules.flatMap { data ->
+                planners.getValue(data.schoolClass.id).lessonsOn(date)
+                    .filter { it.status != LessonStatus.CANCELLED }
+                    .mapNotNull { lesson ->
+                        val rooms = lesson.room.orEmpty()
+                            .split(Regex("[/,]"))
+                            .map(String::trim)
+                            .filter(String::isNotEmpty)
+                            .associateBy(
+                                keySelector = { it.uppercase(java.util.Locale.ROOT) },
+                                valueTransform = { it },
+                            )
+                        if (rooms.isEmpty()) null else Triple(data.schoolClass, lesson, rooms)
+                    }
+            }
+            entries.forEachIndexed { index, (firstClass, firstLesson, firstRooms) ->
+                for (otherIndex in index + 1 until entries.size) {
+                    val (secondClass, secondLesson, secondRooms) = entries[otherIndex]
+                    if (firstClass.id == secondClass.id) continue
+                    val start = maxOf(firstLesson.start, secondLesson.start)
+                    val end = minOf(firstLesson.end, secondLesson.end)
+                    if (start >= end) continue
+                    firstRooms.keys.intersect(secondRooms.keys).forEach { roomKey ->
+                        conflicts += ClassroomConflict(
+                            room = firstRooms.getValue(roomKey),
+                            firstClass = firstClass.name,
+                            firstLesson = firstLesson.displayName,
+                            secondClass = secondClass.name,
+                            secondLesson = secondLesson.displayName,
+                            date = date,
+                            start = start,
+                            end = end,
+                        )
+                    }
+                }
+            }
+        }
+        return conflicts.distinct()
+    }
+
+    fun describeRoomConflicts(conflicts: List<ClassroomConflict>): String =
+        conflicts.take(8).joinToString("\n") { conflict ->
+            "${conflict.firstClass}: ${conflict.firstLesson} · ${conflict.secondClass}: " +
+                "${conflict.secondLesson} · кабинет ${conflict.room} · " +
+                "${conflict.date} ${formatTime(conflict.start)}–${formatTime(conflict.end)}"
+        } + if (conflicts.size > 8) "\n…и ещё ${conflicts.size - 8}" else ""
 }
 
 data class DailyScheduleParseResult(
@@ -514,6 +738,7 @@ data class DailyScheduleParseResult(
 object DailyScheduleParser {
     private val headerRegex = Regex("""^(.+?)\s+(\d{2}\.\d{2}\.\d{2})$""")
     private val lessonRegex = Regex("""^(\d+)\.\s*(.+)$""")
+    private val roomSuffix = Regex("""^(.*?)\s*(?:-|–|—)?\s*кабинет\s+(.+)$""", RegexOption.IGNORE_CASE)
     private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yy")
     private val dayNames = mapOf(
         "понедельник" to DayOfWeek.MONDAY, "пн" to DayOfWeek.MONDAY,
@@ -543,8 +768,14 @@ object DailyScheduleParser {
         if (date.dayOfWeek != weekday) {
             return DailyScheduleParseResult(null, listOf("День недели не совпадает с датой ${date.format(dateFormatter)}."))
         }
-        val dayLessons = week[weekday].orEmpty().sortedBy { it.start }
+        val numberedLessons = week[weekday].orEmpty().sortedBy { it.start }
             .filter { it.isNumberedLesson }
+        val dayLessons = numberedLessons.mapIndexed { index, lesson ->
+            (lesson.lessonNumber ?: index + 1) to lesson
+        }.toMap()
+        if (dayLessons.size != numberedLessons.size) {
+            return DailyScheduleParseResult(null, listOf("В обычном расписании повторяется номер урока."))
+        }
 
         val slots = mutableListOf<DailySlot>()
         val seen = mutableSetOf<Int>()
@@ -557,8 +788,8 @@ object DailyScheduleParser {
                 continue
             }
             val number = match.groupValues[1].toIntOrNull()
-            val subject = match.groupValues[2].trim()
-            if (number == null || number !in 1..dayLessons.size) {
+            val (subject, room) = parseRoomSuffix(match.groupValues[2].trim(), roomSuffix)
+            if (number == null || number !in dayLessons) {
                 errors += "Строка ${index + 1}: для этого дня нет урока с таким номером."
                 continue
             }
@@ -566,8 +797,14 @@ object DailyScheduleParser {
                 errors += "Строка ${index + 1}: номер урока $number повторяется."
                 continue
             }
-            val time = dayLessons[number - 1]
-            slots += DailySlot(number, time.start, time.end, subject.takeUnless { it.equals("нет", true) })
+            val time = dayLessons.getValue(number)
+            slots += DailySlot(
+                number,
+                time.start,
+                time.end,
+                subject.takeUnless { it.equals("нет", true) },
+                room,
+            )
         }
         if (slots.isEmpty() && errors.isEmpty()) errors += "Не найдено ни одного пронумерованного урока."
         if (errors.isNotEmpty()) return DailyScheduleParseResult(null, errors)
@@ -607,7 +844,11 @@ class Planner(
                 ?: return@mapIndexedNotNull lesson
             when (val change = changes[lessonNumber]) {
                 null -> lesson
-                else -> change.subject?.let { lesson.copy(subject = it) }
+                else -> lesson.copy(
+                    subject = change.subject ?: lesson.subject,
+                    room = change.room ?: lesson.room,
+                    status = if (change.subject == null) LessonStatus.CANCELLED else LessonStatus.REPLACED,
+                )
             }
         }
         val extra = events.filter { it.occursOn(date) }.map { it.toLesson() }
@@ -618,7 +859,8 @@ class Planner(
         val today = now.toLocalDate()
         val time = now.toLocalTime()
         val todays = lessonsOn(today)
-        val regularLessonsToday = todays.filterNot { it.isEvent }
+        val activeToday = todays.filter { it.status != LessonStatus.CANCELLED }
+        val regularLessonsToday = activeToday.filterNot { it.isEvent }
         val todayHoliday = SchoolCalendar.breakOn(today)
         val todayReason = when {
             todayHoliday != null -> TodayReason.HOLIDAY
@@ -629,9 +871,9 @@ class Planner(
             else -> null
         }
 
-        val current = todays.firstOrNull { time >= it.start && time < it.end }
+        val current = activeToday.firstOrNull { time >= it.start && time < it.end }
         if (current != null) {
-            val later = todays.dropWhile { it != current }.drop(1).take(2)
+            val later = activeToday.dropWhile { it != current }.drop(1).take(2)
             val end = today.atTime(current.end)
             return ScheduleState(
                 current,
@@ -649,7 +891,7 @@ class Planner(
         val emptyCurrentSlot = todayChanges?.slots
             ?.firstOrNull { it.subject == null && time >= it.start && time < it.end }
         if (emptyCurrentSlot != null) {
-            val laterToday = todays.filter { it.start >= emptyCurrentSlot.end }
+            val laterToday = activeToday.filter { it.start >= emptyCurrentSlot.end }
             val later = if (laterToday.isNotEmpty()) {
                 laterToday.take(2)
             } else {
@@ -679,8 +921,8 @@ class Planner(
             else -> false
         }
         if (explicitLunch) {
-            val nextLesson = todays.firstOrNull { it.start > time }
-                ?: todays.firstOrNull()
+            val nextLesson = activeToday.firstOrNull { it.start > time }
+                ?: activeToday.firstOrNull()
             val end = when (today.dayOfWeek) {
                 DayOfWeek.MONDAY -> LocalTime.of(11, 55)
                 DayOfWeek.THURSDAY -> LocalTime.of(10, 45)
@@ -691,7 +933,7 @@ class Planner(
                     nextLesson,
                     false,
                     "Сегодня",
-                    todays.dropWhile { it != nextLesson }.drop(1).take(2),
+                    activeToday.dropWhile { it != nextLesson }.drop(1).take(2),
                     isBreak = true,
                     isLunchBreak = true,
                     remainingMinutes = minutesRemaining(now, today.atTime(end)),
@@ -704,7 +946,7 @@ class Planner(
 
         for (offset in 0..7) {
             val day = today.plusDays(offset.toLong())
-            val lessons = lessonsOn(day)
+            val lessons = lessonsOn(day).filter { it.status != LessonStatus.CANCELLED }
             val first = if (offset == 0) {
                 lessons.firstOrNull { it.start > time }
             } else {
@@ -794,12 +1036,14 @@ class Planner(
         val todayChanges = if (SchoolCalendar.isSchoolDay(today)) dailySchedulesByDate[today] else null
         val state = compute(now)
         val boundaries = (
-            lessonsOn(today).flatMap { listOf(it.start, it.end) } +
+            lessonsOn(today).filter { it.status != LessonStatus.CANCELLED }
+                .flatMap { listOf(it.start, it.end) } +
                 todayChanges?.slots.orEmpty().flatMap { listOf(it.start, it.end) }
             ).map { today.atTime(it) }
             .filter { it.isAfter(now) }
         val boundaryHit =
-            lessonsOn(today).any { it.start == now.toLocalTime() || it.end == now.toLocalTime() } ||
+            lessonsOn(today).filter { it.status != LessonStatus.CANCELLED }
+                .any { it.start == now.toLocalTime() || it.end == now.toLocalTime() } ||
                 todayChanges?.slots.orEmpty().any {
                     it.start == now.toLocalTime() || it.end == now.toLocalTime()
                 }
@@ -862,6 +1106,9 @@ object ScheduleParser {
     private val lessonRe = Regex(
         """^(\d{1,2})[:.](\d{2})\s*(?:-|–|—)\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|—|:)?\s*(.+)$"""
     )
+    private val roomSuffix = Regex("""^(.*?)\s*(?:-|–|—)?\s*кабинет\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val statusSuffix = Regex("""(?:^|\s+)\[(отменён|заменён)]$""", RegexOption.IGNORE_CASE)
+    private val numberSuffix = Regex("""(?:^|\s+)\[№(\d+)]$""")
 
     fun parse(text: String): ParseResult {
         val week = mutableMapOf<DayOfWeek, MutableList<Lesson>>()
@@ -903,14 +1150,36 @@ object ScheduleParser {
                 errors += "Строка $lineNo: конец не позже начала «$line»"
                 continue
             }
-            val subject = m.groupValues[5].trim()
-            val isZeroLesson = subject.matches(Regex("""^0\.\s*.+$"""))
+            val (subjectWithStatus, room) = parseRoomSuffix(m.groupValues[5].trim(), roomSuffix)
+            val statusMatch = statusSuffix.find(subjectWithStatus)
+            val subject = if (statusMatch == null) subjectWithStatus else {
+                subjectWithStatus.removeRange(statusMatch.range).trim()
+            }
+            val status = when (statusMatch?.groupValues?.get(1)?.lowercase()) {
+                "отменён" -> LessonStatus.CANCELLED
+                "заменён" -> LessonStatus.REPLACED
+                else -> LessonStatus.SCHEDULED
+            }
+            val numberMatch = numberSuffix.find(subject)
+            val subjectWithoutNumber = if (numberMatch == null) subject else {
+                subject.removeRange(numberMatch.range).trim()
+            }
+            val explicitLessonNumber = numberMatch?.groupValues?.get(1)?.toIntOrNull()
+            if (numberMatch != null && (explicitLessonNumber == null || explicitLessonNumber < 1)) {
+                errors += "Строка $lineNo: некорректный номер урока «$line»"
+                continue
+            }
+            val isZeroLesson = subjectWithoutNumber.matches(Regex("""^0\.\s*.+$"""))
             week.getOrPut(day) { mutableListOf() }.add(
                 Lesson(
-                    subject = subject,
+                    subject = subjectWithoutNumber,
                     start = start,
                     end = end,
-                    isNumberedLesson = !isZeroLesson && !subject.equals("Линейка", ignoreCase = true),
+                    isNumberedLesson = !isZeroLesson &&
+                        !subjectWithoutNumber.equals("Линейка", ignoreCase = true),
+                    lessonNumber = explicitLessonNumber,
+                    room = room,
+                    status = status,
                 ),
             )
         }
@@ -922,7 +1191,7 @@ object ScheduleParser {
                     lesson
                 } else {
                     lessonNumber++
-                    lesson.copy(lessonNumber = lessonNumber)
+                    lesson.copy(lessonNumber = lesson.lessonNumber ?: lessonNumber)
                 }
             }
         }
@@ -930,10 +1199,19 @@ object ScheduleParser {
     }
 }
 
+private fun parseRoomSuffix(value: String, regex: Regex): Pair<String, String?> {
+    val match = regex.matchEntire(value) ?: return value to null
+    val subject = match.groupValues[1].trim().trimEnd('-', '–', '—').trim()
+    val room = match.groupValues[2].trim()
+    return subject to room.takeIf(String::isNotBlank)
+}
+
 private fun numberedLessonIndices(lessons: List<Lesson>): Map<Int, Int> =
     lessons.indices
         .filter { lessons[it].isNumberedLesson }
-        .mapIndexed { numberIndex, lessonIndex -> lessonIndex to numberIndex + 1 }
+        .mapIndexed { numberIndex, lessonIndex ->
+            lessonIndex to (lessons[lessonIndex].lessonNumber ?: numberIndex + 1)
+        }
         .toMap()
 
 object Schedule {
