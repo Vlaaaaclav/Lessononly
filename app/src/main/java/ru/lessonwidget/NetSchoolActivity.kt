@@ -1,23 +1,22 @@
 package ru.lessonwidget
 
-import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
-import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 class NetSchoolActivity : ThemedActivity() {
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var repository: NetSchoolAuthRepository
     private lateinit var content: LinearLayout
-    private var webView: WebView? = null
+    private var callbackHandled = false
     private var isLoading = false
     private var isAuthenticated = false
     private var statusMessage = ""
@@ -44,13 +43,7 @@ class NetSchoolActivity : ThemedActivity() {
     }
 
     override fun onDestroy() {
-        webView?.apply {
-            stopLoading()
-            webChromeClient = null
-            webViewClient = WebViewClient()
-            destroy()
-        }
-        webView = null
+        activityScope.cancel()
         super.onDestroy()
     }
 
@@ -58,7 +51,7 @@ class NetSchoolActivity : ThemedActivity() {
         isLoading = true
         statusMessage = "Проверяем сохранённую сессию…"
         render()
-        lifecycleScope.launch {
+        activityScope.launch {
             try {
                 val restored = repository.restoreProfiles()
                 session = repository.currentSession()
@@ -72,6 +65,11 @@ class NetSchoolActivity : ThemedActivity() {
                 if (isAuthenticated) maybeChooseProfile()
             } catch (e: NetSchoolAuthException) {
                 isAuthenticated = false
+                session = try {
+                    repository.currentSession()
+                } catch (_: NetSchoolAuthException) {
+                    null
+                }
                 statusMessage = e.message ?: "Не удалось восстановить сессию."
             } finally {
                 isLoading = false
@@ -81,61 +79,38 @@ class NetSchoolActivity : ThemedActivity() {
     }
 
     private fun beginLogin() {
-        val region = NetSchoolRegions.supported.single()
-        isLoading = false
-        isAuthenticated = false
-        statusMessage = "Войди на странице регионального портала."
-        val loginView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            settings.safeBrowsingEnabled = true
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: WebResourceRequest?,
-                ): Boolean {
-                    val url = request?.url?.toString() ?: return true
-                    if (request.url.scheme.equals("irtech", ignoreCase = true)) {
-                        val deviceCode = parseNetSchoolDeviceCode(url)
-                        if (deviceCode == null) {
-                            statusMessage = "Портал вернул некорректный callback. Попробуй войти снова."
-                            webView?.visibility = View.GONE
-                            render()
-                        } else {
-                            onDeviceCode(deviceCode)
-                        }
-                        return true
-                    }
-                    return !request.url.scheme.equals("https", ignoreCase = true)
-                }
+        callbackHandled = false
+        startActivityForResult(
+            Intent(this, NetSchoolLoginActivity::class.java),
+            REQUEST_NETSCHOOL_LOGIN,
+        )
+    }
 
-                override fun onReceivedError(
-                    view: WebView?,
-                    request: WebResourceRequest?,
-                    error: android.webkit.WebResourceError?,
-                ) {
-                    if (request?.isForMainFrame == true) {
-                        statusMessage = "Не удалось загрузить страницу входа. Проверь интернет и повтори."
-                        render()
-                    }
-                }
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_NETSCHOOL_LOGIN) return
+        if (resultCode == RESULT_OK) {
+            val deviceCode = data?.getIntExtra(EXTRA_NETSCHOOL_DEVICE_CODE, 0) ?: 0
+            if (deviceCode > 0) {
+                onDeviceCode(deviceCode)
+            } else {
+                statusMessage = "Не удалось получить подтверждение от портала."
+                render()
             }
+        } else if (session == null) {
+            statusMessage = "Вход отменён."
+            render()
         }
-        webView = loginView
-        render()
-        loginView.loadUrl(region.baseUrl + "authorize/login?mobile")
     }
 
     private fun onDeviceCode(deviceCode: Int) {
-        webView?.visibility = View.GONE
+        if (callbackHandled) return
+        callbackHandled = true
         isLoading = true
         statusMessage = "Проверяем вход…"
         render()
-        lifecycleScope.launch {
+        activityScope.launch {
             try {
                 profiles = repository.completeLogin(deviceCode)
                 session = repository.currentSession()
@@ -147,11 +122,6 @@ class NetSchoolActivity : ThemedActivity() {
                 statusMessage = e.message ?: "Не удалось выполнить вход."
             } finally {
                 isLoading = false
-                webView?.apply {
-                    stopLoading()
-                    destroy()
-                }
-                webView = null
                 render()
             }
         }
@@ -172,23 +142,24 @@ class NetSchoolActivity : ThemedActivity() {
             selectProfile(profiles.single())
             return
         }
-        AlertDialog.Builder(this)
-            .setTitle("Выбери профиль ученика")
-            .setItems(profiles.map(NetSchoolProfile::displayName).toTypedArray()) { _, index ->
-                selectProfile(profiles[index])
-            }
-            .setOnCancelListener {
+        LessonlyDialogs.selection(
+            this,
+            "Выбери профиль ученика",
+            profiles.map(NetSchoolProfile::displayName),
+            onCancelled = {
                 statusMessage = "Вход выполнен. Выбери профиль ученика, чтобы продолжить."
                 render()
-            }
-            .show()
+            },
+        ) { index ->
+            selectProfile(profiles[index])
+        }
     }
 
     private fun selectProfile(profile: NetSchoolProfile) {
         isLoading = true
         statusMessage = "Сохраняем профиль…"
         render()
-        lifecycleScope.launch {
+        activityScope.launch {
             try {
                 repository.selectProfile(profile.id)
                 session = repository.currentSession()
@@ -203,35 +174,36 @@ class NetSchoolActivity : ThemedActivity() {
     }
 
     private fun logout() {
-        AlertDialog.Builder(this)
-            .setTitle("Отключить NetSchool?")
-            .setMessage("Сохранённые токены будут удалены с устройства.")
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton("Отключить") { _, _ ->
-                lifecycleScope.launch {
-                    isLoading = true
-                    statusMessage = "Удаляем сессию…"
+        LessonlyDialogs.confirm(
+            this,
+            "Отключить NetSchool?",
+            "Сохранённые токены будут удалены с устройства.",
+            "Отключить",
+        ) {
+            activityScope.launch {
+                isLoading = true
+                statusMessage = "Удаляем сессию…"
+                render()
+                try {
+                    repository.logout()
+                    CookieManager.getInstance().removeAllCookies(null)
+                    CookieManager.getInstance().flush()
+                    profiles = emptyList()
+                    session = null
+                    isAuthenticated = false
+                    statusMessage = "Аккаунт отключён."
+                } catch (e: NetSchoolAuthException) {
+                    statusMessage = e.message ?: "Не удалось удалить сессию."
+                } finally {
+                    isLoading = false
                     render()
-                    try {
-                        repository.logout()
-                        CookieManager.getInstance().removeAllCookies(null)
-                        CookieManager.getInstance().flush()
-                        profiles = emptyList()
-                        session = null
-                        isAuthenticated = false
-                        statusMessage = "Аккаунт отключён."
-                    } catch (e: NetSchoolAuthException) {
-                        statusMessage = e.message ?: "Не удалось удалить сессию."
-                    } finally {
-                        isLoading = false
-                        render()
-                    }
                 }
             }
-            .show()
+        }
     }
 
     private fun render() {
+        if (isDestroyed) return
         content.removeAllViews()
         content.addView(screenHeader("NetSchool", "Региональная авторизация и профиль ученика"))
         val region = NetSchoolRegions.supported.single()
@@ -252,29 +224,28 @@ class NetSchoolActivity : ThemedActivity() {
             ) {
                 content.addView(actionButton("Выбрать профиль ученика") { maybeChooseProfile() })
             }
+            if (session?.selectedProfileId != null) {
+                content.addView(actionButton("Открыть дневник NetSchool") {
+                    startActivity(
+                        android.content.Intent(this, MainActivity::class.java)
+                            .putExtra(MainActivity.EXTRA_SECTION, MainSection.DIARY.ordinal)
+                            .addFlags(
+                                android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                            ),
+                    )
+                })
+            }
             content.addView(actionButton("Отключить аккаунт") { logout() })
+        } else if (session != null) {
+            content.addView(actionButton("Повторить подключение") { restoreSession() })
+            content.addView(actionButton("Войти в другой аккаунт") { beginLogin() })
         } else {
             content.addView(actionButton("Войти через NetSchool / ЕСИА") { beginLogin() })
         }
 
-        webView?.takeIf { it.parent == null }?.let { loginView ->
-            content.addView(loginView, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(560),
-            ).apply {
-                topMargin = dp(12)
-            })
-            content.addView(actionButton("Отмена") {
-                loginView.stopLoading()
-                loginView.destroy()
-                webView = null
-                statusMessage = "Вход отменён."
-                render()
-            })
-        }
         content.addView(label(
-            "Подключение пока используется только для входа и выбора профиля. " +
-                "Оценки и домашние задания ещё не синхронизируются.",
+            "Оценки, итоги, предметы и домашние задания загружаются после выбора профиля.",
             12f,
             topDp = 16,
         ).apply { setTextColor(uiMutedText()) })
@@ -288,5 +259,9 @@ class NetSchoolActivity : ThemedActivity() {
             profiles.size > 1 -> "Вход выполнен. Выбери профиль ученика."
             else -> "Вход выполнен, профиль ученика не найден."
         }
+    }
+
+    companion object {
+        private const val REQUEST_NETSCHOOL_LOGIN = 1201
     }
 }

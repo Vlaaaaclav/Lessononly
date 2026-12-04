@@ -128,6 +128,10 @@
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_outline.xml"
     },
     {
+        "merged": "ru.lessonwidget.app-debug-29:/anim_lessonly_dialog_exit.xml.flat",
+        "source": "ru.lessonwidget.app-main-31:/anim/lessonly_dialog_exit.xml"
+    },
+    {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_accent_bar.xml.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable/widget_accent_bar.xml"
     },
@@ -152,6 +156,10 @@
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_chemistry_flask_light.png"
     },
     {
+        "merged": "ru.lessonwidget.app-debug-29:/anim_lessonly_dialog_enter.xml.flat",
+        "source": "ru.lessonwidget.app-main-31:/anim/lessonly_dialog_enter.xml"
+    },
+    {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_language_dark.png.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_language_dark.png"
     },
@@ -170,6 +178,10 @@
     {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_lessonly_icon.png.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/lessonly_icon.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-debug-29:/anim_lessonly_sheet_enter.xml.flat",
+        "source": "ru.lessonwidget.app-main-31:/anim/lessonly_sheet_enter.xml"
     },
     {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_algebra_power_dark.png.flat",
@@ -220,12 +232,24 @@
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_technology_gear_dark.png"
     },
     {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/xml_data_extraction_rules.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/xml/data_extraction_rules.xml"
+    },
+    {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_technology_gear_light.png.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_technology_gear_light.png"
     },
     {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable-nodpi_subject_icon_safety_shield_light.png.flat",
         "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/drawable-nodpi/subject_icon_safety_shield_light.png"
+    },
+    {
+        "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/xml_backup_rules.xml.flat",
+        "source": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-main-31:/xml/backup_rules.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-debug-29:/anim_lessonly_sheet_exit.xml.flat",
+        "source": "ru.lessonwidget.app-main-31:/anim/lessonly_sheet_exit.xml"
     },
     {
         "merged": "/home/arseniy/.gradle/daemon/9.6.0/ru.lessonwidget.app-debug-29:/drawable_widget_hourglass.xml.flat",

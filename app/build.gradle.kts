@@ -1,19 +1,40 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
 }
 
+val netSchoolClientSecret = Properties().apply {
+    val secretFile = rootProject.file("netschool.local.properties")
+    if (secretFile.isFile) {
+        secretFile.inputStream().use { load(it) }
+    }
+}.getProperty("client_secret").orEmpty()
+val escapedNetSchoolClientSecret = netSchoolClientSecret
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+
 android {
     namespace = "ru.lessonwidget"
     compileSdk = 35
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "ru.lessonwidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "Alpha 3.0"
+        versionCode = 4
+        versionName = "Beta 0.0.1"
+        buildConfigField(
+            "String",
+            "NETSCHOOL_CLIENT_SECRET",
+            "\"$escapedNetSchoolClientSecret\"",
+        )
     }
 
     buildTypes {
@@ -26,9 +47,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
 
-    kotlinOptions {
-        jvmTarget = "17"
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

@@ -1,6 +1,5 @@
 package ru.lessonwidget
 
-import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -50,15 +49,13 @@ class DayScheduleActivity : ThemedActivity() {
                 setDate(date.minusDays(1))
             }, LinearLayout.LayoutParams(dp(48), dp(48)))
             dateNavigation.addView(actionButton(dateLabel) {
-                DatePickerDialog(
+                LessonlyDialogs.datePicker(
                     this,
-                    { _, year, month, day ->
-                        setDate(LocalDate.of(year, month + 1, day))
-                    },
-                    date.year,
-                    date.monthValue - 1,
-                    date.dayOfMonth,
-                ).show()
+                    "Выбрать дату",
+                    date,
+                ) { selected ->
+                    setDate(selected)
+                }
             }, LinearLayout.LayoutParams(0, dp(48), 1f))
             dateNavigation.addView(actionButton("›") {
                 setDate(date.plusDays(1))

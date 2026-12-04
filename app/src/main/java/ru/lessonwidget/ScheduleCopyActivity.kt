@@ -1,21 +1,22 @@
 package ru.lessonwidget
 
-import android.app.AlertDialog
 import android.os.Bundle
-import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.LinearLayout
-import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 
 class ScheduleCopyActivity : ThemedActivity() {
-    private lateinit var sourcePicker: Spinner
-    private lateinit var targetPicker: Spinner
+    private lateinit var sourcePicker: TextView
+    private lateinit var targetPicker: TextView
     private lateinit var classes: List<SchoolClass>
+    private var sourceIndex = 0
+    private var targetIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         classes = Store.schoolClasses(this)
+        val classNames = classes.map(SchoolClass::name)
+        sourceIndex = classes.indexOfFirst { it.id == Store.selectedClassId(this) }.coerceAtLeast(0)
+        targetIndex = classes.indices.firstOrNull { it != sourceIndex } ?: sourceIndex
         showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
@@ -25,26 +26,30 @@ class ScheduleCopyActivity : ThemedActivity() {
             )
             val card = card()
             card.addView(label("Копировать из класса", 14f, bold = true))
-            sourcePicker = picker()
+            sourcePicker = LessonlyDialogs.selectionField(
+                this,
+                "Копировать из класса",
+                classNames,
+                sourceIndex,
+            ) { sourceIndex = it }
             card.addView(sourcePicker)
             card.addView(label("В класс", 14f, bold = true, topDp = 12))
-            targetPicker = picker()
+            targetPicker = LessonlyDialogs.selectionField(
+                this,
+                "В класс",
+                classNames,
+                targetIndex,
+            ) { targetIndex = it }
             card.addView(targetPicker)
             root.addView(card)
             root.addView(actionButton("Копировать расписание") { confirmCopy() })
         }
 
-        val classNames = classes.map(SchoolClass::name)
-        sourcePicker.adapter = adapter(classNames)
-        targetPicker.adapter = adapter(classNames)
-        val selected = classes.indexOfFirst { it.id == Store.selectedClassId(this) }.coerceAtLeast(0)
-        sourcePicker.setSelection(selected)
-        targetPicker.setSelection(classes.indices.firstOrNull { it != selected } ?: selected)
     }
 
     private fun confirmCopy() {
-        val source = classes[sourcePicker.selectedItemPosition]
-        val target = classes[targetPicker.selectedItemPosition]
+        val source = classes[sourceIndex]
+        val target = classes[targetIndex]
         if (source.id == target.id) {
             Toast.makeText(this, "Выбери разные классы.", Toast.LENGTH_SHORT).show()
             return
@@ -63,28 +68,16 @@ class ScheduleCopyActivity : ThemedActivity() {
                 append("\n\nСохранить несмотря на конфликт кабинетов?")
             }
         }
-        AlertDialog.Builder(this)
-            .setTitle(if (conflicts.isEmpty()) "Подтвердить копирование" else "Есть конфликт кабинета")
-            .setMessage(message)
-            .setPositiveButton("Копировать") { _, _ ->
-                Store.copyWeeklySchedule(this, source.id, target.id)
-                Toast.makeText(this, "Расписание скопировано в ${target.name}.", Toast.LENGTH_SHORT).show()
-                finish()
-            }
-            .setNegativeButton("Отмена", null)
-            .show()
+        LessonlyDialogs.confirm(
+            this,
+            if (conflicts.isEmpty()) "Подтвердить копирование" else "Есть конфликт кабинета",
+            message,
+            "Копировать",
+        ) {
+            Store.copyWeeklySchedule(this, source.id, target.id)
+            Toast.makeText(this, "Расписание скопировано в ${target.name}.", Toast.LENGTH_SHORT).show()
+            finish()
+        }
     }
 
-    private fun picker() = Spinner(this).apply {
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        )
-    }
-
-    private fun adapter(entries: List<String>) = ArrayAdapter(
-        this,
-        android.R.layout.simple_spinner_dropdown_item,
-        entries,
-    )
 }

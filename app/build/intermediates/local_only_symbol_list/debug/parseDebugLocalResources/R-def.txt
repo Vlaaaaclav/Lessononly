@@ -1,5 +1,9 @@
 R_DEF: Internal format may change without notice
 local
+anim lessonly_dialog_enter
+anim lessonly_dialog_exit
+anim lessonly_sheet_enter
+anim lessonly_sheet_exit
 color lessonly_dark_background
 color lessonly_dark_error
 color lessonly_dark_on_surface
@@ -187,4 +191,8 @@ string widget_upcoming_heading
 string widget_week_heading
 style AppThemeDark
 style AppThemeLight
+style LessonlyBottomSheetAnimation
+style LessonlyDialogAnimation
+xml backup_rules
+xml data_extraction_rules
 xml lesson_widget_info

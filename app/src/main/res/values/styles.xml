@@ -1,4 +1,12 @@
 <resources>
+    <style name="LessonlyDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/lessonly_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/lessonly_dialog_exit</item>
+    </style>
+    <style name="LessonlyBottomSheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/lessonly_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/lessonly_sheet_exit</item>
+    </style>
     <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">@color/lessonly_dark_primary</item>

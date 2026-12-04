@@ -1,9 +1,6 @@
 package ru.lessonwidget
 
 import android.app.Activity
-import android.app.AlertDialog
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.Gravity
@@ -13,7 +10,6 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import java.time.DayOfWeek
@@ -36,7 +32,7 @@ class EventsActivity : ThemedActivity() {
     private lateinit var startButton: Button
     private lateinit var endButton: Button
     private lateinit var saveButton: Button
-    private lateinit var repeatFrequency: Spinner
+    private lateinit var repeatFrequency: LessonlySelectionField
     private lateinit var weekdayChecks: Map<DayOfWeek, CheckBox>
     private lateinit var repeatUntilButton: Button
     private lateinit var excludedDatesInput: EditText
@@ -77,30 +73,12 @@ class EventsActivity : ThemedActivity() {
             editor.addView(endButton)
 
             editor.addView(label("Повторение", 13f, topDp = 8))
-            repeatFrequency = Spinner(this).apply {
-                adapter = android.widget.ArrayAdapter(
-                    this@EventsActivity,
-                    android.R.layout.simple_spinner_dropdown_item,
-                    listOf("Один раз", "Каждый день", "По дням недели", "Ежемесячно"),
-                )
-                onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-                    override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-                    override fun onItemSelected(
-                        parent: android.widget.AdapterView<*>?,
-                        view: android.view.View?,
-                        position: Int,
-                        id: Long,
-                    ) {
-                        weekdayChecks.values.forEach {
-                            it.visibility = if (position == WEEKLY_REPEAT_INDEX) android.view.View.VISIBLE else android.view.View.GONE
-                        }
-                        repeatUntilButton.visibility =
-                            if (position == ONCE_REPEAT_INDEX) android.view.View.GONE else android.view.View.VISIBLE
-                        excludedDatesInput.visibility =
-                            if (position == ONCE_REPEAT_INDEX) android.view.View.GONE else android.view.View.VISIBLE
-                    }
-                }
-            }
+            repeatFrequency = LessonlyDialogs.selectionField(
+                this,
+                "Повторение",
+                repeatFrequencyOptions,
+                ONCE_REPEAT_INDEX,
+            ) { updateRepeatControls(it) }
             editor.addView(repeatFrequency)
             weekdayChecks = DayOfWeek.entries.associateWith { day ->
                 CheckBox(this).apply {
@@ -126,8 +104,22 @@ class EventsActivity : ThemedActivity() {
             root.addView(editor)
         }
 
+        updateRepeatControls(repeatFrequency.selectedIndex)
         updateButtons()
         renderList()
+    }
+
+    private fun updateRepeatControls(position: Int) {
+        weekdayChecks.values.forEach {
+            it.visibility = if (position == WEEKLY_REPEAT_INDEX) View.VISIBLE else View.GONE
+        }
+        repeatUntilButton.visibility = if (position == ONCE_REPEAT_INDEX) View.GONE else View.VISIBLE
+        excludedDatesInput.visibility = if (position == ONCE_REPEAT_INDEX) View.GONE else View.VISIBLE
+    }
+
+    private fun setRepeatFrequency(position: Int) {
+        repeatFrequency.updateOptions(repeatFrequencyOptions, position)
+        updateRepeatControls(position)
     }
 
     private fun updateButtons() {
@@ -139,44 +131,38 @@ class EventsActivity : ThemedActivity() {
     private fun weekdayName(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, ru)
 
     private fun pickDate() {
-        DatePickerDialog(
+        LessonlyDialogs.datePicker(
             this,
-            { _, year, month, day ->
-                date = LocalDate.of(year, month + 1, day)
+            "Дата события",
+            date,
+        ) { selected ->
+                date = selected
                 updateButtons()
-            },
-            date.year,
-            date.monthValue - 1,
-            date.dayOfMonth,
-        ).show()
+        }
     }
 
     private fun pickTime(isStart: Boolean) {
         val initial = if (isStart) start else end
-        TimePickerDialog(
+        LessonlyDialogs.timePicker(
             this,
-            { _, hour, minute ->
-                if (isStart) start = LocalTime.of(hour, minute) else end = LocalTime.of(hour, minute)
+            if (isStart) "Начало события" else "Конец события",
+            initial,
+        ) { selected ->
+                if (isStart) start = selected else end = selected
                 updateButtons()
-            },
-            initial.hour,
-            initial.minute,
-            true,
-        ).show()
+        }
     }
 
     private fun pickRepeatUntil() {
         val initial = repeatUntil ?: date.plusMonths(1)
-        DatePickerDialog(
+        LessonlyDialogs.datePicker(
             this,
-            { _, year, month, day ->
-                repeatUntil = LocalDate.of(year, month + 1, day)
+            "Повторять до",
+            initial,
+        ) { selected ->
+                repeatUntil = selected
                 updateRepeatUntilButton()
-            },
-            initial.year,
-            initial.monthValue - 1,
-            initial.dayOfMonth,
-        ).show()
+        }
     }
 
     private fun updateRepeatUntilButton() {
@@ -195,7 +181,7 @@ class EventsActivity : ThemedActivity() {
             Toast.makeText(this, "Конец должен быть позже начала", Toast.LENGTH_SHORT).show()
             return
         }
-        val frequency = when (repeatFrequency.selectedItemPosition) {
+        val frequency = when (repeatFrequency.selectedIndex) {
             DAILY_REPEAT_INDEX -> EventRepeatFrequency.DAILY
             WEEKLY_REPEAT_INDEX -> EventRepeatFrequency.WEEKLY
             MONTHLY_REPEAT_INDEX -> EventRepeatFrequency.MONTHLY
@@ -246,12 +232,15 @@ class EventsActivity : ThemedActivity() {
             Store.dailySchedules(this),
         )
         if (conflicts.isNotEmpty()) {
-            AlertDialog.Builder(this)
-                .setTitle("Есть пересечение по времени")
-                .setMessage(ScheduleConflictValidator.describe(conflicts))
-                .setPositiveButton("Сохранить") { _, _ -> persistEvents(updated) }
-                .setNegativeButton("Проверить", null)
-                .show()
+            LessonlyDialogs.confirm(
+                this,
+                "Есть пересечение по времени",
+                ScheduleConflictValidator.describe(conflicts),
+                "Сохранить",
+                "Проверить",
+            ) {
+                persistEvents(updated)
+            }
             return
         }
         persistEvents(updated)
@@ -264,7 +253,7 @@ class EventsActivity : ThemedActivity() {
         editingEventId = null
         repeatUntil = null
         excludedDatesInput.setText("")
-        repeatFrequency.setSelection(ONCE_REPEAT_INDEX)
+        setRepeatFrequency(ONCE_REPEAT_INDEX)
         saveButton.text = "Добавить занятие"
         renderList()
     }
@@ -278,7 +267,7 @@ class EventsActivity : ThemedActivity() {
         start = event.start
         end = event.end
         repeatUntil = event.repeatUntil
-        repeatFrequency.setSelection(
+        setRepeatFrequency(
             when (event.repeatFrequency) {
                 EventRepeatFrequency.ONCE -> ONCE_REPEAT_INDEX
                 EventRepeatFrequency.DAILY -> DAILY_REPEAT_INDEX
@@ -304,7 +293,7 @@ class EventsActivity : ThemedActivity() {
             editingEventId = null
             titleInput.setText("")
             repeatUntil = null
-            repeatFrequency.setSelection(ONCE_REPEAT_INDEX)
+            setRepeatFrequency(ONCE_REPEAT_INDEX)
             excludedDatesInput.setText("")
             saveButton.text = "Добавить занятие"
         }
@@ -498,6 +487,7 @@ class EventsActivity : ThemedActivity() {
     }
 
     private companion object {
+        val repeatFrequencyOptions = listOf("Один раз", "Каждый день", "По дням недели", "Ежемесячно")
         const val ONCE_REPEAT_INDEX = 0
         const val DAILY_REPEAT_INDEX = 1
         const val WEEKLY_REPEAT_INDEX = 2

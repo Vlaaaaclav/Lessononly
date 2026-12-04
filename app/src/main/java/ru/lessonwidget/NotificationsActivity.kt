@@ -1,6 +1,5 @@
 package ru.lessonwidget
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -137,15 +136,15 @@ class NotificationsActivity : ThemedActivity() {
     }
 
     private fun confirmClear() {
-        AlertDialog.Builder(this)
-            .setTitle("Очистить уведомления?")
-            .setMessage("История уведомлений Lessonly будет удалена.")
-            .setNegativeButton("Отмена", null)
-            .setPositiveButton("Очистить") { _, _ ->
-                Store.clearNotificationHistory(this)
-                ReminderScheduler.clearCurrentNotification(this)
-                renderHistory()
-            }
-            .show()
+        LessonlyDialogs.confirm(
+            this,
+            "Очистить уведомления?",
+            "История уведомлений Lessonly будет удалена.",
+            "Очистить",
+        ) {
+            Store.clearNotificationHistory(this)
+            ReminderScheduler.clearCurrentNotification(this)
+            renderHistory()
+        }
     }
 }

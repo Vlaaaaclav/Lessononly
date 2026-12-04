@@ -1,6 +1,5 @@
 package ru.lessonwidget
 
-import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
@@ -136,12 +135,15 @@ class DailyScheduleActivity : ThemedActivity() {
                     add("Конфликт кабинета:\n${ClassScheduleConflictValidator.describeRoomConflicts(roomConflicts)}")
                 }
             }.joinToString("\n\n")
-            AlertDialog.Builder(this)
-                .setTitle("Есть конфликты")
-                .setMessage("$warning\n\nСохранить расписание несмотря на конфликт?")
-                .setPositiveButton("Сохранить") { _, _ -> persist(schedule) }
-                .setNegativeButton("Проверить", null)
-                .show()
+            LessonlyDialogs.confirm(
+                this,
+                "Есть конфликты",
+                "$warning\n\nСохранить расписание несмотря на конфликт?",
+                "Сохранить",
+                "Проверить",
+            ) {
+                persist(schedule)
+            }
             return
         }
         persist(schedule)
