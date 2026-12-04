@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.CheckBox
+import androidx.compose.ui.platform.ComposeView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +31,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import ru.lessonwidget.ui.LessonlyMaterialTheme
+import ru.lessonwidget.ui.MoreScreen
+import ru.lessonwidget.ui.lessonlyPalette
 
 class MainActivity : ThemedActivity() {
     private enum class DiaryTab(val title: String) {
@@ -164,13 +168,6 @@ class MainActivity : ThemedActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        dateHeader.addView(ImageView(this).apply {
-            setImageResource(R.drawable.lessonly_calendar_cap_icon)
-            contentDescription = "Lessonly"
-            layoutParams = LinearLayout.LayoutParams(dp(28), dp(28)).apply {
-                marginEnd = dp(8)
-            }
-        })
         dateHeader.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(label("Lessonly", 17f, bold = true))
@@ -2020,28 +2017,30 @@ class MainActivity : ThemedActivity() {
     }
 
     private fun renderMore(root: LinearLayout) {
-        root.addView(screenHeader("Ещё", "Инструменты и настройки"))
-        root.addView(sectionHeading("Настройки"))
-        val settings = card()
-        settings.addView(navigationTile(
-            "⚙",
-            "Настройки приложения",
-            "Внешний вид, виджеты, расписание, уведомления, данные и NetSchool",
-        ) {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        })
-        root.addView(settings)
-
-        root.addView(sectionHeading("Расписание"))
-        val schedule = card()
-        schedule.addView(navigationTile("↻", "Изменения расписания", "Замены и отмены на отдельные даты") {
-            startActivity(Intent(this, DailyScheduleActivity::class.java))
-        })
-        addDivider(schedule)
-        schedule.addView(navigationTile("●", "События", "Дополнительные занятия и консультации") {
-            startActivity(Intent(this, EventsActivity::class.java))
-        })
-        root.addView(schedule)
+        val palette = lessonlyPalette()
+        root.addView(
+            ComposeView(this).apply {
+                setContent {
+                    LessonlyMaterialTheme(palette) {
+                        MoreScreen(
+                            onOpenSettings = {
+                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+                            },
+                            onOpenScheduleChanges = {
+                                startActivity(Intent(this@MainActivity, DailyScheduleActivity::class.java))
+                            },
+                            onOpenEvents = {
+                                startActivity(Intent(this@MainActivity, EventsActivity::class.java))
+                            },
+                        )
+                    }
+                }
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
     }
 
     private fun scheduleAction(title: String, onClick: () -> Unit): TextView =

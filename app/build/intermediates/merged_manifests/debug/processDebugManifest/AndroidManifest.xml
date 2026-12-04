@@ -26,21 +26,42 @@
         android:debuggable="true"
         android:extractNativeLibs="false"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/lessonly_calendar_cap_icon"
+        android:icon="@drawable/lessonly_logo_black"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/lessonly_calendar_cap_icon"
+        android:roundIcon="@drawable/lessonly_logo_black"
         android:supportsRtl="true"
-        android:testOnly="true"
         android:theme="@style/AppThemeDark" >
         <activity
             android:name="ru.lessonwidget.MainActivity"
-            android:exported="true" >
+            android:exported="true" />
+
+        <activity-alias
+            android:name="ru.lessonwidget.MainActivityLight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/lessonly_logo_white"
+            android:label="@string/app_name"
+            android:targetActivity="ru.lessonwidget.MainActivity" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name="ru.lessonwidget.MainActivityDark"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/lessonly_logo_black"
+            android:label="@string/app_name"
+            android:targetActivity="ru.lessonwidget.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name="ru.lessonwidget.ScheduleEditActivity"
             android:exported="false"
@@ -104,19 +125,29 @@
             android:name="ru.lessonwidget.LessonReminderReceiver"
             android:exported="false" />
 
-        <service
-            android:name="androidx.room.MultiInstanceInvalidationService"
-            android:directBootAware="true"
-            android:exported="false" />
+        <activity
+            android:name="androidx.compose.ui.tooling.PreviewActivity"
+            android:exported="true" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="ru.lessonwidget.androidx-startup"
             android:exported="false" >
             <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup" />
+            <meta-data
                 android:name="androidx.profileinstaller.ProfileInstallerInitializer"
                 android:value="androidx.startup" />
         </provider>
+
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            android:directBootAware="true"
+            android:exported="false" />
 
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"

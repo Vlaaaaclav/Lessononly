@@ -1,4 +1,7 @@
-#Thu Dec 03 21:49:27 MSK 2026
+#Fri Dec 04 18:41:20 MSK 2026
 base.0=/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/dex/debugAndroidTest/mergeProjectDexDebugAndroidTest/0/classes.dex
+base.1=/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/dex/debugAndroidTest/mergeProjectDexDebugAndroidTest/13/classes.dex
 path.0=0/classes.dex
+path.1=13/classes.dex
 renamed.0=classes.dex
+renamed.1=classes2.dex

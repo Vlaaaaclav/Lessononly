@@ -13,7 +13,19 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import ru.lessonwidget.ui.LessonlyMaterialTheme
+import ru.lessonwidget.ui.SettingsScreen
+import ru.lessonwidget.ui.SettingsUiState
+import ru.lessonwidget.ui.lessonlyPalette
 import java.time.format.DateTimeFormatter
 
 class SettingsActivity : ThemedActivity() {
@@ -49,12 +61,18 @@ class SettingsActivity : ThemedActivity() {
     private var selectedLessonReminderIndex = 0
     private var selectedEventReminderIndex = 0
     private val drafts = mutableMapOf<String, SettingsDraft>()
+    private var composeState by mutableStateOf(SettingsUiState())
+    private var pendingImportContent: ByteArray? = null
+    private var pendingPermissionSave = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val category = savedInstanceState?.getString(STATE_CATEGORY)
             ?: intent.getStringExtra(EXTRA_CATEGORY)
-        if (category != null && category in categoryKeys) showCategory(category) else showCategories()
+        currentCategory = category?.takeIf { it in categoryKeys }
+        composeState = composeState.copy(category = currentCategory)
+        renderComposeSettings()
+        loadComposeSettings()
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -68,39 +86,285 @@ class SettingsActivity : ThemedActivity() {
     }
 
     private fun showCategories() {
-        captureCurrentDraft()
         currentCategory = null
-        showScreen(selectedSection = MainSection.MORE) { root ->
-            root.addView(screenHeader("Настройки", "Выбери нужный раздел"))
-            val menu = card()
-            categoryEntries.forEachIndexed { index, entry ->
-                if (index > 0) addDivider(menu)
-                menu.addView(navigationTile(entry.icon, entry.title, entry.subtitle) {
-                    showCategory(entry.key)
-                })
-            }
-            root.addView(menu)
-            val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "—"
-            root.addView(label("Lessonly · версия $version", 12f, topDp = 12).apply {
-                setTextColor(uiMutedText())
-            })
-        }
+        composeState = composeState.copy(category = null)
+        renderComposeSettings()
     }
 
     private fun showCategory(category: String) {
+        require(category in categoryKeys)
         currentCategory = category
+        composeState = composeState.copy(category = category)
+        renderComposeSettings()
+    }
+
+    private fun renderComposeSettings() {
+        val palette = lessonlyPalette()
         showScreen(selectedSection = MainSection.MORE) { root ->
-            val entry = categoryEntries.first { it.key == category }
-            root.addView(screenHeader(entry.title, entry.subtitle) { showCategories() })
-            when (category) {
-                CATEGORY_APPEARANCE -> renderAppearance(root)
-                CATEGORY_WIDGETS -> renderWidgets(root)
-                CATEGORY_SCHEDULE -> renderSchedule(root)
-                CATEGORY_NOTIFICATIONS -> renderNotifications(root)
-                CATEGORY_DATA -> renderData(root)
-                CATEGORY_NETSCHOOL -> renderNetSchool(root)
+            root.addView(
+                ComposeView(this).apply {
+                    setContent {
+                        LessonlyMaterialTheme(palette) {
+                            SettingsScreen(
+                                state = composeState,
+                                onStateChange = {
+                                    currentCategory = it.category
+                                    composeState = it
+                                },
+                                onBack = ::showCategories,
+                                onOpenProfiles = {
+                                    startActivity(Intent(this@SettingsActivity, ScheduleProfilesActivity::class.java))
+                                },
+                                onManageAccount = {
+                                    startActivity(Intent(this@SettingsActivity, NetSchoolActivity::class.java))
+                                },
+                                onSaveAppearance = ::saveComposeAppearance,
+                                onSaveWidgets = ::saveComposeWidgets,
+                                onOpenWidgetPicker = ::openComposeWidgetPicker,
+                                onChooseWidget = ::chooseComposeWidget,
+                                onSaveSchedule = ::saveComposeSchedule,
+                                onSaveNotifications = ::saveComposeNotifications,
+                                onExport = ::launchComposeExport,
+                                onImport = ::launchComposeImport,
+                                onUndo = ::undoComposeChange,
+                                onConfirmImport = ::confirmComposeImport,
+                                onDismissImport = ::dismissComposeImport,
+                            )
+                        }
+                    }
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+        }
+    }
+
+    private fun loadComposeSettings() {
+        lifecycleScope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) {
+                    val appearance = Store.appAppearance(this@SettingsActivity)
+                    val widgetStyle = Store.widgetStyle(this@SettingsActivity)
+                    val accountStatus = try {
+                        val session = NetSchoolAuthRepository(applicationContext).currentSession()
+                        when {
+                            session == null -> "Аккаунт не подключён."
+                            session.selectedProfileId == null ->
+                                "Сессия сохранена, но ученик не выбран. Открой управление аккаунтом."
+                            else ->
+                                "Сессия и выбранный ученик сохранены. Актуальность подключения проверяется на экране аккаунта."
+                        }
+                    } catch (error: NetSchoolAuthException) {
+                        "Не удалось прочитать состояние сессии: ${error.message ?: "ошибка хранилища"}"
+                    }
+                    val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+                    SettingsUiState(
+                        category = currentCategory,
+                        appearance = appearance,
+                        widgetPaletteIndex = WidgetStyle.palettes.indexOfFirst {
+                            it.backgroundStart == widgetStyle.backgroundStart &&
+                                it.backgroundEnd == widgetStyle.backgroundEnd
+                        }.coerceAtLeast(0),
+                        widgetTextScalePercent = (widgetStyle.textScale * 100).toInt().coerceIn(80, 140),
+                        widgetContentMode = when {
+                            !widgetStyle.showLater -> 0
+                            widgetStyle.laterCount == 1 -> 1
+                            else -> 2
+                        },
+                        hideFutureCountdown = widgetStyle.hideCountdownWhenNotToday,
+                        retentionDays = Store.dailyScheduleRetentionDays(this@SettingsActivity),
+                        schoolBreaks = SchoolCalendar.breaks,
+                        remindersEnabled = Store.remindersEnabled(this@SettingsActivity),
+                        lessonReminderMinutes = Store.lessonReminderMinutes(this@SettingsActivity),
+                        eventReminderMinutes = Store.eventReminderMinutes(this@SettingsActivity),
+                        reminderSound = Store.reminderSoundEnabled(this@SettingsActivity),
+                        reminderVibration = Store.reminderVibrationEnabled(this@SettingsActivity),
+                        accountStatus = accountStatus,
+                        versionName = version,
+                        isLoading = false,
+                    )
+                }
+                composeState = loaded.copy(
+                    category = currentCategory,
+                    backupStatus = composeState.backupStatus,
+                )
+            } catch (error: Exception) {
+                composeState = composeState.copy(isLoading = false)
+                showSettingsError(error)
             }
         }
+    }
+
+    private fun saveComposeAppearance() {
+        lifecycleScope.launch {
+            try {
+                val changed = withContext(Dispatchers.IO) {
+                    val previous = Store.appAppearance(this@SettingsActivity)
+                    Store.saveAppAppearance(this@SettingsActivity, composeState.appearance)
+                    previous != Store.appAppearance(this@SettingsActivity)
+                }
+                Toast.makeText(this@SettingsActivity, "Внешний вид сохранён", Toast.LENGTH_SHORT).show()
+                if (changed) recreate()
+            } catch (error: Exception) {
+                showSettingsError(error)
+            }
+        }
+    }
+
+    private fun saveComposeWidgets() {
+        val state = composeState
+        val palette = WidgetStyle.palettes.getOrNull(state.widgetPaletteIndex)
+            ?: return showSettingsError(IllegalArgumentException("Выбрана неизвестная тема виджета."))
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    Store.saveWidgetStyle(
+                        this@SettingsActivity,
+                        palette.copy(
+                            textScale = state.widgetTextScalePercent / 100f,
+                            showLater = state.widgetContentMode > 0,
+                            laterCount = if (state.widgetContentMode == 1) 1 else 2,
+                            hideCountdownWhenNotToday = state.hideFutureCountdown,
+                        ),
+                    )
+                    requestWidgetRefresh(this@SettingsActivity)
+                }
+                Toast.makeText(this@SettingsActivity, "Настройки виджетов сохранены", Toast.LENGTH_SHORT).show()
+            } catch (error: Exception) {
+                showSettingsError(error)
+            }
+        }
+    }
+
+    private fun openComposeWidgetPicker() {
+        val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(
+            ComponentName(this, LessonWidgetProvider::class.java),
+        ).toList()
+        if (ids.isEmpty()) {
+            Toast.makeText(this, "Сначала добавь виджет на главный экран.", Toast.LENGTH_LONG).show()
+            return
+        }
+        composeState = composeState.copy(widgetIds = ids, widgetPickerVisible = true)
+    }
+
+    private fun chooseComposeWidget(appWidgetId: Int) {
+        composeState = composeState.copy(widgetPickerVisible = false)
+        startActivity(
+            Intent(this, WidgetConfigActivity::class.java)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+        )
+    }
+
+    private fun saveComposeSchedule() {
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    Store.saveDailyScheduleRetentionDays(this@SettingsActivity, composeState.retentionDays)
+                }
+                Toast.makeText(this@SettingsActivity, "Настройки расписания сохранены", Toast.LENGTH_SHORT).show()
+            } catch (error: Exception) {
+                showSettingsError(error)
+            }
+        }
+    }
+
+    private fun saveComposeNotifications() {
+        if (composeState.remindersEnabled &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingPermissionSave = true
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATION_PERMISSION,
+            )
+            return
+        }
+        persistComposeReminderSettings()
+    }
+
+    private fun persistComposeReminderSettings() {
+        val state = composeState
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    Store.saveReminderSettings(
+                        this@SettingsActivity,
+                        state.remindersEnabled,
+                        state.lessonReminderMinutes,
+                        state.eventReminderMinutes,
+                        state.reminderSound,
+                        state.reminderVibration,
+                    )
+                }
+                Toast.makeText(this@SettingsActivity, "Настройки уведомлений сохранены", Toast.LENGTH_SHORT).show()
+            } catch (error: Exception) {
+                showSettingsError(error)
+            }
+        }
+    }
+
+    private fun launchComposeExport(lessonly: Boolean) = launchBackupExport(lessonly)
+
+    private fun launchComposeImport() = importBackup()
+
+    private fun undoComposeChange() {
+        lifecycleScope.launch {
+            try {
+                val undone = withContext(Dispatchers.IO) {
+                    Store.undoLastChange(this@SettingsActivity)
+                }
+                composeState = composeState.copy(
+                    backupStatus = if (undone) {
+                        "Последнее изменение расписания или события отменено."
+                    } else {
+                        "Нет изменений, которые можно отменить."
+                    },
+                )
+            } catch (error: Exception) {
+                showSettingsError(error)
+            }
+        }
+    }
+
+    private fun confirmComposeImport() {
+        val content = pendingImportContent
+        if (content == null) {
+            dismissComposeImport()
+            showSettingsError(IllegalStateException("Файл резервной копии не загружен. Выбери его снова."))
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    Store.importBackup(this@SettingsActivity, content)
+                }
+                pendingImportContent = null
+                composeState = composeState.copy(
+                    importPreview = null,
+                    backupStatus = "Данные восстановлены. Перезапусти приложение для применения темы.",
+                )
+                Toast.makeText(this@SettingsActivity, "Резервная копия восстановлена", Toast.LENGTH_SHORT).show()
+            } catch (error: Exception) {
+                pendingImportContent = null
+                composeState = composeState.copy(importPreview = null)
+                showSettingsError(error)
+            }
+        }
+    }
+
+    private fun dismissComposeImport() {
+        pendingImportContent = null
+        composeState = composeState.copy(importPreview = null)
+    }
+
+    private fun showSettingsError(error: Exception) {
+        val message = error.message?.takeIf(String::isNotBlank) ?: "Неизвестная ошибка."
+        composeState = composeState.copy(backupStatus = "Ошибка: $message")
+        Toast.makeText(this, "Не удалось выполнить действие: $message", Toast.LENGTH_LONG).show()
     }
 
     private fun renderAppearance(root: LinearLayout) {
@@ -408,16 +672,17 @@ class SettingsActivity : ThemedActivity() {
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String>,
+        permissions: Array<String>,
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != REQUEST_NOTIFICATION_PERMISSION) return
+        if (requestCode != REQUEST_NOTIFICATION_PERMISSION || !pendingPermissionSave) return
+        pendingPermissionSave = false
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            persistReminderSettings()
+            persistComposeReminderSettings()
         } else {
-            remindersEnabled.isChecked = false
-            persistReminderSettings()
+            composeState = composeState.copy(remindersEnabled = false)
+            persistComposeReminderSettings()
             Toast.makeText(this, "Разрешение на уведомления не выдано", Toast.LENGTH_LONG).show()
         }
     }
@@ -500,53 +765,45 @@ class SettingsActivity : ThemedActivity() {
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK || data?.data == null) return
-        try {
-            when (requestCode) {
-                REQUEST_EXPORT_LESSONLY, REQUEST_EXPORT_JSON -> {
-                    val content = if (requestCode == REQUEST_EXPORT_LESSONLY) {
-                        Store.exportLessonly(this)
-                    } else {
-                        Store.exportBackup(this).toByteArray(Charsets.UTF_8)
-                    }
-                    contentResolver.openOutputStream(data.data!!, "wt")?.use {
-                        it.write(content)
-                    } ?: throw IllegalStateException("Не удалось открыть файл для записи.")
-                    backupStatus.text = if (requestCode == REQUEST_EXPORT_LESSONLY) {
-                        "Полная резервная копия .lessonly сохранена."
-                    } else {
-                        "Совместимая JSON-копия сохранена без изображений фона виджетов."
-                    }
-                }
-                REQUEST_IMPORT -> {
-                    val content = contentResolver.openInputStream(data.data!!)?.use {
-                        it.readBounded(LessonlyFileFormat.MAX_FILE_SIZE)
-                    } ?: throw IllegalStateException("Не удалось открыть файл.")
-                    val preview = Store.previewBackup(content)
-                    LessonlyDialogs.confirm(
-                        this,
-                        "Предпросмотр резервной копии",
-                        preview.summary(),
-                        "Восстановить",
-                    ) {
-                        try {
-                            Store.importBackup(this, content)
-                            backupStatus.text = "Данные восстановлены. Перезапусти приложение для применения темы."
-                            Toast.makeText(this, "Резервная копия восстановлена", Toast.LENGTH_SHORT).show()
-                        } catch (e: Exception) {
-                            backupStatus.text = getString(
-                                R.string.backup_error,
-                                e.message ?: getString(R.string.backup_processing_error),
-                            )
+        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        if (requestCode !in setOf(REQUEST_EXPORT_LESSONLY, REQUEST_EXPORT_JSON, REQUEST_IMPORT)) return
+        lifecycleScope.launch {
+            try {
+                when (requestCode) {
+                    REQUEST_EXPORT_LESSONLY, REQUEST_EXPORT_JSON -> {
+                        withContext(Dispatchers.IO) {
+                            val content = if (requestCode == REQUEST_EXPORT_LESSONLY) {
+                                Store.exportLessonly(this@SettingsActivity)
+                            } else {
+                                Store.exportBackup(this@SettingsActivity).toByteArray(Charsets.UTF_8)
+                            }
+                            contentResolver.openOutputStream(uri, "wt")?.use {
+                                it.write(content)
+                            } ?: throw IllegalStateException("Не удалось открыть файл для записи.")
                         }
+                        composeState = composeState.copy(
+                            backupStatus = if (requestCode == REQUEST_EXPORT_LESSONLY) {
+                                "Полная резервная копия .lessonly сохранена."
+                            } else {
+                                "Совместимая JSON-копия сохранена без изображений фона виджетов."
+                            },
+                        )
+                    }
+                    REQUEST_IMPORT -> {
+                        val (content, preview) = withContext(Dispatchers.IO) {
+                            val bytes = contentResolver.openInputStream(uri)?.use {
+                                it.readBounded(LessonlyFileFormat.MAX_FILE_SIZE)
+                            } ?: throw IllegalStateException("Не удалось открыть файл.")
+                            bytes to Store.previewBackup(bytes).summary()
+                        }
+                        pendingImportContent = content
+                        composeState = composeState.copy(importPreview = preview)
                     }
                 }
+            } catch (error: Exception) {
+                showSettingsError(error)
             }
-        } catch (e: Exception) {
-            backupStatus.text = getString(
-                R.string.backup_error,
-                e.message ?: getString(R.string.backup_processing_error),
-            )
         }
     }
 

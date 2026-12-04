@@ -1,36 +1,68 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-102:12
-INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-102:12
-INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-102:12
-INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-102:12
-MERGED from [androidx.activity:activity-ktx:1.10.1] /home/arseniy/.gradle/caches/9.6.0/transforms/d96e7b8eb5e0ea61a041f53c89ba21af/transformed/activity-ktx-1.10.1/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.activity:activity:1.10.1] /home/arseniy/.gradle/caches/9.6.0/transforms/91850dfc76c618a1122980c642dea8c2/transformed/activity-1.10.1/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:17:1-30:12
-MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/arseniy/.gradle/caches/9.6.0/transforms/3aefcecbcbf80b6a08aa408c1993d51c/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.savedstate:savedstate:1.2.1] /home/arseniy/.gradle/caches/9.6.0/transforms/1605347057aaacef6b64f2314b44bc07/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/4e086ae444f5f95df31905e39a52eb79/transformed/lifecycle-livedata-core-2.6.2/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/85eea62a6d514f9454ba8f3a11355626/transformed/lifecycle-viewmodel-ktx-2.6.2/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/2c1d3e990015b64ad622e67b015753b8/transformed/lifecycle-viewmodel-2.6.2/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.lifecycle:lifecycle-runtime-ktx:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/a3ec9320a6220566799e6ed9ef3119b6/transformed/lifecycle-runtime-ktx-2.6.2/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/e10b1e78e66b970f788a427a8996f121/transformed/lifecycle-runtime-2.6.2/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/ddee5dd665e257c9222b33bd198d4f31/transformed/lifecycle-viewmodel-savedstate-2.6.2/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.core:core-ktx:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/af11e2d1d1e68c8b1e46c2315ed6206a/transformed/core-ktx-1.15.0/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:17:1-31:12
-MERGED from [androidx.room:room-ktx:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/39c249d2297bcc2649258289e3ce263c/transformed/room-ktx-2.6.1/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.datastore:datastore-core-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/786b2286281222d1f39510c37007b10f/transformed/datastore-core-release/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.datastore:datastore-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/4734a2d40f770291724649cef5ed08a6/transformed/datastore-release/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/5c1e7562329ad8346b54b8168fb88c79/transformed/datastore-preferences-release/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/88907f0890433d0981be2adc474b3cd0/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.sqlite:sqlite:2.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/2b7fc0ff258abfbefd14079037a30400/transformed/sqlite-2.4.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.core:core-viewtree:1.0.0] /home/arseniy/.gradle/caches/9.6.0/transforms/a33705e8374fb064a96057fb66aa4c64/transformed/core-viewtree-1.0.0/AndroidManifest.xml:2:1-7:12
-MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/9.6.0/transforms/57f7ee0b3d5d3c568dd04082773d4c34/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:17:1-55:12
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
-MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/9.6.0/transforms/7d708adafb61774dcc674ce5685d2fa3/transformed/tracing-1.2.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/9.6.0/transforms/7f5786f3a00256db798f745de7f8e2fe/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
-MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/bb2a69c8e374e625e73cfece7aa2e2ad/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
-MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/arseniy/.gradle/caches/9.6.0/transforms/87b9030e0dd89808f11bef7ab213117f/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-123:12
+INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-123:12
+INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-123:12
+INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:2:1-123:12
+MERGED from [androidx.activity:activity:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/b85304c9674f23a0628560d16e4bf6ae/transformed/activity-1.10.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-common:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/be4f68388109d33dbb99b3b55868b90e/transformed/navigation-common-2.8.5/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-runtime:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/d4e34a8e15f5a854b7df7c7fad9ffd1d/transformed/navigation-runtime-2.8.5/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/bcc4d0c9f7a3c14abd039d8382371433/transformed/navigation-common-ktx-2.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/228db8e8ed2009c491a83cf3ca2ec045/transformed/navigation-runtime-ktx-2.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-compose:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/fa6f4cbf5271974efb8d9159533d0d3c/transformed/navigation-compose-2.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material3:material3-android:1.3.1] /home/arseniy/.gradle/caches/8.9/transforms/d96e8864181ff29583df1391b0ce80d0/transformed/material3-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/196b05f13d40afe6ec8b2550d16223f7/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.core:core-ktx:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/aa817fb3ed524beab8d1aea8fff5d268/transformed/core-ktx-1.15.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/e4da9ba5ca3b0e832bae2d51d6963217/transformed/material-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-ripple-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c5410dc9a7afac1e9a6c9bfd357c6a54/transformed/material-ripple-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/4c51139b68c6225026a1259c84c57a1a/transformed/foundation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-core-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/4b4ab500419bb52db5097cb7afdcb6f2/transformed/animation-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/7652da7803d9e7ba0325d612f1d214d3/transformed/ui-tooling-data-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c5265b89d3e116117bb9b01af8028281/transformed/ui-unit-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/d3c4db1062838d82c03dc7989570ab44/transformed/ui-graphics-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/d3005808c1faa1c06bcd8e5a98cc321c/transformed/ui-geometry-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-util-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/630943d704d1991cac599553f7a1f370/transformed/ui-util-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/5931de76a7ca5cf5f42da71b1e7e5209/transformed/ui-text-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/fe95f6eb23377099a9c74fae8fab9e47/transformed/ui-tooling-preview-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:17:1-28:12
+MERGED from [androidx.compose.animation:animation-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/fb3e3d29f9979a1c781137eeb1d7447b/transformed/animation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/899deb3e089db2d7c595be628b458ed0/transformed/foundation-layout-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.autofill:autofill:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/5e2795e3473bb2518d4e411b4d29e5c7/transformed/autofill-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/arseniy/.gradle/caches/8.9/transforms/8f5e3cbde1aeaab7a26c65b8ac664e54/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/arseniy/.gradle/caches/8.9/transforms/28b426be20963918bcfae54253424e55/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/arseniy/.gradle/caches/8.9/transforms/9ea7d73ec8113be4ec41ec8889d6db9b/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/51c445163eb60914c20f22c5fdb8ed69/transformed/lifecycle-livedata-core-2.8.7/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/956a590224ae138080ae2e1b610ccb5c/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/b4092a698a1f5de13353cb84fcd287c8/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/5ebcb578025b951a4e29ae1e8385f42b/transformed/lifecycle-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/1a670d7f38af3be0dc5d55f807eec69f/transformed/lifecycle-viewmodel-savedstate-2.8.7/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/9ee3560f1a99ef35bab770f1fa93a91e/transformed/lifecycle-viewmodel-ktx-2.8.7/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/d0502c1de04ead2b611e68f4b9f8f7aa/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3716d42c5228773871ede3ec637fb1a8/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/9ba5f3832869bc02e39b286acdc54a06/transformed/material-icons-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/1b5f938fdcf7511299cff6e006cace3a/transformed/ui-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-ktx:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/1d6c9670001a591ca343986e65413955/transformed/activity-ktx-1.10.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-compose:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/bcb7196087059530b5d6a3ca7fcb4e95/transformed/activity-compose-1.10.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.room:room-ktx:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/871ea27d4bee76fd2d58d604fae73c69/transformed/room-ktx-2.6.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.datastore:datastore-core-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/6bdd59e5cd2d9a91ac1e8b227e5d8497/transformed/datastore-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.datastore:datastore-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/a492af14cbc795bc240bb299fe5c8e7a/transformed/datastore-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/b63d15fae5820162417ca5530ad9e00d/transformed/datastore-preferences-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/eb40cf92209ead87370efcd20f9b7dc6/transformed/runtime-saveable-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/32336c3962f5668ffa4fb17a5c35cc9b/transformed/runtime-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/arseniy/.gradle/caches/8.9/transforms/2546c53011d6ebc57edbb445ffd5a2c4/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite:2.4.0] /home/arseniy/.gradle/caches/8.9/transforms/644b569372b52bfe595ec484b32ee689/transformed/sqlite-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/da4a68588d6760bbcd88e160a0201a55/transformed/core-viewtree-1.0.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/8.9/transforms/dcc2bec987150e36a464c95ec9c971dc/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/8.9/transforms/fbcfdf435c546b61f53203e26d6170a9/transformed/tracing-1.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/f378aa6983f9dd82feffb0e143435cbd/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1771e349d9ff85dee6fdf57c00a0d628/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/arseniy/.gradle/caches/8.9/transforms/34dabe41d25b5c4438b1c6669b7ed45a/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
 	package
 		INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml
 	android:versionName
@@ -56,22 +88,28 @@ ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifes
 	android:name
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:7:22-64
 application
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:9:5-101:19
-INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:9:5-101:19
-MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:28:5-89
-MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:28:5-89
-MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
-MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
-MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
-MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
-MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/bb2a69c8e374e625e73cfece7aa2e2ad/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
-MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/bb2a69c8e374e625e73cfece7aa2e2ad/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:9:5-122:19
+INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:9:5-122:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1771e349d9ff85dee6fdf57c00a0d628/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1771e349d9ff85dee6fdf57c00a0d628/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
 	android:extractNativeLibs
 		INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml
 	android:appComponentFactory
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
 	android:supportsRtl
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:14:9-35
 	android:label
@@ -79,9 +117,9 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arsen
 	android:fullBackupContent
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:15:9-54
 	android:roundIcon
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:13:9-65
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:13:9-58
 	android:icon
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:11:9-60
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:11:9-53
 	android:allowBackup
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:10:9-35
 	android:theme
@@ -89,290 +127,404 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arsen
 	android:dataExtractionRules
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:16:9-65
 activity#ru.lessonwidget.MainActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:19:9-26:20
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:19:9-21:39
 	android:exported
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:21:13-36
 	android:name
 		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:20:13-41
+activity-alias#ru.lessonwidget.MainActivityDark
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:23:9-34:26
+	android:enabled
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:25:13-35
+	android:label
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:28:13-45
+	android:exported
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:26:13-36
+	android:targetActivity
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:29:13-51
+	android:icon
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:27:13-57
+	android:name
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:24:13-45
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:22:13-25:29
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:30:13-33:29
 action#android.intent.action.MAIN
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:23:17-69
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:31:17-69
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:23:25-66
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:31:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:24:17-77
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:32:17-77
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:24:27-74
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:32:27-74
+activity-alias#ru.lessonwidget.MainActivityLight
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:36:9-47:26
+	android:enabled
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:38:13-36
+	android:label
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:41:13-45
+	android:exported
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:39:13-36
+	android:targetActivity
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:42:13-51
+	android:icon
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:40:13-57
+	android:name
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:37:13-46
 activity#ru.lessonwidget.ScheduleEditActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:28:9-31:58
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:49:9-52:58
 	android:windowSoftInputMode
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:31:13-55
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:52:13-55
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:30:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:51:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:29:13-49
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:50:13-49
 activity#ru.lessonwidget.ScheduleProfilesActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:33:9-36:58
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:54:9-57:58
 	android:windowSoftInputMode
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:36:13-55
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:57:13-55
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:35:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:56:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:34:13-53
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:55:13-53
 activity#ru.lessonwidget.ClassPickerActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:38:9-40:40
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:59:9-61:40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:40:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:61:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:39:13-48
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:60:13-48
 activity#ru.lessonwidget.ScheduleCopyActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:42:9-44:40
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:63:9-65:40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:44:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:65:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:43:13-49
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:64:13-49
 activity#ru.lessonwidget.WidgetConfigActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:46:9-49:43
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:9-70:43
 	android:label
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:49:13-40
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:13-40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:48:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:47:13-49
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:13-49
 activity#ru.lessonwidget.DailyScheduleActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:51:9-54:58
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:72:9-75:58
 	android:windowSoftInputMode
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:54:13-55
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:13-55
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:53:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:52:13-50
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-50
 activity#ru.lessonwidget.DayScheduleActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:56:9-58:40
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:77:9-79:40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:58:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:79:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:57:13-48
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:78:13-48
 activity#ru.lessonwidget.EventsActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:60:9-63:58
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:81:9-84:58
 	android:windowSoftInputMode
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:63:13-55
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:84:13-55
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:62:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:83:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:61:13-43
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-43
 activity#ru.lessonwidget.SettingsActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:65:9-67:40
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:86:9-88:40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:88:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:13-45
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:87:13-45
 activity#ru.lessonwidget.NetSchoolActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:9-71:40
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:90:9-92:40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:71:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:92:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:13-46
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:91:13-46
 activity#ru.lessonwidget.NetSchoolLoginActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:9-76:58
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:94:9-97:58
 	android:windowSoftInputMode
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:76:13-55
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:97:13-55
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:96:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:13-51
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:95:13-51
 activity#ru.lessonwidget.NotificationsActivity
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:78:9-81:43
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:99:9-102:43
 	android:label
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:81:13-40
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:102:13-40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:80:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:101:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:79:13-50
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:100:13-50
 receiver#ru.lessonwidget.LessonWidgetProvider
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:83:9-96:20
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:104:9-117:20
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:85:13-36
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:106:13-36
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:84:13-49
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:105:13-49
 intent-filter#action:name:android.appwidget.action.APPWIDGET_UPDATE+action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.DATE_CHANGED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:86:13-92:29
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:107:13-113:29
 action#android.appwidget.action.APPWIDGET_UPDATE
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:87:17-84
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:108:17-84
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:87:25-81
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:108:25-81
 action#android.intent.action.BOOT_COMPLETED
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:88:17-79
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:109:17-79
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:88:25-76
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:109:25-76
 action#android.intent.action.TIME_SET
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:89:17-73
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:110:17-73
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:89:25-70
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:110:25-70
 action#android.intent.action.TIMEZONE_CHANGED
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:90:17-81
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:111:17-81
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:90:25-78
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:111:25-78
 action#android.intent.action.DATE_CHANGED
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:91:17-77
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:112:17-77
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:91:25-74
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:112:25-74
 meta-data#android.appwidget.provider
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:93:13-95:62
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:114:13-116:62
 	android:resource
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:95:17-59
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:116:17-59
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:94:17-58
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:115:17-58
 receiver#ru.lessonwidget.LessonReminderReceiver
-ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:98:9-100:40
+ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:119:9-121:40
 	android:exported
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:100:13-37
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:121:13-37
 	android:name
-		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:99:13-51
+		ADDED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:120:13-51
 uses-sdk
 INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml
 INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml
-MERGED from [androidx.activity:activity-ktx:1.10.1] /home/arseniy/.gradle/caches/9.6.0/transforms/d96e7b8eb5e0ea61a041f53c89ba21af/transformed/activity-ktx-1.10.1/AndroidManifest.xml:5:5-44
-MERGED from [androidx.activity:activity-ktx:1.10.1] /home/arseniy/.gradle/caches/9.6.0/transforms/d96e7b8eb5e0ea61a041f53c89ba21af/transformed/activity-ktx-1.10.1/AndroidManifest.xml:5:5-44
-MERGED from [androidx.activity:activity:1.10.1] /home/arseniy/.gradle/caches/9.6.0/transforms/91850dfc76c618a1122980c642dea8c2/transformed/activity-1.10.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.activity:activity:1.10.1] /home/arseniy/.gradle/caches/9.6.0/transforms/91850dfc76c618a1122980c642dea8c2/transformed/activity-1.10.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/arseniy/.gradle/caches/9.6.0/transforms/3aefcecbcbf80b6a08aa408c1993d51c/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/arseniy/.gradle/caches/9.6.0/transforms/3aefcecbcbf80b6a08aa408c1993d51c/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.savedstate:savedstate:1.2.1] /home/arseniy/.gradle/caches/9.6.0/transforms/1605347057aaacef6b64f2314b44bc07/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.savedstate:savedstate:1.2.1] /home/arseniy/.gradle/caches/9.6.0/transforms/1605347057aaacef6b64f2314b44bc07/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/4e086ae444f5f95df31905e39a52eb79/transformed/lifecycle-livedata-core-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/4e086ae444f5f95df31905e39a52eb79/transformed/lifecycle-livedata-core-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/85eea62a6d514f9454ba8f3a11355626/transformed/lifecycle-viewmodel-ktx-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/85eea62a6d514f9454ba8f3a11355626/transformed/lifecycle-viewmodel-ktx-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/2c1d3e990015b64ad622e67b015753b8/transformed/lifecycle-viewmodel-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/2c1d3e990015b64ad622e67b015753b8/transformed/lifecycle-viewmodel-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-runtime-ktx:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/a3ec9320a6220566799e6ed9ef3119b6/transformed/lifecycle-runtime-ktx-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-runtime-ktx:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/a3ec9320a6220566799e6ed9ef3119b6/transformed/lifecycle-runtime-ktx-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/e10b1e78e66b970f788a427a8996f121/transformed/lifecycle-runtime-2.6.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/e10b1e78e66b970f788a427a8996f121/transformed/lifecycle-runtime-2.6.2/AndroidManifest.xml:5:5-44
-MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/ddee5dd665e257c9222b33bd198d4f31/transformed/lifecycle-viewmodel-savedstate-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2] /home/arseniy/.gradle/caches/9.6.0/transforms/ddee5dd665e257c9222b33bd198d4f31/transformed/lifecycle-viewmodel-savedstate-2.6.2/AndroidManifest.xml:20:5-44
-MERGED from [androidx.core:core-ktx:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/af11e2d1d1e68c8b1e46c2315ed6206a/transformed/core-ktx-1.15.0/AndroidManifest.xml:5:5-44
-MERGED from [androidx.core:core-ktx:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/af11e2d1d1e68c8b1e46c2315ed6206a/transformed/core-ktx-1.15.0/AndroidManifest.xml:5:5-44
-MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:21:5-44
-MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:21:5-44
-MERGED from [androidx.room:room-ktx:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/39c249d2297bcc2649258289e3ce263c/transformed/room-ktx-2.6.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.room:room-ktx:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/39c249d2297bcc2649258289e3ce263c/transformed/room-ktx-2.6.1/AndroidManifest.xml:20:5-44
-MERGED from [androidx.datastore:datastore-core-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/786b2286281222d1f39510c37007b10f/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
-MERGED from [androidx.datastore:datastore-core-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/786b2286281222d1f39510c37007b10f/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
-MERGED from [androidx.datastore:datastore-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/4734a2d40f770291724649cef5ed08a6/transformed/datastore-release/AndroidManifest.xml:20:5-44
-MERGED from [androidx.datastore:datastore-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/4734a2d40f770291724649cef5ed08a6/transformed/datastore-release/AndroidManifest.xml:20:5-44
-MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/5c1e7562329ad8346b54b8168fb88c79/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
-MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/5c1e7562329ad8346b54b8168fb88c79/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
-MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/88907f0890433d0981be2adc474b3cd0/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/88907f0890433d0981be2adc474b3cd0/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.sqlite:sqlite:2.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/2b7fc0ff258abfbefd14079037a30400/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.sqlite:sqlite:2.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/2b7fc0ff258abfbefd14079037a30400/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.core:core-viewtree:1.0.0] /home/arseniy/.gradle/caches/9.6.0/transforms/a33705e8374fb064a96057fb66aa4c64/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
-MERGED from [androidx.core:core-viewtree:1.0.0] /home/arseniy/.gradle/caches/9.6.0/transforms/a33705e8374fb064a96057fb66aa4c64/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
-MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/9.6.0/transforms/57f7ee0b3d5d3c568dd04082773d4c34/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/9.6.0/transforms/57f7ee0b3d5d3c568dd04082773d4c34/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
-MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
-MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/9.6.0/transforms/7d708adafb61774dcc674ce5685d2fa3/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/9.6.0/transforms/7d708adafb61774dcc674ce5685d2fa3/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/9.6.0/transforms/7f5786f3a00256db798f745de7f8e2fe/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/9.6.0/transforms/7f5786f3a00256db798f745de7f8e2fe/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
-MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/bb2a69c8e374e625e73cfece7aa2e2ad/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
-MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/bb2a69c8e374e625e73cfece7aa2e2ad/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
-MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/arseniy/.gradle/caches/9.6.0/transforms/87b9030e0dd89808f11bef7ab213117f/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
-MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/arseniy/.gradle/caches/9.6.0/transforms/87b9030e0dd89808f11bef7ab213117f/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/b85304c9674f23a0628560d16e4bf6ae/transformed/activity-1.10.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/b85304c9674f23a0628560d16e4bf6ae/transformed/activity-1.10.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/be4f68388109d33dbb99b3b55868b90e/transformed/navigation-common-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/be4f68388109d33dbb99b3b55868b90e/transformed/navigation-common-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/d4e34a8e15f5a854b7df7c7fad9ffd1d/transformed/navigation-runtime-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/d4e34a8e15f5a854b7df7c7fad9ffd1d/transformed/navigation-runtime-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/bcc4d0c9f7a3c14abd039d8382371433/transformed/navigation-common-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/bcc4d0c9f7a3c14abd039d8382371433/transformed/navigation-common-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/228db8e8ed2009c491a83cf3ca2ec045/transformed/navigation-runtime-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/228db8e8ed2009c491a83cf3ca2ec045/transformed/navigation-runtime-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/fa6f4cbf5271974efb8d9159533d0d3c/transformed/navigation-compose-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose:2.8.5] /home/arseniy/.gradle/caches/8.9/transforms/fa6f4cbf5271974efb8d9159533d0d3c/transformed/navigation-compose-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.1] /home/arseniy/.gradle/caches/8.9/transforms/d96e8864181ff29583df1391b0ce80d0/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.1] /home/arseniy/.gradle/caches/8.9/transforms/d96e8864181ff29583df1391b0ce80d0/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/196b05f13d40afe6ec8b2550d16223f7/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/196b05f13d40afe6ec8b2550d16223f7/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.core:core-ktx:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/aa817fb3ed524beab8d1aea8fff5d268/transformed/core-ktx-1.15.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/aa817fb3ed524beab8d1aea8fff5d268/transformed/core-ktx-1.15.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/e4da9ba5ca3b0e832bae2d51d6963217/transformed/material-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/e4da9ba5ca3b0e832bae2d51d6963217/transformed/material-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c5410dc9a7afac1e9a6c9bfd357c6a54/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c5410dc9a7afac1e9a6c9bfd357c6a54/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/4c51139b68c6225026a1259c84c57a1a/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/4c51139b68c6225026a1259c84c57a1a/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/4b4ab500419bb52db5097cb7afdcb6f2/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/4b4ab500419bb52db5097cb7afdcb6f2/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/7652da7803d9e7ba0325d612f1d214d3/transformed/ui-tooling-data-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/7652da7803d9e7ba0325d612f1d214d3/transformed/ui-tooling-data-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c5265b89d3e116117bb9b01af8028281/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c5265b89d3e116117bb9b01af8028281/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/d3c4db1062838d82c03dc7989570ab44/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/d3c4db1062838d82c03dc7989570ab44/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/d3005808c1faa1c06bcd8e5a98cc321c/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/d3005808c1faa1c06bcd8e5a98cc321c/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/630943d704d1991cac599553f7a1f370/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/630943d704d1991cac599553f7a1f370/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/5931de76a7ca5cf5f42da71b1e7e5209/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/5931de76a7ca5cf5f42da71b1e7e5209/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/fe95f6eb23377099a9c74fae8fab9e47/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/fe95f6eb23377099a9c74fae8fab9e47/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/fb3e3d29f9979a1c781137eeb1d7447b/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/fb3e3d29f9979a1c781137eeb1d7447b/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/899deb3e089db2d7c595be628b458ed0/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/899deb3e089db2d7c595be628b458ed0/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.autofill:autofill:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/5e2795e3473bb2518d4e411b4d29e5c7/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/5e2795e3473bb2518d4e411b4d29e5c7/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/arseniy/.gradle/caches/8.9/transforms/8f5e3cbde1aeaab7a26c65b8ac664e54/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/arseniy/.gradle/caches/8.9/transforms/8f5e3cbde1aeaab7a26c65b8ac664e54/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/arseniy/.gradle/caches/8.9/transforms/28b426be20963918bcfae54253424e55/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /home/arseniy/.gradle/caches/8.9/transforms/28b426be20963918bcfae54253424e55/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/arseniy/.gradle/caches/8.9/transforms/9ea7d73ec8113be4ec41ec8889d6db9b/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/arseniy/.gradle/caches/8.9/transforms/9ea7d73ec8113be4ec41ec8889d6db9b/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/51c445163eb60914c20f22c5fdb8ed69/transformed/lifecycle-livedata-core-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/51c445163eb60914c20f22c5fdb8ed69/transformed/lifecycle-livedata-core-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/956a590224ae138080ae2e1b610ccb5c/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/956a590224ae138080ae2e1b610ccb5c/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/b4092a698a1f5de13353cb84fcd287c8/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/b4092a698a1f5de13353cb84fcd287c8/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/5ebcb578025b951a4e29ae1e8385f42b/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/5ebcb578025b951a4e29ae1e8385f42b/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/1a670d7f38af3be0dc5d55f807eec69f/transformed/lifecycle-viewmodel-savedstate-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/1a670d7f38af3be0dc5d55f807eec69f/transformed/lifecycle-viewmodel-savedstate-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/9ee3560f1a99ef35bab770f1fa93a91e/transformed/lifecycle-viewmodel-ktx-2.8.7/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/9ee3560f1a99ef35bab770f1fa93a91e/transformed/lifecycle-viewmodel-ktx-2.8.7/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/d0502c1de04ead2b611e68f4b9f8f7aa/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/d0502c1de04ead2b611e68f4b9f8f7aa/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3716d42c5228773871ede3ec637fb1a8/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3716d42c5228773871ede3ec637fb1a8/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/9ba5f3832869bc02e39b286acdc54a06/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/9ba5f3832869bc02e39b286acdc54a06/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/1b5f938fdcf7511299cff6e006cace3a/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/1b5f938fdcf7511299cff6e006cace3a/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/1d6c9670001a591ca343986e65413955/transformed/activity-ktx-1.10.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/1d6c9670001a591ca343986e65413955/transformed/activity-ktx-1.10.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/bcb7196087059530b5d6a3ca7fcb4e95/transformed/activity-compose-1.10.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.10.1] /home/arseniy/.gradle/caches/8.9/transforms/bcb7196087059530b5d6a3ca7fcb4e95/transformed/activity-compose-1.10.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-ktx:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/871ea27d4bee76fd2d58d604fae73c69/transformed/room-ktx-2.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.room:room-ktx:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/871ea27d4bee76fd2d58d604fae73c69/transformed/room-ktx-2.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-core-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/6bdd59e5cd2d9a91ac1e8b227e5d8497/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-core-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/6bdd59e5cd2d9a91ac1e8b227e5d8497/transformed/datastore-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.datastore:datastore-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/a492af14cbc795bc240bb299fe5c8e7a/transformed/datastore-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/a492af14cbc795bc240bb299fe5c8e7a/transformed/datastore-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/b63d15fae5820162417ca5530ad9e00d/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.datastore:datastore-preferences-android:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/b63d15fae5820162417ca5530ad9e00d/transformed/datastore-preferences-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/eb40cf92209ead87370efcd20f9b7dc6/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/eb40cf92209ead87370efcd20f9b7dc6/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/32336c3962f5668ffa4fb17a5c35cc9b/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/32336c3962f5668ffa4fb17a5c35cc9b/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/arseniy/.gradle/caches/8.9/transforms/2546c53011d6ebc57edbb445ffd5a2c4/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /home/arseniy/.gradle/caches/8.9/transforms/2546c53011d6ebc57edbb445ffd5a2c4/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite:2.4.0] /home/arseniy/.gradle/caches/8.9/transforms/644b569372b52bfe595ec484b32ee689/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite:2.4.0] /home/arseniy/.gradle/caches/8.9/transforms/644b569372b52bfe595ec484b32ee689/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/da4a68588d6760bbcd88e160a0201a55/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/da4a68588d6760bbcd88e160a0201a55/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/8.9/transforms/dcc2bec987150e36a464c95ec9c971dc/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/8.9/transforms/dcc2bec987150e36a464c95ec9c971dc/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/8.9/transforms/fbcfdf435c546b61f53203e26d6170a9/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/8.9/transforms/fbcfdf435c546b61f53203e26d6170a9/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/f378aa6983f9dd82feffb0e143435cbd/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/8.9/transforms/f378aa6983f9dd82feffb0e143435cbd/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1771e349d9ff85dee6fdf57c00a0d628/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1771e349d9ff85dee6fdf57c00a0d628/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/arseniy/.gradle/caches/8.9/transforms/34dabe41d25b5c4438b1c6669b7ed45a/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /home/arseniy/.gradle/caches/8.9/transforms/34dabe41d25b5c4438b1c6669b7ed45a/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
 	android:targetSdkVersion
 		INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml
 	android:minSdkVersion
 		INJECTED from /home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml
-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
-	android:protectionLevel
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
-	android:name
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
-permission#ru.lessonwidget.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
-	android:protectionLevel
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
-	android:name
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
-uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
-	android:name
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
-uses-permission#ru.lessonwidget.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
-	android:name
-		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4e20dfd0bee38a277c3d122b5a0b934e/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
-service#androidx.room.MultiInstanceInvalidationService
-ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+activity#androidx.compose.ui.tooling.PreviewActivity
+ADDED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
 	android:exported
-		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
-	tools:ignore
-		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:28:13-60
-	android:directBootAware
-		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
 	android:name
-		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/9.6.0/transforms/edb5fb1a86477afc704c6b97dbc49304/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.9/transforms/c9dd8068a09a11253e12fa541aa38a70/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
 provider#androidx.startup.InitializationProvider
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
-MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/9.6.0/transforms/189a96bd3adfd789105b6115f7b69034/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.9/transforms/1f9902d6379a51311da8f1455625ea50/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
 	tools:node
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:28:13-31
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:28:13-31
 	android:authorities
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:26:13-68
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
 	android:exported
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:27:13-37
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:25:13-67
-meta-data#androidx.profileinstaller.ProfileInstallerInitializer
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
 	android:value
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
-receiver#androidx.profileinstaller.ProfileInstallReceiver
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
-	android:enabled
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.9/transforms/be67dd832882137851d4bac6e98b61a5/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+permission#ru.lessonwidget.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+uses-permission#ru.lessonwidget.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.9/transforms/3cb277b44e02ffc06265797d094f7a8b/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
+service#androidx.room.MultiInstanceInvalidationService
+ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
 	android:exported
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
-	android:permission
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+	tools:ignore
+		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:28:13-60
 	android:directBootAware
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+		ADDED from [androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.9/transforms/6a8d99c9c4f1e9c3dea20ea6e378d2fd/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
 intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
 action#androidx.profileinstaller.action.INSTALL_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
 intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
 action#androidx.profileinstaller.action.SKIP_FILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
 intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
 action#androidx.profileinstaller.action.SAVE_PROFILE
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
 intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
 action#androidx.profileinstaller.action.BENCHMARK_OPERATION
-ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
 	android:name
-		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/9.6.0/transforms/4080a7ca40d51022213060956a130bbd/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.9/transforms/fb3ec7fc0df624df7e892027aebda043/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
