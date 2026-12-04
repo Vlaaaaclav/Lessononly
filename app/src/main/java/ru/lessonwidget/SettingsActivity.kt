@@ -159,11 +159,13 @@ class SettingsActivity : ThemedActivity() {
 
             root.addView(sectionHeading("NetSchool"))
             val diaryCard = card()
-            diaryCard.addView(unavailableTile(
+            diaryCard.addView(navigationTile(
                 "◉",
-                "Подключение дневника",
-                "В приложении пока нет авторизации и синхронизации оценок.",
-            ))
+                "Подключение NetSchool",
+                "Авторизация, профиль ученика и управление сессией",
+            ) {
+                startActivity(Intent(this, NetSchoolActivity::class.java))
+            })
             root.addView(diaryCard)
 
             root.addView(sectionHeading("Данные"))
@@ -315,13 +317,42 @@ class SettingsActivity : ThemedActivity() {
     }
 
     private fun exportBackup() {
+        AlertDialog.Builder(this)
+            .setTitle("Формат резервной копии")
+            .setItems(
+                arrayOf(
+                    "Lessonly (.lessonly) · полный бинарный архив",
+                    "Совместимый JSON (.json)",
+                ),
+            ) { _, choice ->
+                if (choice == 0) {
+                    launchBackupExport(lessonly = true)
+                } else {
+                    AlertDialog.Builder(this)
+                        .setTitle("Экспорт в старый формат")
+                        .setMessage(
+                            "JSON совместим со старыми версиями Lessonly, но не сохраняет данные " +
+                                "изображений фона виджетов и бинарные расширения нового формата.",
+                        )
+                        .setPositiveButton("Экспортировать JSON") { _, _ ->
+                            launchBackupExport(lessonly = false)
+                        }
+                        .setNegativeButton("Отмена", null)
+                        .show()
+                }
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun launchBackupExport(lessonly: Boolean) {
         startActivityForResult(
             Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "application/json"
-                putExtra(Intent.EXTRA_TITLE, "lessonwidget-backup.json")
+                type = if (lessonly) "application/octet-stream" else "application/json"
+                putExtra(Intent.EXTRA_TITLE, if (lessonly) "lessonly-backup.lessonly" else "lessonwidget-backup.json")
             },
-            REQUEST_EXPORT,
+            if (lessonly) REQUEST_EXPORT_LESSONLY else REQUEST_EXPORT_JSON,
         )
     }
 
@@ -329,7 +360,15 @@ class SettingsActivity : ThemedActivity() {
         startActivityForResult(
             Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "application/json"
+                type = "*/*"
+                putExtra(
+                    Intent.EXTRA_MIME_TYPES,
+                    arrayOf(
+                        "application/vnd.lessonly.backup",
+                        "application/octet-stream",
+                        "application/json",
+                    ),
+                )
             },
             REQUEST_IMPORT,
         )
@@ -341,16 +380,24 @@ class SettingsActivity : ThemedActivity() {
         if (resultCode != RESULT_OK || data?.data == null) return
         try {
             when (requestCode) {
-                REQUEST_EXPORT -> {
-                    val content = Store.exportBackup(this)
-                    contentResolver.openOutputStream(data.data!!)?.bufferedWriter(Charsets.UTF_8)?.use {
+                REQUEST_EXPORT_LESSONLY, REQUEST_EXPORT_JSON -> {
+                    val content = if (requestCode == REQUEST_EXPORT_LESSONLY) {
+                        Store.exportLessonly(this)
+                    } else {
+                        Store.exportBackup(this).toByteArray(Charsets.UTF_8)
+                    }
+                    contentResolver.openOutputStream(data.data!!, "wt")?.use {
                         it.write(content)
                     } ?: throw IllegalStateException("Не удалось открыть файл для записи.")
-                    backupStatus.text = "Резервная копия сохранена."
+                    backupStatus.text = if (requestCode == REQUEST_EXPORT_LESSONLY) {
+                        "Полная резервная копия .lessonly сохранена."
+                    } else {
+                        "Совместимая JSON-копия сохранена без изображений фона виджетов."
+                    }
                 }
                 REQUEST_IMPORT -> {
-                    val content = contentResolver.openInputStream(data.data!!)?.bufferedReader(Charsets.UTF_8)?.use {
-                        it.readText()
+                    val content = contentResolver.openInputStream(data.data!!)?.use {
+                        it.readBounded(LessonlyFileFormat.MAX_FILE_SIZE)
                     } ?: throw IllegalStateException("Не удалось открыть файл.")
                     val preview = Store.previewBackup(content)
                     AlertDialog.Builder(this)
@@ -380,9 +427,24 @@ class SettingsActivity : ThemedActivity() {
         }
     }
 
+    private fun java.io.InputStream.readBounded(maxBytes: Int): ByteArray {
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val count = read(buffer)
+            if (count < 0) break
+            total += count
+            require(total <= maxBytes) { "Файл резервной копии превышает допустимый размер." }
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
     private companion object {
-        const val REQUEST_EXPORT = 4002
+        const val REQUEST_EXPORT_LESSONLY = 4002
         const val REQUEST_IMPORT = 4003
         const val REQUEST_NOTIFICATION_PERMISSION = 4004
+        const val REQUEST_EXPORT_JSON = 4005
     }
 }

@@ -5,6 +5,9 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.nio.charset.StandardCharsets
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -25,9 +28,11 @@ object Store {
     private const val KEY_LOCAL_SCHEDULE_PLAN = "local_schedule_plan_json"
     private const val KEY_EVENTS = "events_json"
     private const val KEY_DAILY_SCHEDULES = "daily_schedules_json"
+    private const val KEY_SELECTED_CLASS_ID = "selected_class_id"
     private const val KEY_DAILY_SCHEDULE_RETENTION_DAYS = "daily_schedule_retention_days"
     private const val KEY_WIDGET_THEME = "widget_theme"
     private const val KEY_WIDGET_BACKGROUND_PREFIX = "widget_background_"
+    private const val KEY_WIDGET_CLASS_PREFIX = "widget_class_"
     private const val KEY_WIDGET_TEXT_SCALE = "widget_text_scale"
     private const val KEY_WIDGET_SHOW_LATER = "widget_show_later"
     private const val KEY_WIDGET_LATER_COUNT = "widget_later_count"
@@ -39,6 +44,8 @@ object Store {
     private const val KEY_REMINDER_SOUND = "reminder_sound"
     private const val KEY_REMINDER_VIBRATION = "reminder_vibration"
     private const val KEY_NOTIFICATION_HISTORY = "notification_history"
+    private const val KEY_PRESERVED_BACKUP_FIELDS = "lessonly_preserved_backup_fields"
+    private const val KEY_FILE_CREATED_AT = "lessonly_backup_created_at"
     private const val KEY_DARK_MODE = "dark_mode"
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_UI_ACCENT = "ui_accent"
@@ -46,31 +53,92 @@ object Store {
     private const val KEY_ANIMATIONS = "animations"
     private const val MAX_NOTIFICATION_HISTORY = 100
 
-    fun scheduleText(context: Context): String =
-        DatabaseStore.localSchedulePlan(context).toLegacyText()
+    fun selectedClassId(context: Context): String {
+        val saved = AppSettings.string(context, KEY_SELECTED_CLASS_ID, SchoolClasses.LEGACY_CLASS_ID)
+        return ClassScheduleRepository.classes(context).firstOrNull { it.id == saved }?.id
+            ?: SchoolClasses.LEGACY_CLASS_ID
+    }
 
-    fun saveScheduleText(context: Context, text: String) {
-        saveUndoSnapshot(context)
-        DatabaseStore.saveScheduleText(context, text)
+    fun selectClass(context: Context, classId: String) {
+        require(ClassScheduleRepository.classes(context).any { it.id == classId }) {
+            "Выбранный класс не найден."
+        }
+        if (selectedClassId(context) == classId) return
+        AppSettings.put(context, KEY_SELECTED_CLASS_ID, classId)
+        ReminderScheduler.scheduleNext(context)
+        requestWidgetRefresh(context)
+    }
+
+    fun schoolClasses(context: Context): List<SchoolClass> =
+        ClassScheduleRepository.classes(context)
+
+    fun scheduleText(context: Context, classId: String = selectedClassId(context)): String =
+        ClassScheduleRepository.schedule(context, classId).plan.toLegacyText()
+
+    fun saveScheduleText(context: Context, text: String, classId: String = selectedClassId(context)) {
+        val parsed = ScheduleParser.parse(text)
+        require(parsed.errors.isEmpty() && parsed.lessonCount > 0) {
+            parsed.errors.firstOrNull() ?: "Добавь хотя бы один урок."
+        }
+        val current = ClassScheduleRepository.schedule(context, classId)
+        val existingByDay = DayOfWeek.entries.associateWith(current.plan::weekLessons)
+        val weekWithIds = parsed.week.mapValues { (day, lessons) ->
+            val existing = existingByDay[day].orEmpty()
+            val usedIds = mutableSetOf<String>()
+            lessons.mapIndexed { index, lesson ->
+                val match = existing.firstOrNull {
+                    it.id !in usedIds &&
+                        it.subject == lesson.subject &&
+                        it.lessonNumber == lesson.lessonNumber
+                } ?: existing.getOrNull(index)?.takeIf { it.id !in usedIds }
+                val id = match?.id?.takeIf(String::isNotBlank) ?: UUID.randomUUID().toString()
+                usedIds += id
+                lesson.copy(id = id)
+            }
+        }
+        val plan = LocalSchedulePlan.fromWeek(weekWithIds, classId)
+        require(plan.validationError() == null) {
+            plan.validationError() ?: "Проверь номера уроков."
+        }
+        saveUndoSnapshot(context, classId)
+        ClassScheduleRepository.save(
+            context,
+            current.copy(plan = plan),
+        )
         requestWidgetRefresh(context)
         ReminderScheduler.scheduleNext(context)
     }
 
-    fun localSchedulePlan(context: Context): LocalSchedulePlan =
-        DatabaseStore.localSchedulePlan(context)
+    fun localSchedulePlan(context: Context, classId: String = selectedClassId(context)): LocalSchedulePlan =
+        ClassScheduleRepository.schedule(context, classId).plan
 
-    fun saveLocalSchedulePlan(context: Context, plan: LocalSchedulePlan) {
-        saveUndoSnapshot(context)
-        DatabaseStore.saveLocalSchedulePlan(context, plan)
+    fun saveLocalSchedulePlan(
+        context: Context,
+        plan: LocalSchedulePlan,
+        classId: String = selectedClassId(context),
+    ) {
+        val normalizedPlan = ClassScheduleRepository.run {
+            plan.withStableDetails(classId)
+        }
+        require(normalizedPlan.validationError() == null) {
+            normalizedPlan.validationError() ?: "Проверь расписание."
+        }
+        saveUndoSnapshot(context, classId)
+        val current = ClassScheduleRepository.schedule(context, classId)
+        ClassScheduleRepository.save(
+            context,
+            current.copy(plan = normalizedPlan),
+        )
         requestWidgetRefresh(context)
         ReminderScheduler.scheduleNext(context)
     }
 
-    fun dailySchedules(context: Context): List<DailySchedule> {
-        val schedules = DatabaseStore.dailySchedules(context)
+    fun dailySchedules(context: Context, classId: String = selectedClassId(context)): List<DailySchedule> {
+        val schedules = ClassScheduleRepository.schedule(context, classId).dailySchedules
         val retained = retainDailySchedules(schedules, LocalDate.now(), dailyScheduleRetentionDays(context))
         if (retained.size != schedules.size) {
-            DatabaseStore.saveDailySchedules(context, retained)
+            val current = ClassScheduleRepository.schedule(context, classId)
+            ClassScheduleRepository.save(context, current.copy(dailySchedules = retained))
         }
         return retained
     }
@@ -82,18 +150,23 @@ object Store {
         AppSettings.put(context, KEY_DAILY_SCHEDULE_RETENTION_DAYS, days.coerceIn(0, 90))
     }
 
-    fun saveDailySchedule(context: Context, schedule: DailySchedule) {
-        saveUndoSnapshot(context)
-        saveDailySchedules(context, dailySchedules(context).filterNot { it.date == schedule.date } + schedule)
+    fun saveDailySchedule(
+        context: Context,
+        schedule: DailySchedule,
+        classId: String = selectedClassId(context),
+    ) {
+        saveUndoSnapshot(context, classId)
+        saveDailySchedules(context, dailySchedules(context, classId).filterNot { it.date == schedule.date } + schedule, classId)
     }
 
-    fun deleteDailySchedule(context: Context, date: LocalDate) {
-        saveUndoSnapshot(context)
-        saveDailySchedules(context, dailySchedules(context).filterNot { it.date == date })
+    fun deleteDailySchedule(context: Context, date: LocalDate, classId: String = selectedClassId(context)) {
+        saveUndoSnapshot(context, classId)
+        saveDailySchedules(context, dailySchedules(context, classId).filterNot { it.date == date }, classId)
     }
 
-    private fun saveDailySchedules(context: Context, schedules: List<DailySchedule>) {
-        DatabaseStore.saveDailySchedules(context, schedules)
+    private fun saveDailySchedules(context: Context, schedules: List<DailySchedule>, classId: String) {
+        val current = ClassScheduleRepository.schedule(context, classId)
+        ClassScheduleRepository.save(context, current.copy(dailySchedules = schedules))
         ReminderScheduler.scheduleNext(context)
         requestWidgetRefresh(context)
     }
@@ -109,6 +182,7 @@ object Store {
                             put("start", slot.start.toString())
                             put("end", slot.end.toString())
                             if (slot.subject != null) put("subject", slot.subject)
+                            slot.room?.let { put("room", it) }
                         })
                     }
                 })
@@ -126,37 +200,68 @@ object Store {
                     start = LocalTime.parse(slot.getString("start")),
                     end = LocalTime.parse(slot.getString("end")),
                     subject = if (slot.has("subject")) slot.getString("subject") else null,
+                    room = slot.optString("room").takeIf(String::isNotBlank),
                 )
             },
         )
 
-    fun events(context: Context): List<CustomEvent> = DatabaseStore.events(context)
+    fun events(context: Context, classId: String = selectedClassId(context)): List<CustomEvent> =
+        ClassScheduleRepository.schedule(context, classId).events
 
-    fun saveEvents(context: Context, events: List<CustomEvent>) {
-        saveUndoSnapshot(context)
-        DatabaseStore.saveEvents(context, events)
+    fun saveEvents(context: Context, events: List<CustomEvent>, classId: String = selectedClassId(context)) {
+        saveUndoSnapshot(context, classId)
+        val current = ClassScheduleRepository.schedule(context, classId)
+        ClassScheduleRepository.save(context, current.copy(events = events.toList()))
         ReminderScheduler.scheduleNext(context)
         requestWidgetRefresh(context)
     }
 
     /** Текущее расписание с событиями. Если сохранённый текст вдруг не разбирается — берётся исходное. */
-    fun scheduleWeek(context: Context): Map<DayOfWeek, List<Lesson>> {
-        val plan = DatabaseStore.localSchedulePlan(context)
+    fun scheduleWeek(context: Context, classId: String = selectedClassId(context)): Map<DayOfWeek, List<Lesson>> {
+        val plan = localSchedulePlan(context, classId)
         if (plan.schedules.isNotEmpty()) {
             return DayOfWeek.entries.associateWith(plan::weekLessons)
         }
-        var week = ScheduleParser.parse(scheduleText(context)).week
+        var week = ScheduleParser.parse(scheduleText(context, classId)).week
         if (week.isEmpty()) week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
         return week
     }
 
-    fun planner(context: Context): Planner =
-        Planner(
-            scheduleWeek(context),
-            events(context),
-            dailySchedules(context),
-            DatabaseStore.localSchedulePlan(context),
+    fun planner(context: Context, classId: String = selectedClassId(context)): Planner {
+        val data = ClassScheduleRepository.schedule(context, classId)
+        return Planner(
+            scheduleWeek(context, classId),
+            data.events,
+            dailySchedules(context, classId),
+            data.plan,
         )
+    }
+
+    fun addSchoolClass(context: Context, schoolClass: SchoolClass) =
+        ClassScheduleRepository.addClass(context, schoolClass)
+
+    fun copyWeeklySchedule(context: Context, sourceClassId: String, targetClassId: String) {
+        require(sourceClassId != targetClassId) { "Выбери другой класс для копирования." }
+        val source = ClassScheduleRepository.schedule(context, sourceClassId)
+        val target = ClassScheduleRepository.schedule(context, targetClassId)
+        saveUndoSnapshot(context, targetClassId)
+        val copiedPlan = source.plan.independentCopyForClass(targetClassId)
+        ClassScheduleRepository.save(context, target.copy(plan = copiedPlan))
+        requestWidgetRefresh(context)
+        ReminderScheduler.scheduleNext(context)
+    }
+
+    fun roomConflicts(
+        context: Context,
+        candidate: ClassScheduleData? = null,
+    ): List<ClassroomConflict> {
+        val schedules = ClassScheduleRepository.schedules(context).toMutableList()
+        if (candidate != null) {
+            val index = schedules.indexOfFirst { it.schoolClass.id == candidate.schoolClass.id }
+            if (index >= 0) schedules[index] = candidate else schedules += candidate
+        }
+        return ClassScheduleConflictValidator.findRoomConflicts(schedules)
+    }
 
     private fun toJson(e: CustomEvent) = JSONObject().apply {
         put("id", e.id)
@@ -280,10 +385,24 @@ object Store {
     fun deleteWidgetBackground(context: Context, appWidgetId: Int) {
         val previous = widgetBackground(context, appWidgetId)
         AppSettings.remove(context, "$KEY_WIDGET_BACKGROUND_PREFIX$appWidgetId")
+        AppSettings.remove(context, "$KEY_WIDGET_CLASS_PREFIX$appWidgetId")
         previous.imageFileName?.let {
             java.io.File(context.filesDir, "widget-backgrounds/$it").delete()
         }
         java.io.File(context.filesDir, "widget-backgrounds/widget_$appWidgetId.jpg").delete()
+    }
+
+    fun widgetClassId(context: Context, appWidgetId: Int): String {
+        val saved = AppSettings.string(context, "$KEY_WIDGET_CLASS_PREFIX$appWidgetId", "")
+        return Store.schoolClasses(context).firstOrNull { it.id == saved }?.id
+            ?: selectedClassId(context)
+    }
+
+    fun saveWidgetClassId(context: Context, appWidgetId: Int, classId: String) {
+        require(appWidgetId >= 0) { "Invalid app widget ID." }
+        require(Store.schoolClasses(context).any { it.id == classId }) { "Выбранный класс не найден." }
+        AppSettings.put(context, "$KEY_WIDGET_CLASS_PREFIX$appWidgetId", classId)
+        requestWidgetRefresh(context, appWidgetId)
     }
 
     fun remindersEnabled(context: Context): Boolean =
@@ -422,26 +541,81 @@ object Store {
     }
 
     fun exportBackup(context: Context): String {
+        val classSchedules = ClassScheduleRepository.schedules(context)
         val data = AppSettings.export(context)
+            .apply {
+                remove(KEY_PRESERVED_BACKUP_FIELDS)
+                remove(KEY_FILE_CREATED_AT)
+            }
             .put(KEY_SCHEDULE, scheduleText(context))
             .put(KEY_LOCAL_SCHEDULE_PLAN, DatabaseStore.localSchedulePlanJson(context))
             .put(KEY_EVENTS, JSONArray().apply { events(context).forEach { put(toJson(it)) } }.toString())
             .put(KEY_DAILY_SCHEDULES, dailySchedulesToJson(dailySchedules(context)).toString())
-        return JSONObject()
+        val backup = JSONObject()
             .put("format", "lessonwidget-backup")
-            .put("version", 3)
+            .put("version", 4)
             .put("preferences", data)
-            .toString(2)
+            .put("selectedClassId", selectedClassId(context))
+            .put("classSchedules", JSONArray().apply {
+                classSchedules.forEach { classSchedule ->
+                    put(JSONObject().apply {
+                        put("id", classSchedule.schoolClass.id)
+                        put("name", classSchedule.schoolClass.name)
+                        put("grade", classSchedule.schoolClass.grade)
+                        put("payload", JSONObject(DatabaseStore.classSchedulePayload(classSchedule)))
+                    })
+                }
+            })
+            .apply { DatabaseStore.history(context)?.let { put("changeHistory", it) } }
+        preservedBackupFields(context)?.let { mergeUnknownFields(it, backup) }
+        return backup.toString(2)
+    }
+
+    fun exportLessonly(context: Context): ByteArray {
+        val payload = backupJsonForLessonly(JSONObject(exportBackup(context))).toCborMap().toMutableMap()
+        val images = linkedMapOf<String, ByteArray>()
+        val settings = AppSettings.export(context)
+        val imageDirectory = java.io.File(context.filesDir, "widget-backgrounds")
+        val settingKeys = settings.keys()
+        while (settingKeys.hasNext()) {
+            val key = settingKeys.next()
+            if (!key.startsWith(KEY_WIDGET_BACKGROUND_PREFIX)) continue
+            val background = try {
+                JSONObject(settings.optString(key))
+            } catch (error: org.json.JSONException) {
+                throw IllegalStateException("Не удалось прочитать настройку фона виджета.", error)
+            }
+            val name = background.optString("imageFileName")
+                .takeIf { it.isNotBlank() && '/' !in it && '\\' !in it }
+                ?: continue
+            val image = java.io.File(imageDirectory, name)
+            if (!image.isFile) {
+                throw IllegalStateException("Не найден файл изображения фона виджета «$name».")
+            }
+            images[name] = image.readBytes()
+        }
+        payload["widgetImages"] = images
+        val now = System.currentTimeMillis()
+        val createdAt = AppSettings.string(context, KEY_FILE_CREATED_AT, "")
+            .toLongOrNull()
+            ?.takeIf { it in 0L..now }
+            ?: now
+        AppSettings.put(context, KEY_FILE_CREATED_AT, createdAt.toString())
+        return LessonlyFileFormat.encode(payload, nowMillis = now, createdAtMillis = createdAt)
     }
 
     data class BackupPreview(
         val lessonCount: Int,
         val eventCount: Int,
         val dailyScheduleCount: Int,
+        val classCount: Int = 1,
+        val fileInfo: String? = null,
     ) {
         fun summary(): String = "Недельных уроков: $lessonCount\n" +
+            "Классов: $classCount\n" +
             "Событий: $eventCount\n" +
-            "Разовых расписаний: $dailyScheduleCount"
+            "Разовых расписаний: $dailyScheduleCount" +
+            (fileInfo?.let { "\n\n$it" } ?: "")
     }
 
     private data class ParsedBackup(
@@ -450,37 +624,288 @@ object Store {
         val localSchedulePlan: LocalSchedulePlan,
         val events: List<CustomEvent>,
         val dailySchedules: List<DailySchedule>,
+        val classSchedules: List<ClassScheduleData>,
+        val selectedClassId: String,
         val preview: BackupPreview,
     )
 
     fun previewBackup(raw: String): BackupPreview = parseBackup(raw).preview
 
+    fun previewBackup(bytes: ByteArray): BackupPreview =
+        when (LessonlyFileFormat.detect(bytes)) {
+            BackupFileType.LESSONLY -> {
+                val document = LessonlyFileFormat.decode(bytes)
+                val preview = parseBackup(backupJsonWithoutImages(document).toString()).preview
+                preview.copy(fileInfo = lessonlyFileInfo(document))
+            }
+            BackupFileType.LEGACY_JSON -> previewBackup(bytes.decodeBackupJson())
+            BackupFileType.UNKNOWN -> throw IllegalArgumentException(
+                "Формат файла не распознан. Выбери .lessonly или JSON-резервную копию Lessonly.",
+            )
+        }
+
     fun importBackup(context: Context, raw: String) {
         val backupData = parseBackup(raw)
-        saveUndoSnapshot(context)
+        val history = (JSONObject(raw).opt("changeHistory") as? String)
+            ?.takeIf(String::isNotBlank)
+        history?.let(::validateHistorySnapshot)
+        saveUndoSnapshotAll(context)
         val settings = JSONObject(backupData.preferences.toString()).apply {
             remove(KEY_SCHEDULE)
             remove(KEY_LOCAL_SCHEDULE_PLAN)
             remove(KEY_EVENTS)
             remove(KEY_DAILY_SCHEDULES)
         }
-        DatabaseStore.replaceAll(
-            context,
-            backupData.schedule,
-            backupData.events,
-            backupData.dailySchedules,
-            backupData.localSchedulePlan,
-        )
+        backupData.classSchedules.forEach { ClassScheduleRepository.save(context, it) }
         AppSettings.import(context, settings)
+        AppSettings.put(context, KEY_PRESERVED_BACKUP_FIELDS, raw)
+        AppSettings.put(context, KEY_FILE_CREATED_AT, System.currentTimeMillis().toString())
+        history?.let { DatabaseStore.saveHistory(context, it) }
+        selectClass(
+            context,
+            backupData.selectedClassId.takeIf { selected ->
+                backupData.classSchedules.any { it.schoolClass.id == selected }
+            } ?: SchoolClasses.LEGACY_CLASS_ID,
+        )
         requestWidgetRefresh(context)
         ReminderScheduler.scheduleNext(context)
+    }
+
+    private fun validateHistorySnapshot(raw: String) {
+        val snapshot = JSONObject(raw)
+        require(snapshot.has("classSchedules") ||
+            (snapshot.has("classId") && snapshot.has("payload")) ||
+            snapshot.has(KEY_SCHEDULE)
+        ) { "В резервной копии повреждена история изменений." }
+    }
+
+    fun importBackup(context: Context, bytes: ByteArray) {
+        when (LessonlyFileFormat.detect(bytes)) {
+            BackupFileType.LESSONLY -> {
+                val document = LessonlyFileFormat.decode(bytes)
+                val imageData = widgetImages(document.payload)
+                importBackup(context, backupJsonWithoutImages(document).toString())
+                restoreWidgetImages(context, imageData)
+                AppSettings.put(
+                    context,
+                    KEY_FILE_CREATED_AT,
+                    document.createdAtMillis.toString(),
+                )
+            }
+            BackupFileType.LEGACY_JSON -> importBackup(context, bytes.decodeBackupJson())
+            BackupFileType.UNKNOWN -> throw IllegalArgumentException(
+                "Формат файла не распознан. Выбери .lessonly или JSON-резервную копию Lessonly.",
+            )
+        }
+    }
+
+    private fun lessonlyFileInfo(document: LessonlyDocument): String =
+        ".lessonly ${document.formatMajor}.${document.formatMinor} · схема " +
+            "${document.originalSchemaVersion} → ${document.schemaVersion} · " +
+            "создан: ${java.time.Instant.ofEpochMilli(document.createdAtMillis)} · " +
+            "изменён: ${java.time.Instant.ofEpochMilli(document.modifiedAtMillis)}"
+
+    private fun ByteArray.decodeBackupJson(): String =
+        try {
+            StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(this))
+                .toString()
+                .removePrefix("\uFEFF")
+        } catch (error: java.nio.charset.CharacterCodingException) {
+            throw IllegalArgumentException("JSON-резервная копия содержит некорректный UTF-8.", error)
+        }
+
+    private fun backupJsonForLessonly(backup: JSONObject): JSONObject {
+        val preferences = backup.getJSONObject("preferences")
+        val keys = preferences.keys()
+        while (keys.hasNext()) {
+            val name = keys.next()
+            val raw = preferences.opt(name) as? String ?: continue
+            val complexValue = when {
+                name == KEY_LOCAL_SCHEDULE_PLAN -> JSONObject(raw)
+                name == KEY_EVENTS || name == KEY_DAILY_SCHEDULES ||
+                    name == KEY_NOTIFICATION_HISTORY -> JSONArray(raw)
+                name.startsWith(KEY_WIDGET_BACKGROUND_PREFIX) -> JSONObject(raw)
+                else -> null
+            }
+            if (complexValue != null) preferences.put(name, complexValue)
+        }
+        val history = backup.opt("changeHistory") as? String
+        if (!history.isNullOrBlank()) backup.put("changeHistory", JSONObject(history))
+        return backup
+    }
+
+    private fun backupJsonWithoutImages(document: LessonlyDocument): JSONObject {
+        val backup = document.payload.filterKeys { it != "widgetImages" }.toBackupJson()
+        val preferences = backup.optJSONObject("preferences") ?: return backup
+        val keys = preferences.keys()
+        while (keys.hasNext()) {
+            val name = keys.next()
+            val value = preferences.opt(name)
+            if (value is JSONObject || value is JSONArray) {
+                if (name == KEY_LOCAL_SCHEDULE_PLAN || name.startsWith(KEY_WIDGET_BACKGROUND_PREFIX)) {
+                    preferences.put(name, value.toString())
+                } else if (name == KEY_EVENTS || name == KEY_DAILY_SCHEDULES ||
+                    name == KEY_NOTIFICATION_HISTORY
+                ) {
+                    preferences.put(name, value.toString())
+                }
+            }
+        }
+        (backup.opt("changeHistory") as? JSONObject)?.let {
+            backup.put("changeHistory", it.toString())
+        }
+        return backup
+    }
+
+    private fun widgetImages(payload: Map<String, Any?>): Map<String, ByteArray> {
+        val images = payload["widgetImages"] as? Map<*, *> ?: return emptyMap()
+        return images.map { (name, data) ->
+            val safeName = name as? String
+                ?: throw IllegalArgumentException("В архиве найдено изображение без имени.")
+            require(safeName.isNotBlank() && '/' !in safeName && '\\' !in safeName) {
+                "Недопустимое имя файла изображения в резервной копии."
+            }
+            safeName to (data as? ByteArray
+                ?: throw IllegalArgumentException("Данные изображения «$safeName» повреждены."))
+        }.toMap()
+    }
+
+    private fun restoreWidgetImages(context: Context, images: Map<String, ByteArray>) {
+        val directory = java.io.File(context.filesDir, "widget-backgrounds")
+        if (images.isEmpty()) return
+        require(directory.isDirectory || directory.mkdirs()) {
+            "Не удалось создать папку для восстановления изображений виджетов."
+        }
+        images.forEach { (name, bytes) ->
+            val destination = java.io.File(directory, name)
+            val temporary = java.io.File.createTempFile(".lessonly-image-", ".tmp", directory)
+            try {
+                java.io.FileOutputStream(temporary).use { output ->
+                    output.write(bytes)
+                    output.fd.sync()
+                }
+                java.nio.file.Files.move(
+                    temporary.toPath(),
+                    destination.toPath(),
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                )
+            } finally {
+                if (temporary.exists()) temporary.delete()
+            }
+        }
+    }
+
+    private fun preservedBackupFields(context: Context): JSONObject? =
+        AppSettings.string(context, KEY_PRESERVED_BACKUP_FIELDS, "")
+            .takeIf(String::isNotBlank)
+            ?.let(::JSONObject)
+
+    private fun mergeUnknownFields(source: JSONObject, target: JSONObject) {
+        val keys = source.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            if (!target.has(key)) {
+                target.put(key, source.get(key))
+                continue
+            }
+            val oldValue = source.opt(key)
+            val currentValue = target.opt(key)
+            if (oldValue is JSONObject && currentValue is JSONObject) {
+                mergeUnknownFields(oldValue, currentValue)
+            } else if (oldValue is JSONArray && currentValue is JSONArray) {
+                mergeUnknownArrayFields(oldValue, currentValue)
+            }
+        }
+    }
+
+    private fun mergeUnknownArrayFields(source: JSONArray, target: JSONArray) {
+        for (index in 0 until target.length()) {
+            val current = target.opt(index) as? JSONObject ?: continue
+            val id = current.optString("id").takeIf(String::isNotBlank)
+            val previous = if (id == null) {
+                source.opt(index) as? JSONObject
+            } else {
+                (0 until source.length())
+                    .asSequence()
+                    .mapNotNull { source.opt(it) as? JSONObject }
+                    .firstOrNull { it.optString("id") == id }
+            }
+            if (previous != null) mergeUnknownFields(previous, current)
+        }
     }
 
     private fun parseBackup(raw: String): ParsedBackup {
         val backup = JSONObject(raw)
         require(backup.getString("format") == "lessonwidget-backup") { "Файл не является резервной копией LessonWidget." }
-        require(backup.getInt("version") in 1..3) { "Версия резервной копии не поддерживается." }
+        val version = backup.getInt("version")
+        require(version in 1..4) { "Версия резервной копии не поддерживается." }
         val data = backup.getJSONObject("preferences")
+        val storedClassSchedules = backup.optJSONArray("classSchedules")
+        if (version >= 4 && storedClassSchedules != null) {
+            val classes = (0 until storedClassSchedules.length()).map { index ->
+                val item = storedClassSchedules.getJSONObject(index)
+                val schoolClass = SchoolClass(
+                    id = item.getString("id"),
+                    name = item.getString("name"),
+                    grade = item.getInt("grade"),
+                )
+                DatabaseStore.parseClassSchedulePayload(
+                    schoolClass,
+                    item.getJSONObject("payload").toString(),
+                )
+            }
+            require(classes.map { it.schoolClass.id }.distinct().size == classes.size) {
+                "В резервной копии повторяются идентификаторы классов."
+            }
+            require(classes.map { it.schoolClass.name.trim().lowercase() }.distinct().size == classes.size) {
+                "В резервной копии повторяются названия классов."
+            }
+            classes.firstOrNull { it.validationError() != null }?.let { invalid ->
+                throw IllegalArgumentException(
+                    "В резервной копии повреждено расписание ${invalid.schoolClass.name}: " +
+                        invalid.validationError(),
+                )
+            }
+            require(classes.any { it.schoolClass.id == SchoolClasses.LEGACY_CLASS_ID }) {
+                "В резервной копии отсутствует класс 9А."
+            }
+            val selectedClassId = backup.optString("selectedClassId")
+                .takeIf { id -> classes.any { it.schoolClass.id == id } }
+                ?: SchoolClasses.LEGACY_CLASS_ID
+            val selectedData = classes.first { it.schoolClass.id == selectedClassId }
+            val preferences = JSONObject(data.toString()).apply {
+                remove(KEY_SCHEDULE)
+                remove(KEY_LOCAL_SCHEDULE_PLAN)
+                remove(KEY_EVENTS)
+                remove(KEY_DAILY_SCHEDULES)
+            }
+            AppSettings.validateImport(preferences)
+            return ParsedBackup(
+                preferences = preferences,
+                schedule = selectedData.plan.toLegacyText(),
+                localSchedulePlan = selectedData.plan,
+                events = selectedData.events,
+                dailySchedules = selectedData.dailySchedules,
+                classSchedules = classes,
+                selectedClassId = selectedClassId,
+                preview = BackupPreview(
+                    lessonCount = classes.sumOf { classData ->
+                        DayOfWeek.entries.sumOf { day ->
+                            classData.plan.weekLessons(day).count { it.status != LessonStatus.CANCELLED }
+                        }
+                    },
+                    eventCount = classes.sumOf { it.events.size },
+                    dailyScheduleCount = classes.sumOf { it.dailySchedules.size },
+                    classCount = classes.size,
+                    fileInfo = "Совместимый JSON · версия резервной копии $version",
+                ),
+            )
+        }
+
         val schedule = data.optString(KEY_SCHEDULE, Schedule.DEFAULT_TEXT)
         val parsedSchedule = ScheduleParser.parse(schedule)
         require(parsedSchedule.errors.isEmpty() && parsedSchedule.lessonCount > 0) {
@@ -519,14 +944,6 @@ object Store {
         require(invalidDailySchedule == null) {
             "В резервной копии некорректное разовое расписание: ${invalidDailySchedule?.validationError()}"
         }
-        val conflicts = ScheduleConflictValidator.findConflicts(
-            DayOfWeek.entries.associateWith(localSchedulePlan::weekLessons),
-            importedEvents,
-            importedDailySchedules,
-        )
-        require(conflicts.isEmpty()) {
-            "В резервной копии есть пересечения:\n${ScheduleConflictValidator.describe(conflicts)}"
-        }
         val settings = JSONObject(data.toString()).apply {
             remove(KEY_SCHEDULE)
             remove(KEY_LOCAL_SCHEDULE_PLAN)
@@ -534,42 +951,105 @@ object Store {
             remove(KEY_DAILY_SCHEDULES)
         }
         AppSettings.validateImport(settings)
+        val legacyClass = SchoolClasses.initial.first { it.id == SchoolClasses.LEGACY_CLASS_ID }
+        val migratedPlan = ClassScheduleRepository.run {
+            localSchedulePlan.withStableDetails(legacyClass.id)
+        }
+        val migratedData = ClassScheduleData(
+            legacyClass,
+            migratedPlan,
+            importedEvents,
+            importedDailySchedules,
+        )
         return ParsedBackup(
             preferences = data,
             schedule = schedule,
-            localSchedulePlan = localSchedulePlan,
+            localSchedulePlan = migratedPlan,
             events = importedEvents,
             dailySchedules = importedDailySchedules,
+            classSchedules = listOf(migratedData),
+            selectedClassId = SchoolClasses.LEGACY_CLASS_ID,
             preview = BackupPreview(
-                parsedSchedule.lessonCount,
-                importedEvents.size,
-                importedDailySchedules.size,
+                lessonCount = parsedSchedule.lessonCount,
+                eventCount = importedEvents.size,
+                dailyScheduleCount = importedDailySchedules.size,
+                fileInfo = "Совместимый JSON · версия резервной копии $version",
             ),
         )
     }
 
     fun undoLastChange(context: Context): Boolean {
         val snapshot = DatabaseStore.history(context) ?: return false
-        val parsed = parseSnapshot(snapshot)
-        DatabaseStore.replaceAll(
-            context,
-            parsed.schedule,
-            parsed.events,
-            parsed.dailySchedules,
-            parsed.localSchedulePlan,
-        )
+        val json = JSONObject(snapshot)
+        val allClassSnapshots = json.optJSONArray("classSchedules")
+        if (allClassSnapshots != null) {
+            for (index in 0 until allClassSnapshots.length()) {
+                val item = allClassSnapshots.getJSONObject(index)
+                val schoolClass = Store.schoolClasses(context)
+                    .firstOrNull { it.id == item.getString("id") }
+                    ?: SchoolClass(item.getString("id"), item.getString("name"), item.getInt("grade"))
+                val data = DatabaseStore.parseClassSchedulePayload(
+                    schoolClass,
+                    item.getJSONObject("payload").toString(),
+                )
+                ClassScheduleRepository.save(context, data)
+            }
+            val selected = json.optString("selectedClassId")
+            if (Store.schoolClasses(context).any { it.id == selected }) selectClass(context, selected)
+        } else if (json.has("payload")) {
+            val classId = json.getString("classId")
+            val schoolClass = Store.schoolClasses(context).first { it.id == classId }
+            ClassScheduleRepository.save(
+                context,
+                DatabaseStore.parseClassSchedulePayload(
+                    schoolClass,
+                    json.getJSONObject("payload").toString(),
+                ),
+            )
+        } else {
+            val parsed = parseSnapshot(snapshot)
+            val schoolClass = Store.schoolClasses(context).first {
+                it.id == SchoolClasses.LEGACY_CLASS_ID
+            }
+            ClassScheduleRepository.save(
+                context,
+                ClassScheduleData(
+                    schoolClass,
+                    ClassScheduleRepository.run {
+                        parsed.localSchedulePlan.withStableDetails(schoolClass.id)
+                    },
+                    parsed.events,
+                    parsed.dailySchedules,
+                ),
+            )
+        }
         DatabaseStore.clearHistory(context)
         requestWidgetRefresh(context)
         ReminderScheduler.scheduleNext(context)
         return true
     }
 
-    private fun saveUndoSnapshot(context: Context) {
+    private fun saveUndoSnapshot(context: Context, classId: String = selectedClassId(context)) {
+        val data = ClassScheduleRepository.schedule(context, classId)
         val snapshot = JSONObject()
-            .put(KEY_SCHEDULE, scheduleText(context))
-            .put(KEY_LOCAL_SCHEDULE_PLAN, DatabaseStore.localSchedulePlanJson(context))
-            .put(KEY_EVENTS, JSONArray().apply { events(context).forEach { put(toJson(it)) } })
-            .put(KEY_DAILY_SCHEDULES, dailySchedulesToJson(dailySchedules(context)))
+            .put("classId", classId)
+            .put("payload", JSONObject(DatabaseStore.classSchedulePayload(data)))
+        DatabaseStore.saveHistory(context, snapshot.toString())
+    }
+
+    private fun saveUndoSnapshotAll(context: Context) {
+        val snapshot = JSONObject()
+            .put("selectedClassId", selectedClassId(context))
+            .put("classSchedules", JSONArray().apply {
+                ClassScheduleRepository.schedules(context).forEach { data ->
+                    put(JSONObject().apply {
+                        put("id", data.schoolClass.id)
+                        put("name", data.schoolClass.name)
+                        put("grade", data.schoolClass.grade)
+                        put("payload", JSONObject(DatabaseStore.classSchedulePayload(data)))
+                    })
+                }
+            })
         DatabaseStore.saveHistory(context, snapshot.toString())
     }
 

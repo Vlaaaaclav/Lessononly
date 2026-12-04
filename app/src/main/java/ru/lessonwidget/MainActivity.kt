@@ -26,6 +26,7 @@ class MainActivity : ThemedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent.getStringExtra(EXTRA_CLASS_ID)?.let { Store.selectClass(this, it) }
         currentSection = MainSection.entries.getOrElse(
             intent.getIntExtra(EXTRA_SECTION, MainSection.HOME.ordinal),
         ) { MainSection.HOME }
@@ -34,6 +35,7 @@ class MainActivity : ThemedActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intent.getStringExtra(EXTRA_CLASS_ID)?.let { Store.selectClass(this, it) }
         currentSection = MainSection.entries.getOrElse(
             intent.getIntExtra(EXTRA_SECTION, MainSection.HOME.ordinal),
         ) { MainSection.HOME }
@@ -127,7 +129,8 @@ class MainActivity : ThemedActivity() {
                 topDp = 16,
             ),
         )
-        root.addView(label("Твой учебный день", 13f, topDp = 3)
+        val selectedClass = Store.schoolClasses(this).first { it.id == Store.selectedClassId(this) }
+        root.addView(label("${selectedClass.name} · твой учебный день", 13f, topDp = 3)
             .apply { setTextColor(uiMutedText()) })
 
         val hero = lessonCard(planner, state, now)
@@ -143,7 +146,10 @@ class MainActivity : ThemedActivity() {
         }
 
         val lessonsRemaining = planner.lessonsOn(date)
-            .count { !it.isEvent && it.start.isAfter(now.toLocalTime()) }
+            .count {
+                !it.isEvent && it.status != LessonStatus.CANCELLED &&
+                    it.start.isAfter(now.toLocalTime())
+            }
         root.addView(sectionHeading("Далее", "Все ›") { navigate(MainSection.SCHEDULE) })
         if (lessonsRemaining > 0) {
             root.addView(
@@ -245,11 +251,12 @@ class MainActivity : ThemedActivity() {
         })
 
         if (primary != null) {
+            val room = primary.room?.takeIf(String::isNotBlank)?.let { " · Кабинет $it" }.orEmpty()
             card.addView(
                 label(
                     when {
-                        state.isBreak -> "Далее · ${primary.displayName.removePrefix("★ ")} · ${primary.timeRange}"
-                        else -> "${primary.timeRange}${if (titleDate != null && titleDate != now.toLocalDate()) " · ${state.dayLabel}" else ""}"
+                        state.isBreak -> "Далее · ${primary.displayName.removePrefix("★ ")} · ${primary.timeRange}$room"
+                        else -> "${primary.timeRange}$room${if (titleDate != null && titleDate != now.toLocalDate()) " · ${state.dayLabel}" else ""}"
                     },
                     13f,
                     topDp = 3,
@@ -361,6 +368,13 @@ class MainActivity : ThemedActivity() {
                     setTextColor(uiMutedText())
                 })
             }
+            lesson.room?.takeIf(String::isNotBlank)?.let { room ->
+                addView(TextView(context).apply {
+                    text = "Кабинет $room"
+                    textSize = 11f
+                    setTextColor(uiMutedText())
+                })
+            }
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         addView(details)
@@ -390,6 +404,14 @@ class MainActivity : ThemedActivity() {
         now: LocalDateTime,
     ) {
         root.addView(screenHeader("Расписание", "Выбери день и посмотри занятия"))
+        val selectedClass = Store.schoolClasses(this).first { it.id == Store.selectedClassId(this) }
+        root.addView(navigationTile(
+            "▦",
+            "Класс ${selectedClass.name}",
+            "Нажми, чтобы выбрать другой класс",
+        ) {
+            startActivity(Intent(this, ClassPickerActivity::class.java))
+        })
         val russian = Locale.forLanguageTag("ru")
         val weekStart = selectedDate.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
         val monthLabel = selectedDate.format(
@@ -475,7 +497,9 @@ class MainActivity : ThemedActivity() {
 
         val lessons = planner.lessonsOn(selectedDate)
         val nowTime = now.toLocalTime()
-        val lessonNumberedCount = lessons.count { !it.isEvent && it.isNumberedLesson }
+        val lessonNumberedCount = lessons.count {
+            !it.isEvent && it.isNumberedLesson && it.status != LessonStatus.CANCELLED
+        }
         root.addView(
             sectionHeading(
                 selectedDate.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", russian))
@@ -495,6 +519,7 @@ class MainActivity : ThemedActivity() {
             lessons.forEachIndexed { index, lesson ->
                 if (index > 0) addDivider(lessonList)
                 val isCurrent = selectedDate == now.toLocalDate() &&
+                    lesson.status != LessonStatus.CANCELLED &&
                     nowTime >= lesson.start && nowTime < lesson.end
                 lessonList.addView(scheduleLessonRow(lesson, isCurrent))
             }
@@ -506,15 +531,25 @@ class MainActivity : ThemedActivity() {
             startActivity(Intent(this, ScheduleProfilesActivity::class.java))
         })
         root.addView(navigationTile("↻", "Изменить расписание", "Шаблон и разовые изменения") {
-            startActivity(Intent(this, ScheduleEditActivity::class.java))
+            startActivity(
+                Intent(this, ScheduleEditActivity::class.java)
+                    .putExtra(ScheduleEditActivity.EXTRA_CLASS_ID, selectedClass.id),
+            )
+        })
+        root.addView(navigationTile("⇄", "Копировать между классами", "Создать независимую копию недельного расписания") {
+            startActivity(Intent(this, ScheduleCopyActivity::class.java))
         })
         root.addView(navigationTile("＋", "Разовые изменения", "Замены и отмены на выбранную дату") {
-            startActivity(Intent(this, DailyScheduleActivity::class.java))
+            startActivity(
+                Intent(this, DailyScheduleActivity::class.java)
+                    .putExtra(DailyScheduleActivity.EXTRA_CLASS_ID, selectedClass.id),
+            )
         })
         root.addView(navigationTile("▦", "Подробно за день", "Перерывы и изменения расписания") {
             startActivity(
                 Intent(this, DayScheduleActivity::class.java)
-                    .putExtra(DayScheduleActivity.EXTRA_DATE, selectedDate.toString()),
+                    .putExtra(DayScheduleActivity.EXTRA_DATE, selectedDate.toString())
+                    .putExtra(DayScheduleActivity.EXTRA_CLASS_ID, selectedClass.id),
             )
         })
     }
@@ -553,6 +588,25 @@ class MainActivity : ThemedActivity() {
                     textSize = 11f
                     setTextColor(uiMutedText())
                 })
+                lesson.room?.takeIf(String::isNotBlank)?.let { room ->
+                    addView(TextView(context).apply {
+                        text = "Кабинет $room"
+                        textSize = 11f
+                        setTextColor(uiMutedText())
+                    })
+                }
+                val status = when (lesson.status) {
+                    LessonStatus.SCHEDULED -> null
+                    LessonStatus.REPLACED -> "Заменён"
+                    LessonStatus.CANCELLED -> "Отменён"
+                }
+                status?.let { value ->
+                    addView(TextView(context).apply {
+                        text = value
+                        textSize = 11f
+                        setTextColor(if (lesson.status == LessonStatus.CANCELLED) uiError() else uiWarning())
+                    })
+                }
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             if (isCurrent) {
@@ -567,6 +621,13 @@ class MainActivity : ThemedActivity() {
 
     private fun renderDiary(root: LinearLayout) {
         root.addView(screenHeader("Дневник", "Оценки, четверти и домашние задания"))
+        root.addView(navigationTile(
+            "◉",
+            "Подключить NetSchool",
+            "Авторизация и выбор профиля ученика",
+        ) {
+            startActivity(Intent(this, NetSchoolActivity::class.java))
+        })
         val sections = listOf("Оценки", "Четверти", "ДЗ", "Успеваемость")
         val tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -652,11 +713,13 @@ class MainActivity : ThemedActivity() {
 
         root.addView(sectionHeading("NetSchool"))
         val netschool = card()
-        netschool.addView(unavailableTile(
+        netschool.addView(navigationTile(
             "◉",
             "Подключение",
-            "Интеграция пока недоступна; оценки и домашние задания не загружаются.",
-        ))
+            "Войти в аккаунт или управлять сессией",
+        ) {
+            startActivity(Intent(this, NetSchoolActivity::class.java))
+        })
         root.addView(netschool)
     }
 
@@ -740,7 +803,9 @@ class MainActivity : ThemedActivity() {
         if (state.primaryIsNoLesson) {
             val phaseEnd = state.phaseEnd?.toLocalTime()
             val laterToday = phaseEnd?.let { end ->
-                planner.lessonsOn(today).filter { !it.start.isBefore(end) }
+                planner.lessonsOn(today).filter {
+                    it.status != LessonStatus.CANCELLED && !it.start.isBefore(end)
+                }
             }.orEmpty()
             if (laterToday.isNotEmpty()) return laterToday.map { today to it }
             return lessonsOnNextScheduledDay(planner, today.plusDays(1))
@@ -751,6 +816,7 @@ class MainActivity : ThemedActivity() {
         val sameDay = planner.lessonsOn(primaryDate)
             .dropWhile { it != primary }
             .drop(if (state.isBreak || !state.primaryIsCurrent) 0 else 1)
+            .filter { it.status != LessonStatus.CANCELLED }
             .map { primaryDate to it }
         if (sameDay.isNotEmpty()) return sameDay
         return lessonsOnNextScheduledDay(planner, primaryDate.plusDays(1))
@@ -763,7 +829,9 @@ class MainActivity : ThemedActivity() {
         for (offset in 0L..14L) {
             val day = startDate.plusDays(offset)
             val lessons = planner.lessonsOn(day)
-            if (lessons.isNotEmpty()) return lessons.map { day to it }
+            if (lessons.any { it.status != LessonStatus.CANCELLED }) {
+                return lessons.filter { it.status != LessonStatus.CANCELLED }.map { day to it }
+            }
         }
         return emptyList()
     }
@@ -775,5 +843,6 @@ class MainActivity : ThemedActivity() {
 
     companion object {
         const val EXTRA_SECTION = "ru.lessonwidget.extra.MAIN_SECTION"
+        const val EXTRA_CLASS_ID = "ru.lessonwidget.extra.MAIN_CLASS_ID"
     }
 }

@@ -1,5 +1,6 @@
 package ru.lessonwidget
 
+import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
@@ -11,6 +12,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -22,13 +24,16 @@ class DailyScheduleActivity : ThemedActivity() {
     private lateinit var input: EditText
     private lateinit var feedback: TextView
     private lateinit var savedSchedules: LinearLayout
+    private lateinit var classId: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        classId = intent.getStringExtra(EXTRA_CLASS_ID) ?: Store.selectedClassId(this)
+        val schoolClass = Store.schoolClasses(this).first { it.id == classId }
         showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
-                    "Изменения на один день",
+                    "Изменения на один день · ${schoolClass.name}",
                     "Укажи только изменения на эту дату. Остальные уроки останутся по обычному расписанию.",
                 ),
             )
@@ -70,7 +75,7 @@ class DailyScheduleActivity : ThemedActivity() {
     }
 
     private fun preview() {
-        val parsed = DailyScheduleParser.parse(input.text.toString(), Store.scheduleWeek(this))
+        val parsed = DailyScheduleParser.parse(input.text.toString(), Store.scheduleWeek(this, classId))
         val schedule = parsed.schedule
         if (schedule == null) {
             feedback.text = parsed.errors.firstOrNull().orEmpty()
@@ -82,7 +87,11 @@ class DailyScheduleActivity : ThemedActivity() {
         feedback.text = buildString {
             appendLine("$weekday · ${schedule.date.format(dateFormat)}")
             schedule.slots.forEach { slot ->
-                appendLine("${slot.number}. ${formatTime(slot.start)}–${formatTime(slot.end)}  ${slot.subject ?: "Урока нет"}")
+                val room = slot.room?.let { " · Кабинет $it" }.orEmpty()
+                appendLine(
+                    "${slot.number}. ${formatTime(slot.start)}–${formatTime(slot.end)}  " +
+                        "${slot.subject ?: "Урока нет"}$room",
+                )
             }
         }
         feedback.setTextColor(uiMutedText())
@@ -101,27 +110,45 @@ class DailyScheduleActivity : ThemedActivity() {
     }
 
     private fun save() {
-        val result = DailyScheduleParser.parse(input.text.toString(), Store.scheduleWeek(this))
+        val result = DailyScheduleParser.parse(input.text.toString(), Store.scheduleWeek(this, classId))
         val schedule = result.schedule
         if (schedule == null) {
             feedback.text = result.errors.joinToString("\n")
             feedback.setTextColor(uiError())
             return
         }
-        val dailySchedules = Store.dailySchedules(this)
+        val dailySchedules = Store.dailySchedules(this, classId)
             .filterNot { it.date == schedule.date } + schedule
+        val candidateData = ClassScheduleRepository.schedule(this, classId)
+            .copy(dailySchedules = dailySchedules)
         val conflicts = ScheduleConflictValidator.findConflicts(
-            Store.scheduleWeek(this),
-            Store.events(this),
+            DayOfWeek.entries.associateWith(candidateData.plan::weekLessons),
+            candidateData.events,
             dailySchedules,
         )
-        if (conflicts.isNotEmpty()) {
-            feedback.text = "Изменение пересекается с другими уроками или событиями:\n" +
-                ScheduleConflictValidator.describe(conflicts)
-            feedback.setTextColor(uiError())
+        val roomConflicts = Store.roomConflicts(this, candidateData)
+        if (conflicts.isNotEmpty() || roomConflicts.isNotEmpty()) {
+            val warning = buildList {
+                if (conflicts.isNotEmpty()) {
+                    add("Пересечения в расписании:\n${ScheduleConflictValidator.describe(conflicts)}")
+                }
+                if (roomConflicts.isNotEmpty()) {
+                    add("Конфликт кабинета:\n${ClassScheduleConflictValidator.describeRoomConflicts(roomConflicts)}")
+                }
+            }.joinToString("\n\n")
+            AlertDialog.Builder(this)
+                .setTitle("Есть конфликты")
+                .setMessage("$warning\n\nСохранить расписание несмотря на конфликт?")
+                .setPositiveButton("Сохранить") { _, _ -> persist(schedule) }
+                .setNegativeButton("Проверить", null)
+                .show()
             return
         }
-        Store.saveDailySchedule(this, schedule)
+        persist(schedule)
+    }
+
+    private fun persist(schedule: DailySchedule) {
+        Store.saveDailySchedule(this, schedule, classId)
         input.text.clear()
         feedback.text = ""
         renderSaved()
@@ -130,7 +157,7 @@ class DailyScheduleActivity : ThemedActivity() {
 
     private fun renderSaved() {
         savedSchedules.removeAllViews()
-        val schedules = Store.dailySchedules(this).sortedBy { it.date }
+        val schedules = Store.dailySchedules(this, classId).sortedBy { it.date }
         if (schedules.isEmpty()) {
             savedSchedules.addView(label("Пока нет изменений расписания.", 14f, topDp = 8))
             return
@@ -142,7 +169,8 @@ class DailyScheduleActivity : ThemedActivity() {
             item.addView(
                 label(
                     schedule.slots.joinToString("  ·  ") { slot ->
-                        "${slot.number}: ${slot.subject ?: "нет"}"
+                        "${slot.number}: ${slot.subject ?: "нет"}" +
+                            (slot.room?.let { " · Каб. $it" } ?: "")
                     },
                     13f,
                     topDp = 6,
@@ -152,15 +180,20 @@ class DailyScheduleActivity : ThemedActivity() {
                 input.setText(buildString {
                     appendLine("${weekday.replaceFirstChar { it.titlecase(russian) }} ${schedule.date.format(DateTimeFormatter.ofPattern("dd.MM.yy"))}")
                     schedule.slots.forEach { slot ->
-                        appendLine("${slot.number}. ${slot.subject ?: "Нет"}")
+                        val room = slot.room?.let { " — Кабинет $it" }.orEmpty()
+                        appendLine("${slot.number}. ${slot.subject ?: "Нет"}$room")
                     }
                 }.trimEnd())
             })
             item.addView(actionButton("Удалить изменения") {
-                Store.deleteDailySchedule(this, schedule.date)
+                Store.deleteDailySchedule(this, schedule.date, classId)
                 renderSaved()
             })
             savedSchedules.addView(item)
         }
+    }
+
+    companion object {
+        const val EXTRA_CLASS_ID = "ru.lessonwidget.extra.DAILY_SCHEDULE_CLASS_ID"
     }
 }

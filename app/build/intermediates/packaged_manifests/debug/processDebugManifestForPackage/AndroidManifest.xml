@@ -28,6 +28,7 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/lessonly_calendar_cap_icon"
         android:supportsRtl="true"
+        android:testOnly="true"
         android:theme="@style/AppThemeDark" >
         <activity
             android:name="ru.lessonwidget.MainActivity"
@@ -46,6 +47,12 @@
             android:name="ru.lessonwidget.ScheduleProfilesActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="ru.lessonwidget.ClassPickerActivity"
+            android:exported="false" />
+        <activity
+            android:name="ru.lessonwidget.ScheduleCopyActivity"
+            android:exported="false" />
         <activity
             android:name="ru.lessonwidget.WidgetConfigActivity"
             android:exported="false"

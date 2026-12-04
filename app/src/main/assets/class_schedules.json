@@ -1,0 +1,2668 @@
+{
+  "schedules": {
+    "5А": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Русский язык",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Иностранный язык",
+          "room": "19/1",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Математика (фак)",
+          "room": "12",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "ИЗО",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Русский язык",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Биология (фак)",
+          "room": "16",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        }
+      ]
+    },
+    "5Б": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Математика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Иностранный язык",
+          "room": "26/19",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Математика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Математика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "ИЗО",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "20/19",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Математика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Биология (фак)",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Математика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Математика (ф)",
+          "room": "14",
+          "cancelled": false
+        }
+      ]
+    },
+    "6А": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "ИЗО",
+          "room": "29",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Иностранный язык",
+          "room": "19/5",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        }
+      ]
+    },
+    "6Б": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Иностранный язык",
+          "room": "26/5",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "ИЗО",
+          "room": "30",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Иностранный язык",
+          "room": "26/19",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Труд",
+          "room": "29м",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Труд",
+          "room": "29м",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Математика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        }
+      ]
+    },
+    "7А": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Геометрия",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Вероятность и статистика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Информатика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Геометрия",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "ИЗО",
+          "room": "33",
+          "cancelled": false
+        }
+      ]
+    },
+    "7Б": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Алгебра",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "21/1",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Геометрия",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "ИЗО",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Вероятность и статистика",
+          "room": "12",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Информатика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Алгебра",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "26/19",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Геометрия",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ]
+    },
+    "8А": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Информатика",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "География (ф)",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Пусто (?)",
+          "room": null,
+          "cancelled": true
+        },
+        {
+          "number": 2,
+          "subject": "Вероятность и статистика",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ]
+    },
+    "8Б": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Информатика",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "География (ф)",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Вероятность и статистика",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Пусто (?)",
+          "room": null,
+          "cancelled": true
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ]
+    },
+    "8В": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Алгебра",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Информатика",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Музыка",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "География (ф)",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Алгебра",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Пусто (?)",
+          "room": null,
+          "cancelled": true
+        },
+        {
+          "number": 2,
+          "subject": "Геометрия",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Вероятность и статистика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        }
+      ]
+    },
+    "9А": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Труд",
+          "room": "29/м",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Обществознание",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Информатика",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Вероятность и статистика",
+          "room": "15",
+          "cancelled": false
+        }
+      ]
+    },
+    "9Б": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Труд",
+          "room": "29м",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Обществознание",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Иностранный язык",
+          "room": "19/20",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Алгебра",
+          "room": "15",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Вероятность и статистика",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Информатика",
+          "room": "23",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Биология",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Геометрия",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Русский язык",
+          "room": "20",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Литература",
+          "room": "20",
+          "cancelled": false
+        }
+      ]
+    },
+    "10": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Обществознание",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Информатика",
+          "room": "15",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Геометрия",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Вероятность и статистика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Обществознание",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "Обществознание",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Основы психологии",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "История",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Индивидуальный проект",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "18",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Обществознание",
+          "room": "10",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Геометрия",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Литература",
+          "room": "18",
+          "cancelled": false
+        }
+      ]
+    },
+    "11": {
+      "MONDAY": [
+        {
+          "number": 1,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Русский язык",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Биология",
+          "room": "16",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Химия",
+          "room": "33",
+          "cancelled": false
+        }
+      ],
+      "TUESDAY": [
+        {
+          "number": 1,
+          "subject": "Химия",
+          "room": "22",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Обществознание",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "География",
+          "room": "21",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Информатика",
+          "room": "12",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Геометрия",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Вероятность и статистика",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ],
+      "WEDNESDAY": [
+        {
+          "number": 1,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Обществознание",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "ОБЗР",
+          "room": "22",
+          "cancelled": false
+        }
+      ],
+      "THURSDAY": [
+        {
+          "number": 1,
+          "subject": "Обществознание",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Алгебра",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Физика",
+          "room": "30",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Основы педагогики",
+          "room": "30",
+          "cancelled": false
+        }
+      ],
+      "FRIDAY": [
+        {
+          "number": 1,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 2,
+          "subject": "Литература",
+          "room": "17",
+          "cancelled": false
+        },
+        {
+          "number": 3,
+          "subject": "Геометрия",
+          "room": "14",
+          "cancelled": false
+        },
+        {
+          "number": 4,
+          "subject": "История",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 5,
+          "subject": "Обществознание",
+          "room": "9",
+          "cancelled": false
+        },
+        {
+          "number": 6,
+          "subject": "Иностранный язык",
+          "room": "19/26",
+          "cancelled": false
+        },
+        {
+          "number": 7,
+          "subject": "Физкультура",
+          "room": null,
+          "cancelled": false
+        }
+      ]
+    }
+  }
+}

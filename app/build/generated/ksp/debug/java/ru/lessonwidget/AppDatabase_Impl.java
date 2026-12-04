@@ -16,6 +16,7 @@ import java.lang.Override;
 import java.lang.String;
 import java.lang.SuppressWarnings;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -31,7 +32,7 @@ public final class AppDatabase_Impl extends AppDatabase {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(6) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(8) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `schedule` (`id` INTEGER NOT NULL, `text` TEXT NOT NULL, PRIMARY KEY(`id`))");
@@ -40,8 +41,11 @@ public final class AppDatabase_Impl extends AppDatabase {
         db.execSQL("CREATE TABLE IF NOT EXISTS `change_history` (`id` INTEGER NOT NULL, `snapshotJson` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `netschool_cache` (`category` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`category`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS `local_schedule_plan` (`id` INTEGER NOT NULL, `payloadJson` TEXT NOT NULL, PRIMARY KEY(`id`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `school_classes` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `grade` INTEGER NOT NULL, `sortOrder` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `class_schedules` (`classId` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, PRIMARY KEY(`classId`), FOREIGN KEY(`classId`) REFERENCES `school_classes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `legacy_payload_backups` (`kind` TEXT NOT NULL, `recordId` TEXT NOT NULL, `payloadJson` TEXT NOT NULL, `archivedAt` INTEGER NOT NULL, PRIMARY KEY(`kind`, `recordId`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5ba448cba03bdaa1272f6bf03111f591')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a291a902ba75021d626ff09deffe8ca1')");
       }
 
       @Override
@@ -52,6 +56,9 @@ public final class AppDatabase_Impl extends AppDatabase {
         db.execSQL("DROP TABLE IF EXISTS `change_history`");
         db.execSQL("DROP TABLE IF EXISTS `netschool_cache`");
         db.execSQL("DROP TABLE IF EXISTS `local_schedule_plan`");
+        db.execSQL("DROP TABLE IF EXISTS `school_classes`");
+        db.execSQL("DROP TABLE IF EXISTS `class_schedules`");
+        db.execSQL("DROP TABLE IF EXISTS `legacy_payload_backups`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -73,6 +80,7 @@ public final class AppDatabase_Impl extends AppDatabase {
       @Override
       public void onOpen(@NonNull final SupportSQLiteDatabase db) {
         mDatabase = db;
+        db.execSQL("PRAGMA foreign_keys = ON");
         internalInitInvalidationTracker(db);
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
@@ -177,9 +185,50 @@ public final class AppDatabase_Impl extends AppDatabase {
                   + " Expected:\n" + _infoLocalSchedulePlan + "\n"
                   + " Found:\n" + _existingLocalSchedulePlan);
         }
+        final HashMap<String, TableInfo.Column> _columnsSchoolClasses = new HashMap<String, TableInfo.Column>(4);
+        _columnsSchoolClasses.put("id", new TableInfo.Column("id", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsSchoolClasses.put("name", new TableInfo.Column("name", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsSchoolClasses.put("grade", new TableInfo.Column("grade", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsSchoolClasses.put("sortOrder", new TableInfo.Column("sortOrder", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysSchoolClasses = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesSchoolClasses = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoSchoolClasses = new TableInfo("school_classes", _columnsSchoolClasses, _foreignKeysSchoolClasses, _indicesSchoolClasses);
+        final TableInfo _existingSchoolClasses = TableInfo.read(db, "school_classes");
+        if (!_infoSchoolClasses.equals(_existingSchoolClasses)) {
+          return new RoomOpenHelper.ValidationResult(false, "school_classes(ru.lessonwidget.SchoolClassEntity).\n"
+                  + " Expected:\n" + _infoSchoolClasses + "\n"
+                  + " Found:\n" + _existingSchoolClasses);
+        }
+        final HashMap<String, TableInfo.Column> _columnsClassSchedules = new HashMap<String, TableInfo.Column>(2);
+        _columnsClassSchedules.put("classId", new TableInfo.Column("classId", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsClassSchedules.put("payloadJson", new TableInfo.Column("payloadJson", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysClassSchedules = new HashSet<TableInfo.ForeignKey>(1);
+        _foreignKeysClassSchedules.add(new TableInfo.ForeignKey("school_classes", "CASCADE", "NO ACTION", Arrays.asList("classId"), Arrays.asList("id")));
+        final HashSet<TableInfo.Index> _indicesClassSchedules = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoClassSchedules = new TableInfo("class_schedules", _columnsClassSchedules, _foreignKeysClassSchedules, _indicesClassSchedules);
+        final TableInfo _existingClassSchedules = TableInfo.read(db, "class_schedules");
+        if (!_infoClassSchedules.equals(_existingClassSchedules)) {
+          return new RoomOpenHelper.ValidationResult(false, "class_schedules(ru.lessonwidget.ClassScheduleEntity).\n"
+                  + " Expected:\n" + _infoClassSchedules + "\n"
+                  + " Found:\n" + _existingClassSchedules);
+        }
+        final HashMap<String, TableInfo.Column> _columnsLegacyPayloadBackups = new HashMap<String, TableInfo.Column>(4);
+        _columnsLegacyPayloadBackups.put("kind", new TableInfo.Column("kind", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsLegacyPayloadBackups.put("recordId", new TableInfo.Column("recordId", "TEXT", true, 2, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsLegacyPayloadBackups.put("payloadJson", new TableInfo.Column("payloadJson", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsLegacyPayloadBackups.put("archivedAt", new TableInfo.Column("archivedAt", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysLegacyPayloadBackups = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesLegacyPayloadBackups = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoLegacyPayloadBackups = new TableInfo("legacy_payload_backups", _columnsLegacyPayloadBackups, _foreignKeysLegacyPayloadBackups, _indicesLegacyPayloadBackups);
+        final TableInfo _existingLegacyPayloadBackups = TableInfo.read(db, "legacy_payload_backups");
+        if (!_infoLegacyPayloadBackups.equals(_existingLegacyPayloadBackups)) {
+          return new RoomOpenHelper.ValidationResult(false, "legacy_payload_backups(ru.lessonwidget.LegacyPayloadBackupEntity).\n"
+                  + " Expected:\n" + _infoLegacyPayloadBackups + "\n"
+                  + " Found:\n" + _existingLegacyPayloadBackups);
+        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "5ba448cba03bdaa1272f6bf03111f591", "f32a0a027bf669282b023e00b8d84da1");
+    }, "a291a902ba75021d626ff09deffe8ca1", "f521e09da98f0b8b56fd4c25ef0effd2");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -190,24 +239,37 @@ public final class AppDatabase_Impl extends AppDatabase {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "schedule","events","daily_schedules","change_history","netschool_cache","local_schedule_plan");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "schedule","events","daily_schedules","change_history","netschool_cache","local_schedule_plan","school_classes","class_schedules","legacy_payload_backups");
   }
 
   @Override
   public void clearAllTables() {
     super.assertNotMainThread();
     final SupportSQLiteDatabase _db = super.getOpenHelper().getWritableDatabase();
+    final boolean _supportsDeferForeignKeys = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP;
     try {
+      if (!_supportsDeferForeignKeys) {
+        _db.execSQL("PRAGMA foreign_keys = FALSE");
+      }
       super.beginTransaction();
+      if (_supportsDeferForeignKeys) {
+        _db.execSQL("PRAGMA defer_foreign_keys = TRUE");
+      }
       _db.execSQL("DELETE FROM `schedule`");
       _db.execSQL("DELETE FROM `events`");
       _db.execSQL("DELETE FROM `daily_schedules`");
       _db.execSQL("DELETE FROM `change_history`");
       _db.execSQL("DELETE FROM `netschool_cache`");
       _db.execSQL("DELETE FROM `local_schedule_plan`");
+      _db.execSQL("DELETE FROM `school_classes`");
+      _db.execSQL("DELETE FROM `class_schedules`");
+      _db.execSQL("DELETE FROM `legacy_payload_backups`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();
+      if (!_supportsDeferForeignKeys) {
+        _db.execSQL("PRAGMA foreign_keys = TRUE");
+      }
       _db.query("PRAGMA wal_checkpoint(FULL)").close();
       if (!_db.inTransaction()) {
         _db.execSQL("VACUUM");

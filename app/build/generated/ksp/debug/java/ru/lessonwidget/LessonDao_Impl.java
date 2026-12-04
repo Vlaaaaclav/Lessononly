@@ -43,6 +43,14 @@ public final class LessonDao_Impl implements LessonDao {
 
   private final EntityInsertionAdapter<LocalSchedulePlanEntity> __insertionAdapterOfLocalSchedulePlanEntity;
 
+  private final EntityInsertionAdapter<SchoolClassEntity> __insertionAdapterOfSchoolClassEntity;
+
+  private final EntityInsertionAdapter<SchoolClassEntity> __insertionAdapterOfSchoolClassEntity_1;
+
+  private final EntityInsertionAdapter<ClassScheduleEntity> __insertionAdapterOfClassScheduleEntity;
+
+  private final EntityInsertionAdapter<LegacyPayloadBackupEntity> __insertionAdapterOfLegacyPayloadBackupEntity;
+
   private final SharedSQLiteStatement __preparedStmtOfClearEvents;
 
   private final SharedSQLiteStatement __preparedStmtOfClearDailySchedules;
@@ -161,6 +169,68 @@ public final class LessonDao_Impl implements LessonDao {
           @NonNull final LocalSchedulePlanEntity entity) {
         statement.bindLong(1, entity.getId());
         statement.bindString(2, entity.getPayloadJson());
+      }
+    };
+    this.__insertionAdapterOfSchoolClassEntity = new EntityInsertionAdapter<SchoolClassEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR IGNORE INTO `school_classes` (`id`,`name`,`grade`,`sortOrder`) VALUES (?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final SchoolClassEntity entity) {
+        statement.bindString(1, entity.getId());
+        statement.bindString(2, entity.getName());
+        statement.bindLong(3, entity.getGrade());
+        statement.bindLong(4, entity.getSortOrder());
+      }
+    };
+    this.__insertionAdapterOfSchoolClassEntity_1 = new EntityInsertionAdapter<SchoolClassEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `school_classes` (`id`,`name`,`grade`,`sortOrder`) VALUES (?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final SchoolClassEntity entity) {
+        statement.bindString(1, entity.getId());
+        statement.bindString(2, entity.getName());
+        statement.bindLong(3, entity.getGrade());
+        statement.bindLong(4, entity.getSortOrder());
+      }
+    };
+    this.__insertionAdapterOfClassScheduleEntity = new EntityInsertionAdapter<ClassScheduleEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `class_schedules` (`classId`,`payloadJson`) VALUES (?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final ClassScheduleEntity entity) {
+        statement.bindString(1, entity.getClassId());
+        statement.bindString(2, entity.getPayloadJson());
+      }
+    };
+    this.__insertionAdapterOfLegacyPayloadBackupEntity = new EntityInsertionAdapter<LegacyPayloadBackupEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR IGNORE INTO `legacy_payload_backups` (`kind`,`recordId`,`payloadJson`,`archivedAt`) VALUES (?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final LegacyPayloadBackupEntity entity) {
+        statement.bindString(1, entity.getKind());
+        statement.bindString(2, entity.getRecordId());
+        statement.bindString(3, entity.getPayloadJson());
+        statement.bindLong(4, entity.getArchivedAt());
       }
     };
     this.__preparedStmtOfClearEvents = new SharedSQLiteStatement(__db) {
@@ -302,6 +372,101 @@ public final class LessonDao_Impl implements LessonDao {
         __db.beginTransaction();
         try {
           __insertionAdapterOfLocalSchedulePlanEntity.insert(plan);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object putSchoolClasses(final List<SchoolClassEntity> classes,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfSchoolClassEntity.insert(classes);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object putSchoolClass(final SchoolClassEntity schoolClass,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfSchoolClassEntity_1.insert(schoolClass);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object putClassSchedule(final ClassScheduleEntity schedule,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfClassScheduleEntity.insert(schedule);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object putClassSchedules(final List<ClassScheduleEntity> schedules,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfClassScheduleEntity.insert(schedules);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object archiveLegacyPayload(final LegacyPayloadBackupEntity backup,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfLegacyPayloadBackupEntity.insert(backup);
           __db.setTransactionSuccessful();
           return Unit.INSTANCE;
         } finally {
@@ -636,6 +801,112 @@ public final class LessonDao_Impl implements LessonDao {
             _result = new LocalSchedulePlanEntity(_tmpId,_tmpPayloadJson);
           } else {
             _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getSchoolClasses(final Continuation<? super List<SchoolClassEntity>> $completion) {
+    final String _sql = "SELECT * FROM school_classes ORDER BY grade, sortOrder";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<SchoolClassEntity>>() {
+      @Override
+      @NonNull
+      public List<SchoolClassEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfName = CursorUtil.getColumnIndexOrThrow(_cursor, "name");
+          final int _cursorIndexOfGrade = CursorUtil.getColumnIndexOrThrow(_cursor, "grade");
+          final int _cursorIndexOfSortOrder = CursorUtil.getColumnIndexOrThrow(_cursor, "sortOrder");
+          final List<SchoolClassEntity> _result = new ArrayList<SchoolClassEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final SchoolClassEntity _item;
+            final String _tmpId;
+            _tmpId = _cursor.getString(_cursorIndexOfId);
+            final String _tmpName;
+            _tmpName = _cursor.getString(_cursorIndexOfName);
+            final int _tmpGrade;
+            _tmpGrade = _cursor.getInt(_cursorIndexOfGrade);
+            final int _tmpSortOrder;
+            _tmpSortOrder = _cursor.getInt(_cursorIndexOfSortOrder);
+            _item = new SchoolClassEntity(_tmpId,_tmpName,_tmpGrade,_tmpSortOrder);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getClassSchedule(final String classId,
+      final Continuation<? super ClassScheduleEntity> $completion) {
+    final String _sql = "SELECT * FROM class_schedules WHERE classId = ?";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    _statement.bindString(_argIndex, classId);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<ClassScheduleEntity>() {
+      @Override
+      @Nullable
+      public ClassScheduleEntity call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfClassId = CursorUtil.getColumnIndexOrThrow(_cursor, "classId");
+          final int _cursorIndexOfPayloadJson = CursorUtil.getColumnIndexOrThrow(_cursor, "payloadJson");
+          final ClassScheduleEntity _result;
+          if (_cursor.moveToFirst()) {
+            final String _tmpClassId;
+            _tmpClassId = _cursor.getString(_cursorIndexOfClassId);
+            final String _tmpPayloadJson;
+            _tmpPayloadJson = _cursor.getString(_cursorIndexOfPayloadJson);
+            _result = new ClassScheduleEntity(_tmpClassId,_tmpPayloadJson);
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getClassSchedules(
+      final Continuation<? super List<ClassScheduleEntity>> $completion) {
+    final String _sql = "SELECT * FROM class_schedules";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<ClassScheduleEntity>>() {
+      @Override
+      @NonNull
+      public List<ClassScheduleEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfClassId = CursorUtil.getColumnIndexOrThrow(_cursor, "classId");
+          final int _cursorIndexOfPayloadJson = CursorUtil.getColumnIndexOrThrow(_cursor, "payloadJson");
+          final List<ClassScheduleEntity> _result = new ArrayList<ClassScheduleEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final ClassScheduleEntity _item;
+            final String _tmpClassId;
+            _tmpClassId = _cursor.getString(_cursorIndexOfClassId);
+            final String _tmpPayloadJson;
+            _tmpPayloadJson = _cursor.getString(_cursorIndexOfPayloadJson);
+            _item = new ClassScheduleEntity(_tmpClassId,_tmpPayloadJson);
+            _result.add(_item);
           }
           return _result;
         } finally {

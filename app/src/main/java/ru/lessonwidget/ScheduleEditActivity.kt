@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -27,6 +28,11 @@ class ScheduleEditActivity : ThemedActivity() {
         val start: EditText,
         val end: EditText,
         val subject: EditText,
+        val number: EditText,
+        val room: EditText,
+        val numbered: CheckBox,
+        val status: Spinner,
+        val id: String,
         val container: LinearLayout,
     )
 
@@ -47,17 +53,20 @@ class ScheduleEditActivity : ThemedActivity() {
     private lateinit var tableValidation: TextView
     private var selectedDay: DayOfWeek = DayOfWeek.MONDAY
     private var isTextMode = false
+    private lateinit var classId: String
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
-        val initialText = Store.scheduleText(this)
+        classId = intent.getStringExtra(EXTRA_CLASS_ID) ?: Store.selectedClassId(this)
+        val schoolClass = Store.schoolClasses(this).first { it.id == classId }
+        val initialText = Store.scheduleText(this, classId)
         val parsed = ScheduleParser.parse(initialText)
 
         showScreen(selectedSection = MainSection.SCHEDULE) { root ->
             root.addView(
                 screenHeader(
                     "Обычное расписание",
-                    "Настрой уроки на неделю или отредактируй расписание текстом.",
+                    "Класс ${schoolClass.name} · настрой уроки и кабинеты или отредактируй расписание текстом.",
                 ),
             )
 
@@ -209,13 +218,22 @@ class ScheduleEditActivity : ThemedActivity() {
         var numberedLesson = 0
         dayLessons.forEach { fields ->
             val subject = fields.subject.text.toString().trim()
+            val explicitNumber = fields.number.text.toString().toIntOrNull()
+            if (fields.numbered.isChecked && explicitNumber == null) numberedLesson++
             fields.container.apply {
                 val heading = findViewWithTag<TextView>("lesson_number")
                 heading?.text = when {
                     subject.equals("Линейка", ignoreCase = true) -> "Линейка"
                     subject.startsWith("0.") -> "Нулевой урок"
-                    else -> getString(R.string.lesson_number, ++numberedLesson)
+                    !fields.numbered.isChecked -> "Дополнительный интервал"
+                    else -> getString(
+                        R.string.lesson_number,
+                        explicitNumber ?: numberedLesson,
+                    )
                 }
+            }
+            if (fields.numbered.isChecked && explicitNumber != null) {
+                numberedLesson = maxOf(numberedLesson, explicitNumber)
             }
             rowsContainer.addView(fields.container)
         }
@@ -252,6 +270,43 @@ class ScheduleEditActivity : ThemedActivity() {
             ).apply { topMargin = dp(4) }
         }
         row.addView(subject)
+        val detailRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val number = inputField("№ урока").apply {
+            setText(lesson?.lessonNumber?.toString().orEmpty())
+            inputType = InputType.TYPE_CLASS_NUMBER
+            layoutParams = weightedParams()
+        }
+        detailRow.addView(number)
+        val room = inputField("Кабинет").apply {
+            setText(lesson?.room.orEmpty())
+            layoutParams = weightedParams()
+        }
+        detailRow.addView(room)
+        row.addView(detailRow)
+        val numbered = CheckBox(this).apply {
+            text = "Учитывать как урок"
+            isChecked = lesson?.isNumberedLesson ?: true
+            setTextColor(uiText())
+        }
+        row.addView(numbered)
+        val status = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@ScheduleEditActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                listOf("Обычный", "Заменён", "Отменён"),
+            )
+            setSelection(
+                when (lesson?.status ?: LessonStatus.SCHEDULED) {
+                    LessonStatus.SCHEDULED -> 0
+                    LessonStatus.REPLACED -> 1
+                    LessonStatus.CANCELLED -> 2
+                },
+            )
+        }
+        row.addView(status)
         val orderControls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
@@ -266,8 +321,18 @@ class ScheduleEditActivity : ThemedActivity() {
             lessonsByDay.getValue(selectedDay).removeAll { it.container === row }
             renderDay()
         })
-        val fields = LessonFields(start, end, subject, row)
-        listOf(start, end, subject).forEach { edit ->
+        val fields = LessonFields(
+            start,
+            end,
+            subject,
+            number,
+            room,
+            numbered,
+            status,
+            lesson?.id?.takeIf(String::isNotBlank) ?: java.util.UUID.randomUUID().toString(),
+            row,
+        )
+        listOf(start, end, subject, number, room).forEach { edit ->
             edit.addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = updateTableValidation()
@@ -328,7 +393,7 @@ class ScheduleEditActivity : ThemedActivity() {
                     val copies = source.mapNotNull { fields ->
                         val start = parseTime(fields.start.text.toString()) ?: return@setItems
                         val end = parseTime(fields.end.text.toString()) ?: return@setItems
-                        Lesson(fields.subject.text.toString(), start, end)
+                        lessonFromFields(fields)?.copy(id = java.util.UUID.randomUUID().toString())
                     }
                     if (copies.size != source.size) {
                         errorView.text = "Сначала исправь время уроков в исходном дне."
@@ -391,9 +456,32 @@ class ScheduleEditActivity : ThemedActivity() {
             if (entries.isEmpty()) return@forEach
             appendLine(dayNames.getValue(day))
             entries.forEach { fields ->
+                val status = when (fields.status.selectedItemPosition) {
+                    1 -> " [Заменён]"
+                    2 -> " [Отменён]"
+                    else -> ""
+                }
+                val subject = fields.subject.text.toString().trim().ifBlank {
+                    if (fields.status.selectedItemPosition == CANCELLED_STATUS_INDEX) "" else "Урок"
+                }
+                val number = fields.number.text.toString().trim().takeIf {
+                    fields.numbered.isChecked && it.isNotEmpty()
+                }?.let { " [№$it]" }.orEmpty()
+                val displayedSubject = if (
+                    !fields.numbered.isChecked &&
+                    subject.isNotBlank() &&
+                    !subject.equals("Линейка", ignoreCase = true) &&
+                    !subject.startsWith("0.")
+                ) {
+                    "0. $subject"
+                } else {
+                    subject
+                }
+                val room = fields.room.text.toString().trim().takeIf(String::isNotBlank)
+                    ?.let { " — Кабинет $it" }.orEmpty()
                 appendLine(
                     "${fields.start.text.toString().trim()}-${fields.end.text.toString().trim()} — " +
-                        fields.subject.text.toString().trim(),
+                        "$displayedSubject$number$status$room",
                 )
             }
         }
@@ -404,27 +492,21 @@ class ScheduleEditActivity : ThemedActivity() {
             val invalidEntry = lessonsByDay.values.flatten().firstOrNull { fields ->
                 val start = parseTime(fields.start.text.toString())
                 val end = parseTime(fields.end.text.toString())
-                fields.subject.text.toString().isBlank() ||
+                val number = fields.number.text.toString().trim()
+                (fields.subject.text.toString().isBlank() &&
+                    fields.status.selectedItemPosition != CANCELLED_STATUS_INDEX) ||
                     start == null ||
                     end == null ||
-                    !end.isAfter(start)
+                    !end.isAfter(start) ||
+                    (number.isNotEmpty() && (number.toIntOrNull()?.let { it < 1 } != false))
             }
             val invalidDuration = lessonsByDay.values.flatten().any { fields ->
                 val start = parseTime(fields.start.text.toString())
                 val end = parseTime(fields.end.text.toString())
                 start != null && end != null && !end.isAfter(start)
             }
-            val overlaps = lessonsByDay.values.any { entries ->
-                val times = entries.mapNotNull { fields ->
-                    val start = parseTime(fields.start.text.toString()) ?: return@mapNotNull null
-                    val end = parseTime(fields.end.text.toString()) ?: return@mapNotNull null
-                    start to end
-                }.sortedBy { it.first }
-                times.zipWithNext().any { (current, next) -> next.first.isBefore(current.second) }
-            }
-            if (invalidEntry != null || overlaps) {
+            if (invalidEntry != null) {
                 tableValidation.text = when {
-                    overlaps -> "Сначала исправь пересекающиеся уроки."
                     invalidDuration -> "Окончание урока должно быть позже начала; уроки через полночь не поддерживаются."
                     else -> "Для каждого урока нужны корректное время и название."
                 }
@@ -433,7 +515,16 @@ class ScheduleEditActivity : ThemedActivity() {
             }
         }
         val text = if (isTextMode) input.text.toString() else serializeWeek()
-        val result = ScheduleParser.parse(text)
+        val result = if (isTextMode) {
+            ScheduleParser.parse(text)
+        } else {
+            ParseResult(
+                days.associateWith { day ->
+                    lessonsByDay.getValue(day).mapNotNull(::lessonFromFields)
+                },
+                emptyList(),
+            )
+        }
         if (result.errors.isNotEmpty() || result.lessonCount == 0) {
             errorView.text = if (result.errors.isNotEmpty()) {
                 result.errors.take(8).joinToString("\n") +
@@ -454,18 +545,74 @@ class ScheduleEditActivity : ThemedActivity() {
         }
         val conflicts = ScheduleConflictValidator.findConflicts(
             result.week,
-            Store.events(this),
-            Store.dailySchedules(this),
+            Store.events(this, classId),
+            Store.dailySchedules(this, classId),
         )
-        if (conflicts.isNotEmpty()) {
-            if (!isTextMode) setMode(textMode = true)
-            errorView.text = "Расписание пересекается с другими уроками или событиями:\n" +
-                ScheduleConflictValidator.describe(conflicts)
+        val orderIssues = ScheduleConflictValidator.findLessonOrderIssues(result.week)
+        val plan = LocalSchedulePlan.fromWeek(result.week, classId)
+        plan.validationError()?.let {
+            errorView.text = it
             return
         }
-        Store.saveScheduleText(this, text)
-        Toast.makeText(this, "Сохранено уроков: ${result.lessonCount}", Toast.LENGTH_SHORT).show()
+        val candidate = ClassScheduleRepository.schedule(this, classId).copy(plan = plan)
+        val roomConflicts = Store.roomConflicts(this, candidate)
+        if (conflicts.isNotEmpty() || roomConflicts.isNotEmpty() || orderIssues.isNotEmpty()) {
+            val warning = buildList {
+                if (conflicts.isNotEmpty()) {
+                    add("Пересечения в расписании:\n${ScheduleConflictValidator.describe(conflicts)}")
+                }
+                if (roomConflicts.isNotEmpty()) {
+                    add("Конфликт кабинета:\n${ClassScheduleConflictValidator.describeRoomConflicts(roomConflicts)}")
+                }
+                if (orderIssues.isNotEmpty()) {
+                    add("Проверь порядок уроков:\n${orderIssues.joinToString("\n")}")
+                }
+            }.joinToString("\n\n")
+            AlertDialog.Builder(this)
+                .setTitle("Есть конфликты")
+                .setMessage("$warning\n\nСохранить расписание несмотря на конфликт?")
+                .setPositiveButton("Сохранить") { _, _ -> persistSchedule(text, result.week, plan) }
+                .setNegativeButton("Проверить", null)
+                .show()
+            return
+        }
+        persistSchedule(text, result.week, plan)
+    }
+
+    private fun persistSchedule(
+        text: String,
+        week: Map<DayOfWeek, List<Lesson>>,
+        plan: LocalSchedulePlan,
+    ) {
+        if (isTextMode) {
+            Store.saveScheduleText(this, text, classId)
+        } else {
+            Store.saveLocalSchedulePlan(this, plan, classId)
+        }
+        requestWidgetRefresh(this)
+        ReminderScheduler.scheduleNext(this)
+        val savedCount = week.values.sumOf { it.size }
+        Toast.makeText(this, "Сохранено уроков: $savedCount", Toast.LENGTH_SHORT).show()
         finish()
+    }
+
+    private fun lessonFromFields(fields: LessonFields): Lesson? {
+        val start = parseTime(fields.start.text.toString()) ?: return null
+        val end = parseTime(fields.end.text.toString()) ?: return null
+        val number = fields.number.text.toString().trim().takeIf(String::isNotEmpty)?.toIntOrNull()
+        val isNumbered = fields.numbered.isChecked
+        return Lesson(
+            subject = fields.subject.text.toString().trim(),
+            start = start,
+            end = end,
+            isNumberedLesson = isNumbered,
+            lessonNumber = number?.takeIf { isNumbered },
+            id = fields.id,
+            room = fields.room.text.toString().trim().takeIf(String::isNotEmpty),
+            status = LessonStatus.entries.getOrElse(fields.status.selectedItemPosition) {
+                LessonStatus.SCHEDULED
+            },
+        )
     }
 
     private fun pickFile() {
@@ -490,7 +637,9 @@ class ScheduleEditActivity : ThemedActivity() {
         }
     }
 
-    private companion object {
-        const val REQUEST_FILE = 1001
+    companion object {
+        private const val REQUEST_FILE = 1001
+        private const val CANCELLED_STATUS_INDEX = 2
+        const val EXTRA_CLASS_ID = "ru.lessonwidget.extra.SCHEDULE_EDIT_CLASS_ID"
     }
 }
