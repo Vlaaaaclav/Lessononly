@@ -4,10 +4,15 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +20,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -27,43 +33,80 @@ private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
 fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-private fun Context.appearance() = Store.appAppearance(this)
-fun Context.isDarkUi(): Boolean = appearance().darkMode
-private fun Context.dynamicColor(name: String): Int? {
-    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
-        appearance().themeMode != ThemeMode.SYSTEM
-    ) return null
-    val id = resources.getIdentifier(name, "color", "android")
-    return id.takeIf { it != 0 }?.let(::getColor)
+private fun Bitmap.blur(radius: Int) {
+    val width = this.width
+    val height = this.height
+    val source = IntArray(width * height)
+    val horizontal = IntArray(source.size)
+    getPixels(source, 0, width, 0, 0, width, height)
+
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+            var alpha = 0
+            var red = 0
+            var green = 0
+            var blue = 0
+            var count = 0
+            for (sampleX in (x - radius).coerceAtLeast(0)..(x + radius).coerceAtMost(width - 1)) {
+                val color = source[y * width + sampleX]
+                alpha += (color ushr 24) and 0xFF
+                red += (color ushr 16) and 0xFF
+                green += (color ushr 8) and 0xFF
+                blue += color and 0xFF
+                count++
+            }
+            horizontal[y * width + x] =
+                ((alpha / count) shl 24) or ((red / count) shl 16) or
+                ((green / count) shl 8) or (blue / count)
+        }
+    }
+
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+            var alpha = 0
+            var red = 0
+            var green = 0
+            var blue = 0
+            var count = 0
+            for (sampleY in (y - radius).coerceAtLeast(0)..(y + radius).coerceAtMost(height - 1)) {
+                val color = horizontal[sampleY * width + x]
+                alpha += (color ushr 24) and 0xFF
+                red += (color ushr 16) and 0xFF
+                green += (color ushr 8) and 0xFF
+                blue += color and 0xFF
+                count++
+            }
+            source[y * width + x] =
+                ((alpha / count) shl 24) or ((red / count) shl 16) or
+                ((green / count) shl 8) or (blue / count)
+        }
+    }
+    setPixels(source, 0, width, 0, 0, width, height)
 }
 
-fun Context.uiAccent(): Int = dynamicColor(
-    if (isDarkUi()) "system_accent1_200" else "system_accent1_600",
-)?.takeIf { appearance().accentIndex != 0 } ?: if (appearance().accentIndex == 0) {
+private fun Context.appearance() = Store.appAppearance(this)
+fun Context.isDarkUi(): Boolean = appearance().darkMode
+fun Context.uiAccent(): Int = if (appearance().accentIndex == 0) {
     getColor(if (isDarkUi()) R.color.lessonly_dark_primary else R.color.lessonly_light_primary)
 } else {
-    AppAppearance.accents[appearance().accentIndex]
+    AppAppearance.accents.getOrElse(appearance().accentIndex) {
+        getColor(if (isDarkUi()) R.color.lessonly_dark_primary else R.color.lessonly_light_primary)
+    }
 }
-fun Context.uiText(): Int = dynamicColor(
-    if (isDarkUi()) "system_neutral1_50" else "system_neutral1_900",
-) ?: getColor(if (isDarkUi()) R.color.lessonly_dark_on_surface else R.color.lessonly_light_on_surface)
-fun Context.uiMutedText(): Int = dynamicColor(
-    if (isDarkUi()) "system_neutral2_200" else "system_neutral2_700",
-) ?: getColor(if (isDarkUi()) R.color.lessonly_dark_on_surface_variant else R.color.lessonly_light_on_surface_variant)
-fun Context.uiBackground(): Int = dynamicColor(
-    if (isDarkUi()) "system_neutral1_900" else "system_neutral1_10",
-) ?: getColor(if (isDarkUi()) R.color.lessonly_dark_background else R.color.lessonly_light_background)
-fun Context.uiSurface(): Int = dynamicColor(
-    if (isDarkUi()) "system_neutral1_800" else "system_neutral1_50",
-) ?: getColor(if (isDarkUi()) R.color.lessonly_dark_surface else R.color.lessonly_light_surface)
-fun Context.uiSurfaceHigh(): Int = dynamicColor(
-    if (isDarkUi()) "system_neutral1_700" else "system_neutral1_0",
-) ?: getColor(if (isDarkUi()) R.color.lessonly_dark_surface_high else R.color.lessonly_light_surface_high)
+fun Context.uiText(): Int =
+    getColor(if (isDarkUi()) R.color.lessonly_dark_on_surface else R.color.lessonly_light_on_surface)
+fun Context.uiMutedText(): Int =
+    getColor(if (isDarkUi()) R.color.lessonly_dark_on_surface_variant else R.color.lessonly_light_on_surface_variant)
+fun Context.uiBackground(): Int =
+    getColor(if (isDarkUi()) R.color.lessonly_dark_background else R.color.lessonly_light_background)
+fun Context.uiSurface(): Int =
+    getColor(if (isDarkUi()) R.color.lessonly_dark_surface else R.color.lessonly_light_surface)
+fun Context.uiSurfaceHigh(): Int =
+    getColor(if (isDarkUi()) R.color.lessonly_dark_surface_high else R.color.lessonly_light_surface_high)
 fun Context.uiOutline(): Int =
     getColor(if (isDarkUi()) R.color.lessonly_dark_outline else R.color.lessonly_light_outline)
-fun Context.uiPrimaryContainer(): Int = dynamicColor(
-    if (isDarkUi()) "system_accent1_700" else "system_accent1_100",
-) ?: getColor(if (isDarkUi()) R.color.lessonly_dark_primary_container else R.color.lessonly_light_primary_container)
+fun Context.uiPrimaryContainer(): Int =
+    getColor(if (isDarkUi()) R.color.lessonly_dark_primary_container else R.color.lessonly_light_primary_container)
 fun Context.uiError(): Int =
     getColor(if (isDarkUi()) R.color.lessonly_dark_error else R.color.lessonly_light_error)
 fun Context.uiSuccess(): Int =
@@ -102,21 +145,49 @@ fun Context.label(text: String, sizeSp: Float = 14f, bold: Boolean = false, topD
         layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(topDp) }
     }
 
-fun Context.screenHeader(title: String, subtitle: String): LinearLayout =
-    LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(2), dp(2), dp(2), 0)
-        addView(TextView(context).apply {
-            text = "LESSONLY"
-            textSize = 10f
-            letterSpacing = 0.12f
-            setTextColor(uiAccent())
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        addView(label(title, 27f, bold = true, topDp = 5))
-        addView(label(subtitle, 13f, topDp = 2).apply { setTextColor(uiMutedText()) })
-        layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(4) }
+fun Context.backButton(onClick: () -> Unit): TextView = TextView(this).apply {
+    text = "‹"
+    textSize = 30f
+    gravity = Gravity.CENTER
+    contentDescription = "Назад"
+    setTextColor(uiText())
+    background = RippleDrawable(
+        uiAccentRipple(64),
+        GradientDrawable().apply {
+            setColor(uiSurfaceHigh())
+            cornerRadius = dp(12).toFloat()
+        },
+        null,
+    )
+    isClickable = true
+    isFocusable = true
+    setOnClickListener { onClick() }
+    layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply {
+        marginEnd = dp(8)
     }
+}
+
+fun Context.screenHeader(
+    title: String,
+    subtitle: String,
+    onBack: (() -> Unit)? = null,
+): LinearLayout {
+    val titleBlock = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(label(title, 21f, bold = true))
+        addView(label(subtitle, 12f, topDp = 2).apply { setTextColor(uiMutedText()) })
+    }
+    return LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        if (onBack != null) addView(backButton(onBack))
+        addView(
+            titleBlock,
+            LinearLayout.LayoutParams(if (onBack == null) MATCH else 0, WRAP, if (onBack == null) 0f else 1f),
+        )
+        layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(2) }
+    }
+}
 
 fun Context.actionButton(text: String, onClick: () -> Unit): Button =
     Button(this).apply {
@@ -124,15 +195,15 @@ fun Context.actionButton(text: String, onClick: () -> Unit): Button =
         isAllCaps = false
         textSize = 14f
         setTextColor(uiText())
-        val shape = glassShape(16)
+        val shape = glassShape(12)
         background = android.graphics.drawable.RippleDrawable(
             uiAccentRipple(85),
             shape,
             null,
         )
         gravity = android.view.Gravity.CENTER
-        minHeight = dp(48)
-        setPadding(dp(14), dp(8), dp(14), dp(8))
+        minHeight = dp(44)
+        setPadding(dp(12), dp(7), dp(12), dp(7))
         setOnClickListener { onClick() }
         layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
             topMargin = dp(4)
@@ -143,7 +214,7 @@ fun Context.navigationTile(marker: String, title: String, subtitle: String, onCl
     LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = android.view.Gravity.CENTER_VERTICAL
-        setPadding(dp(8), dp(8), dp(8), dp(8))
+        setPadding(dp(8), dp(7), dp(8), dp(7))
         background = android.graphics.drawable.RippleDrawable(
             uiAccentRipple(68),
             GradientDrawable().apply {
@@ -158,17 +229,21 @@ fun Context.navigationTile(marker: String, title: String, subtitle: String, onCl
         setOnClickListener { onClick() }
         addView(TextView(context).apply {
             text = marker
-            textSize = 18f
+            textSize = 16f
             setTextColor(uiAccent())
             setTypeface(typeface, Typeface.BOLD)
             gravity = android.view.Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(dp(32), WRAP)
+            background = GradientDrawable().apply {
+                setColor(uiSurfaceHigh())
+                cornerRadius = dp(8).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30))
         })
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(context).apply {
                 text = title
-                textSize = 15f
+                textSize = 14f
                 setTextColor(uiText())
                 setTypeface(typeface, Typeface.BOLD)
                 maxLines = 1
@@ -176,7 +251,7 @@ fun Context.navigationTile(marker: String, title: String, subtitle: String, onCl
             })
             addView(TextView(context).apply {
                 text = subtitle
-                textSize = 12f
+                textSize = 11f
                 setTextColor(uiMutedText())
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -188,7 +263,7 @@ fun Context.navigationTile(marker: String, title: String, subtitle: String, onCl
         })
         addView(TextView(context).apply {
             text = "›"
-            textSize = 20f
+            textSize = 18f
             setTextColor(uiMutedText())
         })
     }
@@ -201,10 +276,10 @@ fun Context.sectionHeading(
     orientation = LinearLayout.HORIZONTAL
     gravity = Gravity.CENTER_VERTICAL
     layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
-        topMargin = dp(16)
+        topMargin = dp(12)
         bottomMargin = dp(2)
     }
-    addView(label(title, 18f, bold = true), LinearLayout.LayoutParams(0, WRAP, 1f))
+    addView(label(title, 16f, bold = true), LinearLayout.LayoutParams(0, WRAP, 1f))
     if (actionText != null) {
         addView(TextView(context).apply {
             text = actionText
@@ -224,20 +299,20 @@ fun Context.emptyState(glyph: String, title: String, description: String): Linea
     gravity = Gravity.CENTER_VERTICAL
     addView(TextView(context).apply {
         text = glyph
-        textSize = 22f
+        textSize = 20f
         gravity = Gravity.CENTER
         setTextColor(uiAccent())
         background = GradientDrawable().apply {
             setColor(uiPrimaryContainer())
             cornerRadius = dp(14).toFloat()
         }
-        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply {
             marginEnd = dp(12)
         }
     })
     addView(LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        addView(label(title, 15f, bold = true))
+        addView(label(title, 14f, bold = true))
         addView(label(description, 12f, topDp = 4).apply {
             setTextColor(uiMutedText())
         })
@@ -258,9 +333,9 @@ fun Context.inputField(hintText: String, multiline: Boolean = false): EditText =
     textSize = 14f
     setTextColor(uiText())
     setHintTextColor(uiMutedText())
-    background = glassShape(12)
-    minHeight = dp(48)
-    setPadding(dp(12), dp(10), dp(12), dp(10))
+    background = glassShape(10)
+    minHeight = dp(44)
+    setPadding(dp(12), dp(8), dp(12), dp(8))
     if (!multiline) {
         isSingleLine = true
     } else {
@@ -272,10 +347,14 @@ fun Context.inputField(hintText: String, multiline: Boolean = false): EditText =
 fun Context.card(): LinearLayout = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     val compact = Store.appAppearance(context).compact
-    setPadding(dp(if (compact) 14 else 16), dp(if (compact) 10 else 12), dp(if (compact) 14 else 16), dp(if (compact) 10 else 12))
-    background = glassShape(if (compact) 14 else 16)
+    setPadding(dp(if (compact) 12 else 14), dp(if (compact) 8 else 10), dp(if (compact) 12 else 14), dp(if (compact) 8 else 10))
+    background = GradientDrawable().apply {
+        setColor(uiSurface())
+        cornerRadius = dp(if (compact) 12 else 14).toFloat()
+        setStroke(dp(1), uiOutline())
+    }
     layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
-        topMargin = dp(10)
+        topMargin = dp(8)
     }
 }
 
@@ -289,30 +368,65 @@ enum class MainSection(val title: String, val iconRes: Int) {
 private fun Context.bottomNavigation(
     selected: MainSection,
     onSelected: (MainSection) -> Unit,
-): LinearLayout = LinearLayout(this).apply {
+    backdropSource: ScrollView,
+): FrameLayout = FrameLayout(this).apply {
     val animationsEnabled = Store.appAppearance(context).animations
-    orientation = LinearLayout.HORIZONTAL
-    gravity = android.view.Gravity.CENTER
-    setPadding(dp(6), dp(4), dp(6), dp(4))
-    background = GradientDrawable().apply {
-        setColor(uiSurfaceHigh())
-        setStroke(dp(1), uiOutline())
-        cornerRadius = dp(18).toFloat()
+    val navigationStyle = Store.appAppearance(context).navigationStyle
+    val dark = isDarkUi()
+    setBackgroundColor(Color.TRANSPARENT)
+    setPadding(dp(10), dp(4), dp(10), dp(4))
+    layoutParams = FrameLayout.LayoutParams(MATCH, dp(62))
+
+    val surface = FrameLayout(context).apply {
+        clipToOutline = true
+        background = GradientDrawable().apply {
+            setColor(if (navigationStyle == NavigationStyle.OPAQUE) uiSurfaceHigh() else uiBackground())
+            cornerRadius = dp(24).toFloat()
+            setStroke(dp(1), uiOutline())
+        }
     }
-    layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply {
-        setMargins(dp(10), dp(4), dp(10), dp(6))
+    addView(surface, FrameLayout.LayoutParams(MATCH, MATCH))
+
+    val backdrop = ImageView(context).apply {
+        scaleType = ImageView.ScaleType.FIT_XY
+        if (navigationStyle != NavigationStyle.OPAQUE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setRenderEffect(RenderEffect.createBlurEffect(
+                dp(18).toFloat(),
+                dp(18).toFloat(),
+                Shader.TileMode.CLAMP,
+            ))
+        }
     }
+    surface.addView(backdrop, FrameLayout.LayoutParams(MATCH, MATCH))
+    if (navigationStyle == NavigationStyle.OPAQUE) backdrop.visibility = View.GONE
+
+    if (navigationStyle == NavigationStyle.BLURRED_TRANSPARENT) {
+        surface.addView(View(context).apply {
+            background = GradientDrawable().apply {
+                setColor(if (dark) Color.argb(88, 17, 19, 24) else Color.argb(96, 247, 249, 253))
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), uiOutline())
+            }
+        }, FrameLayout.LayoutParams(MATCH, MATCH))
+    }
+
+    val items = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+        setPadding(dp(6), dp(3), dp(6), dp(3))
+    }
+    surface.addView(items, FrameLayout.LayoutParams(MATCH, MATCH))
     MainSection.entries.forEach { section ->
         val active = section == selected
         val icon = android.widget.ImageView(context).apply {
             setImageResource(section.iconRes)
             setColorFilter(if (active) uiAccent() else uiMutedText())
             contentDescription = section.title
-            layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+            layoutParams = LinearLayout.LayoutParams(dp(18), dp(18))
         }
         val title = TextView(context).apply {
             text = section.title
-            textSize = 11f
+            textSize = 10f
             gravity = Gravity.CENTER
             setTextColor(if (active) uiAccent() else uiMutedText())
             if (active) setTypeface(typeface, Typeface.BOLD)
@@ -324,15 +438,15 @@ private fun Context.bottomNavigation(
                 setColor(if (active) uiAccent() else Color.TRANSPARENT)
                 cornerRadius = dp(2).toFloat()
             }
-            layoutParams = LinearLayout.LayoutParams(dp(16), dp(2)).apply {
-                topMargin = dp(3)
+            layoutParams = LinearLayout.LayoutParams(dp(14), dp(2)).apply {
+                topMargin = dp(2)
             }
             if (active && animationsEnabled) scaleX = 0f
         }
         val item = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            setPadding(dp(4), dp(6), dp(4), dp(6))
+            setPadding(dp(3), dp(3), dp(3), dp(2))
             val accent = uiAccent()
             background = RippleDrawable(
                 ColorStateList(
@@ -399,7 +513,61 @@ private fun Context.bottomNavigation(
                     .start()
             }
         }
-        addView(item)
+        items.addView(item)
+    }
+
+    if (navigationStyle != NavigationStyle.OPAQUE) {
+        var bitmap: Bitmap? = null
+        fun updateBackdrop() {
+            val width = surface.width
+            val height = surface.height
+            if (width <= 0 || height <= 0) return
+            val downsample = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 1 else 3
+            val bitmapWidth = (width / downsample).coerceAtLeast(1)
+            val bitmapHeight = (height / downsample).coerceAtLeast(1)
+            val current = bitmap
+            val target = if (
+                current == null ||
+                current.width != bitmapWidth ||
+                current.height != bitmapHeight
+            ) {
+                Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
+                    .also { bitmap = it }
+            } else {
+                current
+            }
+            target.eraseColor(Color.TRANSPARENT)
+            val sourceLocation = IntArray(2)
+            val surfaceLocation = IntArray(2)
+            backdropSource.getLocationOnScreen(sourceLocation)
+            surface.getLocationOnScreen(surfaceLocation)
+            val canvas = Canvas(target)
+            canvas.save()
+            canvas.scale(1f / downsample, 1f / downsample)
+            canvas.translate(
+                (sourceLocation[0] - surfaceLocation[0]).toFloat(),
+                (sourceLocation[1] - surfaceLocation[1]).toFloat(),
+            )
+            backdropSource.draw(canvas)
+            canvas.restore()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) target.blur(5)
+            backdrop.setImageBitmap(target)
+        }
+        val backdropUpdate = Runnable { updateBackdrop() }
+        fun scheduleBackdropUpdate(delayMillis: Long = 0L) {
+            surface.removeCallbacks(backdropUpdate)
+            surface.postDelayed(backdropUpdate, delayMillis)
+        }
+        surface.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            scheduleBackdropUpdate()
+        }
+        backdropSource.setOnScrollChangeListener { _, _, _, _, _ ->
+            scheduleBackdropUpdate(90L)
+        }
+        surface.post {
+            updateBackdrop()
+            surface.postDelayed({ updateBackdrop() }, 240L)
+        }
     }
 }
 
@@ -423,7 +591,7 @@ fun Activity.showScreen(
     val root = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         val compact = Store.appAppearance(this@showScreen).compact
-        setPadding(dp(if (compact) 14 else 18), dp(if (compact) 14 else 18), dp(if (compact) 14 else 18), dp(88))
+        setPadding(dp(if (compact) 12 else 16), dp(if (compact) 12 else 16), dp(if (compact) 12 else 16), dp(68))
         setBackgroundColor(uiBackground())
     }
     build(root)
@@ -434,18 +602,14 @@ fun Activity.showScreen(
         addView(root, ViewGroup.LayoutParams(MATCH, WRAP))
     }
     if (animationsEnabled) {
-        for (index in 0 until root.childCount) {
-            val child = root.getChildAt(index)
-            child.alpha = 0f
-            child.translationY = dp(7).toFloat()
-            child.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay((index * 18L).coerceAtMost(126L))
-                .setDuration(190)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-        }
+        root.alpha = 0f
+        root.translationY = dp(4).toFloat()
+        root.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(150)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
     }
     val navigationAction: (MainSection) -> Unit = onSectionSelected ?: { section ->
         startActivity(
@@ -459,14 +623,12 @@ fun Activity.showScreen(
         setBackgroundColor(uiBackground())
         addView(scroll, FrameLayout.LayoutParams(MATCH, MATCH))
     }
-    val navigation = bottomNavigation(selectedSection, navigationAction)
+    val navigation = bottomNavigation(selectedSection, navigationAction, scroll)
     fun navigationLayoutParams() = FrameLayout.LayoutParams(
         MATCH,
-        WRAP,
+        dp(62),
         Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
-    ).apply {
-        setMargins(dp(10), dp(4), dp(10), dp(6))
-    }
+    )
 
     frame.addView(navigation, navigationLayoutParams())
     ViewCompat.setOnApplyWindowInsetsListener(frame) { _, insets ->
@@ -475,7 +637,7 @@ fun Activity.showScreen(
         )
         scroll.setPadding(0, safeInsets.top, 0, 0)
         navigation.updateLayoutParams<FrameLayout.LayoutParams> {
-            bottomMargin = dp(6) + safeInsets.bottom
+            bottomMargin = safeInsets.bottom
         }
         insets
     }

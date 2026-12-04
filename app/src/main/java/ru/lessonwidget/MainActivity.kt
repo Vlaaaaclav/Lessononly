@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -32,11 +33,10 @@ import java.util.Locale
 
 class MainActivity : ThemedActivity() {
     private enum class DiaryTab(val title: String) {
-        OVERVIEW("Обзор"),
-        GRADES("Оценки"),
-        RESULTS("Итоги"),
-        HOMEWORK("Задания"),
-        SUBJECTS("Предметы"),
+        OVERVIEW("Оценки"),
+        RESULTS("Четверти"),
+        HOMEWORK("ДЗ"),
+        SUBJECTS("Успеваемость"),
     }
 
     private enum class DiaryHomeworkFilter(val title: String) {
@@ -67,6 +67,8 @@ class MainActivity : ThemedActivity() {
     private var diaryGradeType: String? = null
     private var diaryGradeNewestFirst = true
     private var diaryHomeworkFilter = DiaryHomeworkFilter.ALL
+    private var diaryShowingAllGrades = false
+    private var diaryGradeDetailsFromAllGrades = false
     private var diarySelectedSubjectId: Int? = null
     private var diarySelectedGrade: NetSchoolGradeEntry? = null
     private var completedHomeworkKeys: Set<String> = emptySet()
@@ -110,8 +112,12 @@ class MainActivity : ThemedActivity() {
         if (currentSection == MainSection.DIARY &&
             (diarySelectedGrade != null || diarySelectedSubjectId != null)
         ) {
+            val wasGradeDetails = diarySelectedGrade != null
             diarySelectedGrade = null
             diarySelectedSubjectId = null
+            if (wasGradeDetails) {
+                diaryShowingAllGrades = diaryGradeDetailsFromAllGrades
+            }
             render()
             return
         }
@@ -161,8 +167,8 @@ class MainActivity : ThemedActivity() {
         dateHeader.addView(ImageView(this).apply {
             setImageResource(R.drawable.lessonly_calendar_cap_icon)
             contentDescription = "Lessonly"
-            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-                marginEnd = dp(9)
+            layoutParams = LinearLayout.LayoutParams(dp(28), dp(28)).apply {
+                marginEnd = dp(8)
             }
         })
         dateHeader.addView(LinearLayout(this).apply {
@@ -181,7 +187,8 @@ class MainActivity : ThemedActivity() {
                 },
                 null,
             )
-            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+            layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+            setPadding(dp(9), dp(9), dp(9), dp(9))
             contentDescription = "Уведомления"
             isClickable = true
             isFocusable = true
@@ -199,13 +206,13 @@ class MainActivity : ThemedActivity() {
                     in 18..22 -> "Добрый вечер"
                     else -> "Хорошего отдыха"
                 },
-                27f,
+                21f,
                 bold = true,
-                topDp = 16,
+                topDp = 12,
             ),
         )
         val selectedClass = Store.schoolClasses(this).first { it.id == Store.selectedClassId(this) }
-        root.addView(label("${selectedClass.name} · твой учебный день", 13f, topDp = 3)
+        root.addView(label("${selectedClass.name} · твой учебный день", 12f, topDp = 2)
             .apply { setTextColor(uiMutedText()) })
 
         val hero = lessonCard(planner, state, now)
@@ -251,6 +258,11 @@ class MainActivity : ThemedActivity() {
             }
             root.addView(list)
         }
+        root.addView(card().apply {
+            addView(navigationTile("▤", "Дневник", "Оценки, четверти и домашние задания") {
+                navigate(MainSection.DIARY)
+            })
+        })
     }
 
     private fun lessonCard(
@@ -261,17 +273,16 @@ class MainActivity : ThemedActivity() {
         val primary = state.primary
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setPadding(dp(14), dp(11), dp(14), dp(11))
             background = GradientDrawable().apply {
                 setColor(uiPrimaryContainer())
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), uiAccent())
+                cornerRadius = dp(16).toFloat()
             }
-            elevation = dp(2).toFloat()
+            elevation = 0f
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(12) }
+            ).apply { topMargin = dp(10) }
         }
         val titleDate = primary?.let { primaryDate(planner, it, now.toLocalDate()) }
         val status = when {
@@ -290,7 +301,7 @@ class MainActivity : ThemedActivity() {
         top.addView(TextView(this).apply {
             text = status
             textSize = 12f
-            setTextColor(uiAccent())
+            setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
@@ -299,10 +310,10 @@ class MainActivity : ThemedActivity() {
                 text = "$number урок"
                 textSize = 11f
                 gravity = Gravity.CENTER
-                setTextColor(uiText())
+                setTextColor(Color.WHITE)
                 setPadding(dp(10), dp(5), dp(10), dp(5))
                 background = GradientDrawable().apply {
-                    setColor(Color.argb(42, Color.red(uiAccent()), Color.green(uiAccent()), Color.blue(uiAccent())))
+                    setColor(Color.argb(34, 255, 255, 255))
                     cornerRadius = dp(12).toFloat()
                 }
             })
@@ -320,7 +331,7 @@ class MainActivity : ThemedActivity() {
             primary != null -> primary.displayName.removePrefix("★ ")
             else -> state.todayReasonText ?: "Занятий пока нет"
         }
-        card.addView(label(title, 22f, bold = true, topDp = 8).apply {
+        card.addView(label(title, 20f, bold = true, topDp = 6).apply {
             setTextColor(uiText())
             maxLines = 2
         })
@@ -333,9 +344,9 @@ class MainActivity : ThemedActivity() {
                         state.isBreak -> "Далее · ${primary.displayName.removePrefix("★ ")} · ${primary.timeRange}$room"
                         else -> "${primary.timeRange}$room${if (titleDate != null && titleDate != now.toLocalDate()) " · ${state.dayLabel}" else ""}"
                     },
-                    13f,
-                    topDp = 3,
-                ).apply { setTextColor(uiMutedText()) },
+                    12f,
+                    topDp = 2,
+                ).apply { setTextColor(Color.argb(220, 255, 255, 255)) },
             )
         }
 
@@ -353,12 +364,12 @@ class MainActivity : ThemedActivity() {
             card.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100
                 this.progress = progress
-                progressTintList = ColorStateList.valueOf(uiAccent())
+                progressTintList = ColorStateList.valueOf(Color.WHITE)
                 progressBackgroundTintList = ColorStateList.valueOf(getColor(R.color.lessonly_primary_track))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    dp(5),
-                ).apply { topMargin = dp(12) }
+                    dp(4),
+                ).apply { topMargin = dp(9) }
             })
             val progressDetails = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -366,7 +377,7 @@ class MainActivity : ThemedActivity() {
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(6) }
+                ).apply { topMargin = dp(4) }
             }
             progressDetails.addView(label(
                 when {
@@ -380,13 +391,13 @@ class MainActivity : ThemedActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             progressDetails.addView(label("$progress%", 12f, bold = true).apply {
-                setTextColor(uiAccent())
+                setTextColor(Color.WHITE)
             })
             card.addView(progressDetails)
             card.addView(label(
                 durationLabel(state.remainingMinutes ?: 0L),
                 12f,
-                topDp = 2,
+                topDp = 1,
             ).apply { setTextColor(uiMutedText()) })
         }
 
@@ -394,8 +405,8 @@ class MainActivity : ThemedActivity() {
             val minutesUntil = Duration.between(now, titleDate.atTime(primary.start))
                 .toMinutes().coerceAtLeast(0)
             card.addView(
-                label("Начнётся через ${durationLabel(minutesUntil)}", 12f, topDp = 8).apply {
-                    setTextColor(uiMutedText())
+                label("Начнётся через ${durationLabel(minutesUntil)}", 12f, topDp = 6).apply {
+                    setTextColor(Color.argb(220, 255, 255, 255))
                 },
             )
         }
@@ -499,18 +510,18 @@ class MainActivity : ThemedActivity() {
         monthRow.addView(scheduleAction("‹") {
             selectedScheduleDate = selectedScheduleDate.minusWeeks(1)
             render()
-        }, LinearLayout.LayoutParams(dp(44), dp(44)))
-        monthRow.addView(label(monthLabel, 16f, bold = true).apply {
+        }, LinearLayout.LayoutParams(dp(36), dp(36)))
+        monthRow.addView(label(monthLabel, 14f, bold = true).apply {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         monthRow.addView(scheduleAction("Сегодня") {
             selectedScheduleDate = LocalDate.now()
             render()
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)))
         monthRow.addView(scheduleAction("›") {
             selectedScheduleDate = selectedScheduleDate.plusWeeks(1)
             render()
-        }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        }, LinearLayout.LayoutParams(dp(36), dp(36)))
         root.addView(monthRow)
 
         val dayPicker = LinearLayout(this).apply {
@@ -529,10 +540,10 @@ class MainActivity : ThemedActivity() {
             val chip = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(2), dp(8), dp(2), dp(8))
+                setPadding(dp(2), dp(6), dp(2), dp(6))
                 background = GradientDrawable().apply {
                     setColor(if (selected) uiAccent() else Color.TRANSPARENT)
-                    cornerRadius = dp(14).toFloat()
+                    cornerRadius = dp(11).toFloat()
                 }
                 isClickable = true
                 isFocusable = true
@@ -590,15 +601,12 @@ class MainActivity : ThemedActivity() {
             }
             root.addView(emptyState("◷", reason ?: "Занятий нет", "Выбери другой день или измени расписание."))
         } else {
-            val lessonList = card()
-            lessons.forEachIndexed { index, lesson ->
-                if (index > 0) addDivider(lessonList)
+            lessons.forEach { lesson ->
                 val isCurrent = selectedDate == now.toLocalDate() &&
                     lesson.status != LessonStatus.CANCELLED &&
                     nowTime >= lesson.start && nowTime < lesson.end
-                lessonList.addView(scheduleLessonRow(lesson, isCurrent))
+                root.addView(scheduleLessonRow(lesson, isCurrent))
             }
-            root.addView(lessonList)
         }
 
         root.addView(sectionHeading("Управление расписанием"))
@@ -633,19 +641,28 @@ class MainActivity : ThemedActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(dp(10), dp(9), dp(10), dp(9))
+            background = GradientDrawable().apply {
+                setColor(if (isCurrent) uiPrimaryContainer() else uiSurface())
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), if (isCurrent) uiAccent() else uiOutline())
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(6) }
             addView(TextView(context).apply {
                 text = lesson.lessonNumber?.toString() ?: if (lesson.isEvent) "•" else "—"
-                textSize = 13f
+                textSize = 12f
                 gravity = Gravity.CENTER
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(if (isCurrent) Color.WHITE else uiText())
                 background = GradientDrawable().apply {
                     setColor(if (isCurrent) uiAccent() else uiSurfaceHigh())
-                    cornerRadius = dp(14).toFloat()
+                    cornerRadius = dp(11).toFloat()
                 }
-                layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply {
-                    marginEnd = dp(12)
+                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                    marginEnd = dp(10)
                 }
             })
             addView(LinearLayout(context).apply {
@@ -655,19 +672,19 @@ class MainActivity : ThemedActivity() {
                     textSize = 14f
                     maxLines = 2
                     ellipsize = android.text.TextUtils.TruncateAt.END
-                    setTextColor(if (isCurrent) uiAccent() else uiText())
+                    setTextColor(if (isCurrent) Color.WHITE else uiText())
                     if (isCurrent) setTypeface(typeface, Typeface.BOLD)
                 })
                 addView(TextView(context).apply {
                     text = lesson.timeRange
                     textSize = 11f
-                    setTextColor(uiMutedText())
+                    setTextColor(if (isCurrent) Color.argb(220, 255, 255, 255) else uiMutedText())
                 })
                 lesson.room?.takeIf(String::isNotBlank)?.let { room ->
                     addView(TextView(context).apply {
                         text = "Кабинет $room"
                         textSize = 11f
-                        setTextColor(uiMutedText())
+                        setTextColor(if (isCurrent) Color.argb(220, 255, 255, 255) else uiMutedText())
                     })
                 }
                 val status = when (lesson.status) {
@@ -688,8 +705,13 @@ class MainActivity : ThemedActivity() {
                 addView(TextView(context).apply {
                     text = "Сейчас"
                     textSize = 10f
-                    setTextColor(uiAccent())
+                    setTextColor(Color.WHITE)
                     setTypeface(typeface, Typeface.BOLD)
+                    setPadding(dp(7), dp(4), dp(7), dp(4))
+                    background = GradientDrawable().apply {
+                        setColor(uiAccent())
+                        cornerRadius = dp(10).toFloat()
+                    }
                 })
             }
         }
@@ -736,9 +758,14 @@ class MainActivity : ThemedActivity() {
         renderDiaryStatus(root, result)
 
         when (diaryTab) {
-            DiaryTab.OVERVIEW -> renderDiaryOverview(root, data)
-            DiaryTab.GRADES -> diarySelectedGrade?.let { renderDiaryGradeDetails(root, it) }
-                ?: renderDiaryGrades(root, data)
+            DiaryTab.OVERVIEW -> {
+                val selectedGrade = diarySelectedGrade
+                when {
+                    selectedGrade != null -> renderDiaryGradeDetails(root, selectedGrade)
+                    diaryShowingAllGrades -> renderDiaryGrades(root, data)
+                    else -> renderDiaryOverview(root, data)
+                }
+            }
             DiaryTab.RESULTS -> renderDiaryResults(root, data)
             DiaryTab.HOMEWORK -> renderDiaryHomework(root, data)
             DiaryTab.SUBJECTS -> diarySelectedSubjectId?.let {
@@ -816,11 +843,10 @@ class MainActivity : ThemedActivity() {
                 maxLines = 1
                 setTextColor(if (selected) Color.WHITE else uiMutedText())
                 if (selected) setTypeface(typeface, Typeface.BOLD)
-                setPadding(dp(13), dp(11), dp(13), dp(11))
+                setPadding(dp(9), dp(7), dp(9), dp(7))
                 background = GradientDrawable().apply {
                     setColor(if (selected) uiAccent() else uiSurface())
-                    cornerRadius = dp(18).toFloat()
-                    if (!selected) setStroke(dp(1), uiOutline())
+                    cornerRadius = dp(11).toFloat()
                 }
                 isClickable = true
                 isFocusable = true
@@ -828,6 +854,7 @@ class MainActivity : ThemedActivity() {
                 setOnClickListener {
                     diarySelectedGrade = null
                     diarySelectedSubjectId = null
+                    diaryShowingAllGrades = false
                     diaryTab = tab
                     render()
                 }
@@ -924,7 +951,10 @@ class MainActivity : ThemedActivity() {
         row.addView(periodChip(term?.name ?: "Все периоды") {
             chooseDiaryTerm(data)
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-            marginStart = dp(8)
+            marginStart = dp(6)
+        })
+        row.addView(diarySyncButton(), LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+            marginStart = dp(6)
         })
         root.addView(row)
     }
@@ -937,10 +967,10 @@ class MainActivity : ThemedActivity() {
             ellipsize = android.text.TextUtils.TruncateAt.END
             gravity = Gravity.CENTER
             setTextColor(uiText())
-            setPadding(dp(10), dp(11), dp(10), dp(11))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             background = GradientDrawable().apply {
                 setColor(uiSurfaceHigh())
-                cornerRadius = dp(14).toFloat()
+                cornerRadius = dp(11).toFloat()
                 setStroke(dp(1), uiOutline())
             }
             isClickable = true
@@ -981,84 +1011,140 @@ class MainActivity : ThemedActivity() {
 
     private fun renderDiaryOverview(root: LinearLayout, data: NetSchoolDashboard) {
         renderDiaryPeriodControls(root, data)
-        root.addView(diarySyncButton())
-        val grades = gradesForSelectedPeriod(data)
-        val homework = homeworkForSelectedPeriod(data)
-        val metrics = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(4) }
+        val selectedTerm = data.terms.firstOrNull { it.id == diaryTermId }
+        val subjectMarks = data.subjectGrades.mapNotNull { subject ->
+            val mark = subject.termMarks.firstOrNull { it.termId == selectedTerm?.id }
+            mark?.let { subject to it }
         }
-        metrics.addView(metricCard("Оценки", grades.size), LinearLayout.LayoutParams(
-            0,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            1f,
-        ))
-        metrics.addView(metricCard("Домашние задания", homework.size), LinearLayout.LayoutParams(
-            0,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            1f,
-        ).apply { marginStart = dp(8) })
-        root.addView(metrics)
+        val availableAverages = subjectMarks.mapNotNull { (_, mark) ->
+            mark.averageMark?.takeIf { it.isFinite() }
+        }
+        val overallAverage = availableAverages.takeIf { it.isNotEmpty() }
+            ?.average()
+            ?.let(::formatDiaryMark) ?: "—"
+        val averageCard = card()
+        averageCard.addView(label("Средний балл", 12f).apply { setTextColor(uiMutedText()) })
+        averageCard.addView(label(overallAverage, 30f, bold = true, topDp = 2))
+        averageCard.addView(label(
+            selectedTerm?.name?.let { "По средним оценкам NetSchool · $it" }
+                ?: "Выбери период, чтобы увидеть средний балл",
+            11f,
+            topDp = 1,
+        ).apply { setTextColor(uiMutedText()) })
+        root.addView(averageCard)
 
+        root.addView(sectionHeading("Предметы", "Все ›") {
+            diaryShowingAllGrades = false
+            diarySelectedSubjectId = null
+            diaryTab = DiaryTab.SUBJECTS
+            render()
+        })
+        val subjects = diarySubjectOptions(data)
+        if (subjects.isEmpty()) {
+            root.addView(label("Предметов пока нет.", 12f).apply { setTextColor(uiMutedText()) })
+        } else {
+            val subjectCard = card()
+            subjects.forEachIndexed { index, subject ->
+                if (index > 0) addDivider(subjectCard)
+                val mark = subjectMarks.firstOrNull { it.first.subjectId == subject.id }?.second
+                val numericAverage = mark?.averageMark?.takeIf { it.isFinite() }
+                val displayedMark = mark?.mark?.takeIf(String::isNotBlank)
+                    ?: numericAverage?.let(::formatDiaryMark)
+                    ?: "—"
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, dp(6), 0, dp(6))
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                }
+                val titleRow = FrameLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                }
+                titleRow.addView(label(subject.name, 13f).apply {
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(0, 0, dp(44), 0)
+                }, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.START,
+                ))
+                titleRow.addView(label(displayedMark, 13f, bold = true).apply {
+                    setTextColor(uiText())
+                    gravity = Gravity.END
+                }, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.END,
+                ))
+                row.addView(titleRow)
+                if (numericAverage != null) {
+                    row.addView(FrameLayout(this).apply {
+                        clipChildren = true
+                        layoutParams = LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            dp(3),
+                        ).apply { topMargin = dp(5) }
+                        addView(View(this@MainActivity).apply {
+                            setBackgroundColor(uiOutline())
+                        }, FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        ))
+                        addView(View(this@MainActivity).apply {
+                            setBackgroundColor(uiAccent())
+                            pivotX = 0f
+                            scaleX = (numericAverage / 5.0).toFloat().coerceIn(0f, 1f)
+                        }, FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        ))
+                    })
+                }
+                subjectCard.addView(row)
+            }
+            root.addView(subjectCard)
+        }
+
+        val recentGrades = gradesForSelectedPeriod(data).sortedByDescending(::gradeSortKey).take(4)
         root.addView(sectionHeading("Последние оценки", "Все ›") {
-            diaryTab = DiaryTab.GRADES
+            diaryShowingAllGrades = true
+            diarySelectedSubjectId = null
+            diaryTab = DiaryTab.OVERVIEW
             diarySelectedGrade = null
             render()
         })
-        val recentGrades = grades.sortedByDescending(::gradeSortKey).take(4)
         if (recentGrades.isEmpty()) {
-            root.addView(emptyState("◷", "Оценок нет", "В NetSchool нет оценок за выбранный период."))
-        } else {
-            val card = card()
-            recentGrades.forEachIndexed { index, entry ->
-                if (index > 0) addDivider(card)
-                card.addView(gradeEntryRow(entry))
-            }
-            root.addView(card)
-        }
-
-        root.addView(sectionHeading("Ближайшие домашние задания", "Все ›") {
-            diaryTab = DiaryTab.HOMEWORK
-            diaryHomeworkFilter = DiaryHomeworkFilter.UPCOMING
-            render()
-        })
-        val upcoming = homework.filterNot { NetSchoolDiaryLogic.homeworkKey(it) in completedHomeworkKeys }
-            .filter { homeworkDueDate(it)?.let { date -> !date.isBefore(LocalDate.now()) } ?: true }
-            .sortedBy { homeworkDueDate(it) ?: LocalDate.MAX }
-            .take(3)
-        if (upcoming.isEmpty()) {
             root.addView(label(
-                "Ближайших заданий нет.",
-                13f,
-                topDp = 3,
+                "Оценок за выбранный период нет.",
+                12f,
             ).apply { setTextColor(uiMutedText()) })
         } else {
-            val card = card()
-            upcoming.forEachIndexed { index, entry ->
-                if (index > 0) addDivider(card)
-                card.addView(homeworkEntryRow(entry, showCompletion = false))
+            val gradeCard = card()
+            recentGrades.forEachIndexed { index, entry ->
+                if (index > 0) addDivider(gradeCard)
+                gradeCard.addView(gradeEntryRow(entry))
             }
-            root.addView(card)
+            root.addView(gradeCard)
         }
-    }
-
-    private fun metricCard(title: String, count: Int): LinearLayout = card().apply {
-        addView(label(title, 12f).apply { setTextColor(uiMutedText()) })
-        addView(label(count.toString(), 24f, bold = true, topDp = 4))
     }
 
     private fun diarySyncButton(): TextView = TextView(this).apply {
-        text = if (diaryLoading) "Синхронизация…" else "↻  Синхронизировать"
-        textSize = 13f
+        text = if (diaryLoading) "…" else "↻"
+        contentDescription = if (diaryLoading) "Синхронизация" else "Синхронизировать"
+        textSize = 18f
         gravity = Gravity.CENTER
         setTextColor(uiAccent())
-        setPadding(dp(14), dp(10), dp(14), dp(10))
+        setPadding(dp(4), dp(4), dp(4), dp(4))
         background = GradientDrawable().apply {
-            setColor(uiPrimaryContainer())
-            cornerRadius = dp(14).toFloat()
+            setColor(uiSurfaceHigh())
+            cornerRadius = dp(11).toFloat()
+            setStroke(dp(1), uiOutline())
         }
         isClickable = !diaryLoading
         isFocusable = !diaryLoading
@@ -1069,13 +1155,19 @@ class MainActivity : ThemedActivity() {
                 render()
             }
         }
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = dp(8) }
+        layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
     }
 
     private fun renderDiaryGrades(root: LinearLayout, data: NetSchoolDashboard) {
+        root.addView(label("‹ Обзор оценок", 13f, bold = true, topDp = 4).apply {
+            setTextColor(uiAccent())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                diaryShowingAllGrades = false
+                render()
+            }
+        })
         renderDiaryPeriodControls(root, data)
         renderDiaryGradeFilters(root, data)
         var entries = gradesForSelectedPeriod(data)
@@ -1340,10 +1432,30 @@ class MainActivity : ThemedActivity() {
             ))
             return
         }
-        filtered.forEach { entry ->
-            root.addView(card().apply {
-                addView(homeworkEntryRow(entry, showCompletion = true))
-            })
+        filtered.groupBy { homeworkDueDate(it) }.forEach { (dueDate, entries) ->
+            root.addView(sectionHeading(
+                dueDate?.let(::homeworkGroupTitle) ?: "Срок не указан",
+            ))
+            val homeworkCard = card()
+            entries.forEachIndexed { index, entry ->
+                if (index > 0) addDivider(homeworkCard)
+                homeworkCard.addView(homeworkEntryRow(entry, showCompletion = true))
+            }
+            root.addView(homeworkCard)
+        }
+    }
+
+    private fun homeworkGroupTitle(date: LocalDate): String {
+        val today = LocalDate.now()
+        return when (date) {
+            today -> "Сегодня"
+            today.plusDays(1) -> "Завтра"
+            else -> {
+                val formatted = date.format(
+                    DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru")),
+                ).replaceFirstChar { it.titlecase(Locale.forLanguageTag("ru")) }
+                if (date.isBefore(today)) "Просрочено · $formatted" else formatted
+            }
         }
     }
 
@@ -1386,6 +1498,19 @@ class MainActivity : ThemedActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        subjectLine.addView(TextView(context).apply {
+            text = subjectGlyph(entry.lesson.subjectName)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(uiAccent())
+            background = GradientDrawable().apply {
+                setColor(uiSurfaceHigh())
+                cornerRadius = dp(10).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply {
+                marginEnd = dp(8)
+            }
+        })
         subjectLine.addView(label(entry.lesson.subjectName, 14f, bold = true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val dueDate = homeworkDueDate(entry)
@@ -1515,8 +1640,8 @@ class MainActivity : ThemedActivity() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
+                diaryGradeDetailsFromAllGrades = diaryShowingAllGrades
                 diarySelectedGrade = entry
-                diaryTab = DiaryTab.GRADES
                 render()
             }
             addView(LinearLayout(context).apply {
@@ -1553,11 +1678,18 @@ class MainActivity : ThemedActivity() {
         }
 
     private fun renderDiaryGradeDetails(root: LinearLayout, entry: NetSchoolGradeEntry) {
-        root.addView(label("‹ Все оценки", 14f, bold = true, topDp = 12).apply {
+        root.addView(label(
+            if (diaryGradeDetailsFromAllGrades) "‹ Все оценки" else "‹ Обзор оценок",
+            13f,
+            bold = true,
+            topDp = 4,
+        ).apply {
             setTextColor(uiAccent())
             isClickable = true
+            isFocusable = true
             setOnClickListener {
                 diarySelectedGrade = null
+                diaryShowingAllGrades = diaryGradeDetailsFromAllGrades
                 render()
             }
         })
@@ -1664,7 +1796,7 @@ class MainActivity : ThemedActivity() {
                 }
             }
             row.addView(TextView(this).apply {
-                text = "▤"
+                text = subjectGlyph(subject.name)
                 textSize = 18f
                 gravity = Gravity.CENTER
                 setTextColor(uiMutedText())
@@ -1725,17 +1857,15 @@ class MainActivity : ThemedActivity() {
             root.addView(emptyState("!", "Предмет не найден", "Обнови данные дневника."))
             return
         }
-        root.addView(label("‹ Все предметы", 14f, bold = true, topDp = 12).apply {
+        root.addView(label("‹ Все предметы", 13f, bold = true, topDp = 4).apply {
             setTextColor(uiAccent())
             isClickable = true
+            isFocusable = true
             setOnClickListener {
                 diarySelectedSubjectId = null
                 render()
             }
         })
-        root.addView(label(subject.name, 20f, bold = true, topDp = 12))
-        renderDiaryPeriodControls(root, data)
-
         val grades = gradesForSelectedPeriod(data)
             .filter { it.lesson.subjectId == subjectId }
             .sortedByDescending(::gradeSortKey)
@@ -1747,17 +1877,64 @@ class MainActivity : ThemedActivity() {
             .filter { diaryTermId == null || it.termId == diaryTermId }
             .filter { it.averageMark?.isFinite() == true || !it.mark.isNullOrBlank() }
 
+        val selectedTerm = data.terms.firstOrNull { it.id == diaryTermId }
+        val selectedMark = data.subjectGrades.firstOrNull { it.subjectId == subjectId }
+            ?.termMarks?.firstOrNull { it.termId == selectedTerm?.id }
+        val subjectHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(12), 0, dp(8))
+        }
+        subjectHeader.addView(TextView(this).apply {
+            text = subjectGlyph(subject.name)
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(uiAccent())
+            background = GradientDrawable().apply {
+                setColor(uiPrimaryContainer())
+                shape = GradientDrawable.OVAL
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(54), dp(54)).apply {
+                bottomMargin = dp(8)
+            }
+        })
+        subjectHeader.addView(label(subject.name, 21f, bold = true).apply {
+            gravity = Gravity.CENTER
+        })
+        val averageMark = selectedMark?.averageMark?.takeIf { it.isFinite() }
+        val officialMark = selectedMark?.mark?.takeIf(String::isNotBlank)
+        val displayedMark = averageMark?.let(::formatDiaryMark) ?: officialMark ?: "—"
+        val markCaption = when {
+            averageMark != null -> "Средний балл"
+            officialMark != null -> "Итоговая оценка"
+            else -> "Оценки NetSchool"
+        }
+        subjectHeader.addView(label(displayedMark, 28f, bold = true, topDp = 6).apply {
+            gravity = Gravity.CENTER
+        })
+        subjectHeader.addView(label(markCaption, 12f).apply {
+            gravity = Gravity.CENTER
+            setTextColor(uiMutedText())
+        })
+        subjectHeader.addView(label(gradeCountLabel(grades.size), 11f, topDp = 2).apply {
+            gravity = Gravity.CENTER
+            setTextColor(uiMutedText())
+        })
+        root.addView(subjectHeader)
+        renderDiaryPeriodControls(root, data)
+
         val summary = card()
-        val periodDescription = if (diaryTermId == null) "за учебный год" else "за период"
-        summary.addView(label("Оценок $periodDescription: ${grades.size}", 14f))
+        val periodDescription = selectedTerm?.name ?: "учебный год"
+        summary.addView(label("$periodDescription · ${gradeCountLabel(grades.size)}", 12f)
+            .apply { setTextColor(uiMutedText()) })
         val latest = grades.firstOrNull()
         if (latest != null) {
             val latestMark = latest.assignment.result?.takeIf { it.isFinite() }
                 ?.let(::formatDiaryMark) ?: "—"
             summary.addView(label(
-                "Последняя: $latestMark · ${formatDiaryDate(latest.lesson.date)}",
-                13f,
-                topDp = 4,
+                "Последняя оценка: $latestMark · ${formatDiaryDate(latest.lesson.date)}",
+                12f,
+                topDp = 3,
             ).apply { setTextColor(uiMutedText()) })
         }
         root.addView(summary)
@@ -1822,6 +1999,17 @@ class MainActivity : ThemedActivity() {
         java.text.DecimalFormat("#.#", java.text.DecimalFormatSymbols(Locale.forLanguageTag("ru")))
             .format(value)
 
+    private fun subjectGlyph(name: String): String {
+        val normalized = name.lowercase(Locale.forLanguageTag("ru"))
+        return when {
+            "физ" in normalized -> "⚛"
+            "математ" in normalized || "алгебр" in normalized || "геометр" in normalized -> "∑"
+            "хими" in normalized -> "⚗"
+            "биолог" in normalized -> "♧"
+            else -> name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "•"
+        }
+    }
+
     private fun formatDiaryDate(value: String): String {
         val date = try {
             LocalDate.parse(value.take(10))
@@ -1862,12 +2050,12 @@ class MainActivity : ThemedActivity() {
             textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(uiText())
-            setPadding(dp(8), dp(9), dp(8), dp(9))
+            setPadding(dp(8), dp(6), dp(8), dp(6))
             background = RippleDrawable(
                 uiAccentRipple(32),
                 GradientDrawable().apply {
                     setColor(uiSurface())
-                    cornerRadius = dp(12).toFloat()
+                    cornerRadius = dp(10).toFloat()
                     setStroke(dp(1), uiOutline())
                 },
                 null,

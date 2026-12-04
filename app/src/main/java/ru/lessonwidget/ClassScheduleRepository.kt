@@ -12,9 +12,21 @@ object ClassScheduleRepository {
 
     @Volatile
     private var initialized = false
+    @Volatile
+    private var schoolClassesCache: List<SchoolClass>? = null
+    private val schedulesCache = mutableMapOf<String, ClassScheduleData>()
+
+    fun invalidateInitialization() {
+        synchronized(this) {
+            initialized = false
+            schoolClassesCache = null
+        }
+    }
 
     fun ensureInitialized(context: Context) {
+        if (initialized) return
         synchronized(this) {
+            if (initialized) return
             val appContext = context.applicationContext
             val needsLegacyRoomsMigration =
                 !AppSettings.boolean(appContext, KEY_LEGACY_ROOMS_MIGRATED, false)
@@ -26,12 +38,6 @@ object ClassScheduleRepository {
                 it.id == SchoolClasses.LEGACY_CLASS_ID || it.id in savedClassIds
             }
             val legacyScheduleMissing = SchoolClasses.LEGACY_CLASS_ID !in savedClassIds
-            if (initialized && !needsLegacyRoomsMigration && missingClasses.isEmpty() &&
-                !legacyScheduleMissing
-            ) {
-                return
-            }
-
             val legacyPlan = DatabaseStore.localSchedulePlan(appContext)
             val imported = if (needsLegacyRoomsMigration || legacyScheduleMissing || missingClasses.isNotEmpty()) {
                 loadInitialSchedules(appContext)
@@ -66,20 +72,25 @@ object ClassScheduleRepository {
                 }
                 AppSettings.put(appContext, KEY_LEGACY_ROOMS_MIGRATED, true)
             }
+            schoolClassesCache = classes
             initialized = true
         }
     }
 
     fun classes(context: Context): List<SchoolClass> {
         ensureInitialized(context)
-        return DatabaseStore.schoolClasses(context)
+        schoolClassesCache?.let { return it }
+        return DatabaseStore.schoolClasses(context).also { schoolClassesCache = it }
     }
 
     fun schedule(context: Context, classId: String): ClassScheduleData {
         ensureInitialized(context)
-        DatabaseStore.classSchedule(context, classId)?.let { return it }
         synchronized(this) {
-            DatabaseStore.classSchedule(context, classId)?.let { return it }
+            schedulesCache[classId]?.let { return it }
+            DatabaseStore.classSchedule(context, classId)?.let {
+                schedulesCache[classId] = it
+                return it
+            }
             val schoolClass = DatabaseStore.schoolClasses(context)
                 .firstOrNull { it.id == classId }
                 ?: throw IllegalArgumentException("Выбранный класс не найден.")
@@ -95,8 +106,8 @@ object ClassScheduleRepository {
                 "Missing schedule for ${schoolClass.id}; recreating the missing record.",
             )
             DatabaseStore.saveClassSchedule(context, restored)
-            return DatabaseStore.classSchedule(context, classId)
-                ?: throw IllegalStateException("Не удалось восстановить расписание класса ${schoolClass.name}.")
+            schedulesCache[classId] = restored
+            return restored
         }
     }
 
@@ -107,7 +118,13 @@ object ClassScheduleRepository {
 
     fun save(context: Context, data: ClassScheduleData) {
         ensureInitialized(context)
-        DatabaseStore.saveClassSchedule(context, data)
+        synchronized(this) {
+            DatabaseStore.saveClassSchedule(context, data)
+            schedulesCache[data.schoolClass.id] = data
+            if (schoolClassesCache?.none { it == data.schoolClass } == true) {
+                schoolClassesCache = null
+            }
+        }
     }
 
     fun addClass(context: Context, schoolClass: SchoolClass) {
@@ -116,7 +133,11 @@ object ClassScheduleRepository {
         val plan = source.plan.copy(subjectsByDay = emptyMap(), lessonDetailsByDay = emptyMap())
             .withStableDetails(schoolClass.id)
         DatabaseStore.addSchoolClass(context, schoolClass)
-        DatabaseStore.saveClassSchedule(context, ClassScheduleData(schoolClass, plan, emptyList(), emptyList()))
+        val data = ClassScheduleData(schoolClass, plan, emptyList(), emptyList())
+        save(context, data)
+        synchronized(this) {
+            schoolClassesCache = null
+        }
     }
 
     private data class ImportedLesson(

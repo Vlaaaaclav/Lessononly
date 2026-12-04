@@ -22,7 +22,7 @@ class ScheduleCopyActivity : ThemedActivity() {
                 screenHeader(
                     "Копирование расписания",
                     "Копируются уроки, звонки, кабинеты и статусы. События и разовые изменения целевого класса сохраняются.",
-                ),
+                ) { finish() },
             )
             val card = card()
             card.addView(label("Копировать из класса", 14f, bold = true))

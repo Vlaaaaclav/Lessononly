@@ -20,7 +20,7 @@ class ClassPickerActivity : ThemedActivity() {
                 screenHeader(
                     "Выбор класса",
                     "Расписания и события каждого класса хранятся отдельно.",
-                ),
+                ) { finish() },
             )
             classes.groupBy { it.grade }.toSortedMap().forEach { (grade, parallel) ->
                 val gradeCard = card()

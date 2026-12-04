@@ -34,7 +34,7 @@ class DailyScheduleActivity : ThemedActivity() {
                 screenHeader(
                     "Изменения на один день · ${schoolClass.name}",
                     "Укажи только изменения на эту дату. Остальные уроки останутся по обычному расписанию.",
-                ),
+                ) { finish() },
             )
 
             val editor = card()
@@ -66,7 +66,7 @@ class DailyScheduleActivity : ThemedActivity() {
             })
 
             root.addView(actionButton("Сохранить изменения на эту дату") { save() })
-            root.addView(label("Разовые изменения", 20f, bold = true, topDp = 18))
+            root.addView(label("Разовые изменения", 17f, bold = true, topDp = 12))
             savedSchedules = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             root.addView(savedSchedules)
         }

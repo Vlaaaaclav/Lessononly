@@ -32,6 +32,7 @@ class SettingsActivity : ThemedActivity() {
     private lateinit var compactMode: CheckBox
     private lateinit var animations: CheckBox
     private lateinit var accentPicker: TextView
+    private lateinit var navigationStylePicker: TextView
     private lateinit var backupStatus: TextView
     private lateinit var remindersEnabled: CheckBox
     private lateinit var lessonReminderPicker: TextView
@@ -44,6 +45,7 @@ class SettingsActivity : ThemedActivity() {
     private var selectedRetentionIndex = 0
     private var selectedThemeMode = 0
     private var selectedAccentIndex = 0
+    private var selectedNavigationStyle = NavigationStyle.BLURRED_TRANSPARENT.ordinal
     private var selectedLessonReminderIndex = 0
     private var selectedEventReminderIndex = 0
     private val drafts = mutableMapOf<String, SettingsDraft>()
@@ -88,9 +90,8 @@ class SettingsActivity : ThemedActivity() {
     private fun showCategory(category: String) {
         currentCategory = category
         showScreen(selectedSection = MainSection.MORE) { root ->
-            root.addView(actionButton("‹  Все настройки") { showCategories() })
             val entry = categoryEntries.first { it.key == category }
-            root.addView(screenHeader(entry.title, entry.subtitle))
+            root.addView(screenHeader(entry.title, entry.subtitle) { showCategories() })
             when (category) {
                 CATEGORY_APPEARANCE -> renderAppearance(root)
                 CATEGORY_WIDGETS -> renderWidgets(root)
@@ -107,6 +108,7 @@ class SettingsActivity : ThemedActivity() {
         val draft = drafts[CATEGORY_APPEARANCE] as? AppearanceDraft
         selectedThemeMode = draft?.themeMode ?: appearance.themeMode.ordinal
         selectedAccentIndex = draft?.accentIndex ?: appearance.accentIndex
+        selectedNavigationStyle = draft?.navigationStyle ?: appearance.navigationStyle.ordinal
         val card = card()
         card.addView(label("Цветовая тема", 13f))
         themeModePicker = selectionPicker(
@@ -123,6 +125,12 @@ class SettingsActivity : ThemedActivity() {
             selectedAccentIndex = it
         }
         card.addView(accentPicker)
+        card.addView(label("Нижняя навигация", 13f, topDp = 8))
+        navigationStylePicker = selectionPicker(
+            listOf("Прозрачная с размытием", "Непрозрачная"),
+            selectedNavigationStyle,
+        ) { selectedNavigationStyle = it }
+        card.addView(navigationStylePicker)
         root.addView(card)
         root.addView(actionButton("Сохранить внешний вид") { saveAppearance() })
     }
@@ -314,6 +322,9 @@ class SettingsActivity : ThemedActivity() {
                 accentIndex = selectedAccentIndex,
                 compact = compactMode.isChecked,
                 animations = animations.isChecked,
+                navigationStyle = NavigationStyle.entries.getOrElse(selectedNavigationStyle) {
+                    NavigationStyle.BLURRED_TRANSPARENT
+                },
                 themeMode = theme,
             ),
         )
@@ -375,6 +386,7 @@ class SettingsActivity : ThemedActivity() {
                 selectedAccentIndex,
                 compactMode.isChecked,
                 animations.isChecked,
+                selectedNavigationStyle,
             )
             CATEGORY_WIDGETS -> drafts[CATEGORY_WIDGETS] = WidgetsDraft(
                 selectedPaletteIndex,
@@ -571,7 +583,7 @@ class SettingsActivity : ThemedActivity() {
             if (minutes == 0) "В момент начала" else "За $minutes мин."
         }
         private val categoryEntries = listOf(
-            CategoryEntry(CATEGORY_APPEARANCE, "◉", "Внешний вид", "Тема, акцент, анимации и компактный режим"),
+            CategoryEntry(CATEGORY_APPEARANCE, "◉", "Внешний вид", "Тема, акцент, навигация и параметры интерфейса"),
             CategoryEntry(CATEGORY_WIDGETS, "▦", "Виджеты", "Содержимое, масштаб текста и оформление экземпляров"),
             CategoryEntry(CATEGORY_SCHEDULE, "▣", "Расписание", "Учебные дни, каникулы, звонки и хранение изменений"),
             CategoryEntry(CATEGORY_NOTIFICATIONS, "♧", "Уведомления", "Напоминания об уроках и событиях"),
@@ -588,6 +600,7 @@ class SettingsActivity : ThemedActivity() {
         val accentIndex: Int,
         val compact: Boolean,
         val animations: Boolean,
+        val navigationStyle: Int,
     ) : SettingsDraft
 
     private data class WidgetsDraft(

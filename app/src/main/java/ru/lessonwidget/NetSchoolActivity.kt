@@ -28,7 +28,7 @@ class NetSchoolActivity : ThemedActivity() {
         repository = NetSchoolAuthRepository(applicationContext)
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(24))
+            setPadding(dp(16), dp(16), dp(16), dp(20))
             setBackgroundColor(uiBackground())
         }
         setContentView(ScrollView(this).apply {
@@ -205,7 +205,9 @@ class NetSchoolActivity : ThemedActivity() {
     private fun render() {
         if (isDestroyed) return
         content.removeAllViews()
-        content.addView(screenHeader("NetSchool", "Региональная авторизация и профиль ученика"))
+        content.addView(
+            screenHeader("NetSchool", "Региональная авторизация и профиль ученика") { finish() },
+        )
         val region = NetSchoolRegions.supported.single()
         content.addView(card().apply {
             addView(label("Регион", 12f).apply { setTextColor(uiMutedText()) })

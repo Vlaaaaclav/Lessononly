@@ -27,6 +27,8 @@ class EventsActivity : ThemedActivity() {
     private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
     private lateinit var listContainer: LinearLayout
+    private lateinit var editor: LinearLayout
+    private lateinit var addEventButton: Button
     private lateinit var titleInput: EditText
     private lateinit var dateButton: Button
     private lateinit var startButton: Button
@@ -52,14 +54,14 @@ class EventsActivity : ThemedActivity() {
                 screenHeader(
                     "Дополнительные занятия",
                     "Класс ${schoolClass.name} · события и консультации по датам",
-                ),
+                ) { finish() },
             )
 
             listContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             root.addView(listContainer)
 
-            val editor = card()
-            editor.addView(label("Дополнительное занятие", 18f, bold = true))
+            editor = card().apply { visibility = View.GONE }
+            editor.addView(label("Дополнительное занятие", 15f, bold = true))
 
             titleInput = inputField("Название, например «Консультация по алгебре»", multiline = true)
                 .apply { minLines = 1 }
@@ -101,6 +103,20 @@ class EventsActivity : ThemedActivity() {
 
             saveButton = actionButton("Добавить занятие") { saveEvent() }
             editor.addView(saveButton)
+            addEventButton = actionButton("＋ Добавить событие") {
+                setEditorExpanded(editor.visibility != View.VISIBLE)
+            }.apply {
+                setTextColor(android.graphics.Color.WHITE)
+                background = android.graphics.drawable.RippleDrawable(
+                    uiAccentRipple(80),
+                    android.graphics.drawable.GradientDrawable().apply {
+                        setColor(uiAccent())
+                        cornerRadius = dp(13).toFloat()
+                    },
+                    null,
+                )
+            }
+            root.addView(addEventButton)
             root.addView(editor)
         }
 
@@ -115,6 +131,19 @@ class EventsActivity : ThemedActivity() {
         }
         repeatUntilButton.visibility = if (position == ONCE_REPEAT_INDEX) View.GONE else View.VISIBLE
         excludedDatesInput.visibility = if (position == ONCE_REPEAT_INDEX) View.GONE else View.VISIBLE
+    }
+
+    private fun setEditorExpanded(expanded: Boolean) {
+        editor.visibility = if (expanded) View.VISIBLE else View.GONE
+        addEventButton.text = if (expanded) "Скрыть форму" else "＋ Добавить событие"
+        if (expanded) {
+            editor.post {
+                editor.requestRectangleOnScreen(
+                    android.graphics.Rect(0, 0, editor.width, editor.height),
+                    true,
+                )
+            }
+        }
     }
 
     private fun setRepeatFrequency(position: Int) {
@@ -255,10 +284,12 @@ class EventsActivity : ThemedActivity() {
         excludedDatesInput.setText("")
         setRepeatFrequency(ONCE_REPEAT_INDEX)
         saveButton.text = "Добавить занятие"
+        setEditorExpanded(false)
         renderList()
     }
 
     private fun editEvent(event: CustomEvent) {
+        setEditorExpanded(true)
         editingEventId = event.id
         titleInput.setText(event.title)
         date = event.date ?: event.repeatFrom ?: event.weekday?.let {
@@ -296,6 +327,7 @@ class EventsActivity : ThemedActivity() {
             setRepeatFrequency(ONCE_REPEAT_INDEX)
             excludedDatesInput.setText("")
             saveButton.text = "Добавить занятие"
+            setEditorExpanded(false)
         }
         renderList()
     }
@@ -367,12 +399,9 @@ class EventsActivity : ThemedActivity() {
                         .replaceFirstChar { it.titlecase(russian) }
                 }
                 listContainer.addView(sectionHeading(heading))
-                val dayCard = card()
-                entries.forEachIndexed { index, (eventDate, event) ->
-                    if (index > 0) addDivider(dayCard)
-                    dayCard.addView(eventTimelineRow(eventDate, event, today))
+                entries.forEach { (eventDate, event) ->
+                    listContainer.addView(eventTimelineRow(eventDate, event, today))
                 }
-                listContainer.addView(dayCard)
             }
         }
 
@@ -382,12 +411,12 @@ class EventsActivity : ThemedActivity() {
         }
         if (pastEvents.isNotEmpty()) {
             listContainer.addView(sectionHeading("Прошедшие события"))
-            val pastCard = card()
+            val pastRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             pastEvents.forEachIndexed { index, event ->
-                if (index > 0) addDivider(pastCard)
-                pastCard.addView(eventManagementRow(event))
+                if (index > 0) addDivider(pastRows)
+                pastRows.addView(eventManagementRow(event))
             }
-            listContainer.addView(pastCard)
+            listContainer.addView(pastRows)
         }
 
         val listedIds = upcoming.mapTo(mutableSetOf()) { it.second.id } +
@@ -395,12 +424,12 @@ class EventsActivity : ThemedActivity() {
         val otherEvents = events.filter { it.id !in listedIds }
         if (otherEvents.isNotEmpty()) {
             listContainer.addView(sectionHeading("Другие события"))
-            val otherCard = card()
+            val otherRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             otherEvents.forEachIndexed { index, event ->
-                if (index > 0) addDivider(otherCard)
-                otherCard.addView(eventManagementRow(event))
+                if (index > 0) addDivider(otherRows)
+                otherRows.addView(eventManagementRow(event))
             }
-            listContainer.addView(otherCard)
+            listContainer.addView(otherRows)
         }
     }
 
@@ -426,19 +455,62 @@ class EventsActivity : ThemedActivity() {
             })
             addView(View(context).apply {
                 setBackgroundColor(uiOutline())
-                layoutParams = LinearLayout.LayoutParams(dp(1), dp(45)).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(1), dp(42)).apply {
                     topMargin = dp(4)
                 }
             })
-            layoutParams = LinearLayout.LayoutParams(dp(20), ViewGroup.LayoutParams.MATCH_PARENT)
+            layoutParams = LinearLayout.LayoutParams(dp(20), ViewGroup.LayoutParams.WRAP_CONTENT)
         })
-        addView(eventManagementRow(event, eventDate), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(
+            eventManagementRow(event, eventDate),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
     }
 
     private fun eventManagementRow(event: CustomEvent, eventDate: LocalDate? = null): LinearLayout =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(label(event.title, 14f, bold = true))
+            setPadding(0, dp(2), 0, dp(2))
+            val titleRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(label(event.title, 14f, bold = true), LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f,
+                ))
+                if (eventDate != null) {
+                    addView(TextView(context).apply {
+                        text = "⋮"
+                        textSize = 20f
+                        gravity = Gravity.CENTER
+                        setTextColor(uiMutedText())
+                        contentDescription = "Действия с событием"
+                        isClickable = true
+                        isFocusable = true
+                        setPadding(dp(8), dp(2), dp(8), dp(2))
+                        setOnClickListener {
+                            LessonlyDialogs.selection(
+                                this@EventsActivity,
+                                "Событие",
+                                listOf("Изменить", "Удалить"),
+                            ) { index ->
+                                if (index == 0) {
+                                    editEvent(event)
+                                } else {
+                                    LessonlyDialogs.confirm(
+                                        this@EventsActivity,
+                                        "Удалить событие?",
+                                        event.title,
+                                        "Удалить",
+                                    ) { deleteEvent(event.id) }
+                                }
+                            }
+                        }
+                    })
+                }
+            }
+            addView(titleRow)
             addView(
                 label(
                     buildString {
@@ -452,17 +524,19 @@ class EventsActivity : ThemedActivity() {
                     topDp = 3,
                 ).apply { setTextColor(uiMutedText()) },
             )
-            val actions = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.START
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(4) }
+            if (eventDate == null) {
+                val actions = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.START
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = dp(2) }
+                }
+                actions.addView(smallEventAction("Изменить") { editEvent(event) })
+                actions.addView(smallEventAction("Удалить") { deleteEvent(event.id) })
+                addView(actions)
             }
-            actions.addView(smallEventAction("Изменить") { editEvent(event) })
-            actions.addView(smallEventAction("Удалить") { deleteEvent(event.id) })
-            addView(actions)
         }
 
     private fun smallEventAction(title: String, onClick: () -> Unit): TextView =

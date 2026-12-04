@@ -35,7 +35,7 @@ class DayScheduleActivity : ThemedActivity() {
                 screenHeader(
                     weekday,
                     "$dateLabel · ${schoolClass.name}",
-                ),
+                ) { finish() },
             )
             val dateNavigation = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
