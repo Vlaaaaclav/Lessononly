@@ -238,9 +238,6 @@ object Store {
         )
     }
 
-    fun addSchoolClass(context: Context, schoolClass: SchoolClass) =
-        ClassScheduleRepository.addClass(context, schoolClass)
-
     fun copyWeeklySchedule(context: Context, sourceClassId: String, targetClassId: String) {
         require(sourceClassId != targetClassId) { "Выбери другой класс для копирования." }
         val source = ClassScheduleRepository.schedule(context, sourceClassId)
@@ -423,19 +420,6 @@ object Store {
 
     fun reminderVibrationEnabled(context: Context): Boolean =
         AppSettings.boolean(context, KEY_REMINDER_VIBRATION, true)
-
-    fun saveReminderSettings(context: Context, enabled: Boolean, minutes: Int) {
-        AppSettings.putAll(
-            context,
-            mapOf(
-                KEY_REMINDERS_ENABLED to enabled,
-                KEY_REMINDER_MINUTES to minutes.coerceIn(0, 60),
-                KEY_LESSON_REMINDER_MINUTES to minutes.coerceIn(0, 60),
-                KEY_EVENT_REMINDER_MINUTES to minutes.coerceIn(0, 60),
-            ),
-        )
-        ReminderScheduler.scheduleNext(context)
-    }
 
     fun saveReminderSettings(
         context: Context,
@@ -929,10 +913,12 @@ object Store {
             "В резервной копии некорректное расписание звонков: " +
                 (localSchedulePlan.validationError() ?: "проверь настройки профилей.")
         }
-        val importedEvents = data.optString(KEY_EVENTS, null)?.let { raw ->
-            val array = JSONArray(raw)
+        val importedEvents = if (data.has(KEY_EVENTS) && !data.isNull(KEY_EVENTS)) {
+            val array = JSONArray(data.optString(KEY_EVENTS))
             (0 until array.length()).map { fromJson(array.getJSONObject(it)) }
-        }.orEmpty()
+        } else {
+            emptyList()
+        }
         require(importedEvents.map { it.id }.distinct().size == importedEvents.size) {
             "В резервной копии повторяются идентификаторы событий."
         }
@@ -940,10 +926,12 @@ object Store {
         require(invalidEvent == null) {
             "В резервной копии некорректное событие «${invalidEvent?.title}»: ${invalidEvent?.validationError()}"
         }
-        val importedDailySchedules = data.optString(KEY_DAILY_SCHEDULES, null)?.let { raw ->
-            val array = JSONArray(raw)
+        val importedDailySchedules = if (data.has(KEY_DAILY_SCHEDULES) && !data.isNull(KEY_DAILY_SCHEDULES)) {
+            val array = JSONArray(data.optString(KEY_DAILY_SCHEDULES))
             (0 until array.length()).map { dailyScheduleFromJson(array.getJSONObject(it)) }
-        }.orEmpty()
+        } else {
+            emptyList()
+        }
         require(importedDailySchedules.map { it.date }.distinct().size == importedDailySchedules.size) {
             "В резервной копии несколько раз указано разовое расписание на одну дату."
         }
@@ -1148,10 +1136,6 @@ data class WidgetStyle(
     val laterCount: Int = 2,
     val hideCountdownWhenNotToday: Boolean = false,
 ) {
-    fun gradient(): Pair<Int, Int> {
-        return backgroundStart to backgroundEnd
-    }
-
     fun textColor(): Int {
         return 0xFFFFFFFF.toInt()
     }

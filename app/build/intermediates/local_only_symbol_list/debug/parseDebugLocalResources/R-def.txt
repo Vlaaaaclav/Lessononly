@@ -45,6 +45,8 @@ drawable ic_nav_schedule
 drawable ic_notifications
 drawable lessonly_calendar_cap_icon
 drawable lessonly_icon
+drawable lessonly_logo_black
+drawable lessonly_logo_white
 drawable widget_accent_bar
 drawable widget_bg
 drawable widget_bg_amethyst
@@ -53,7 +55,6 @@ drawable widget_bg_sunset
 drawable widget_calendar
 drawable widget_clock_surface
 drawable widget_hourglass
-drawable widget_logo
 drawable widget_number_badge
 drawable widget_outline
 drawable widget_progress

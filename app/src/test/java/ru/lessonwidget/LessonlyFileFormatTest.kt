@@ -60,7 +60,8 @@ class LessonlyFileFormatTest {
         )
         val images = decoded.payload.getValue("widgetImages") as Map<*, *>
 
-        assertTrue(image.contentEquals(images.getValue("background.jpg") as ByteArray))
+        val restoredImage = images.entries.single { it.key == "background.jpg" }.value as ByteArray
+        assertTrue(image.contentEquals(restoredImage))
     }
 
     @Test
@@ -87,7 +88,8 @@ class LessonlyFileFormatTest {
         val restored = LessonlyFileFormat.decode(encoded).payload.toBackupJson()
             .put("extensions", JSONObject())
 
-        assertTrue(legacyJson.similar(restored))
+        val expected = legacyJson.toCborMap() + ("extensions" to emptyMap<String, Any?>())
+        assertEquals(expected, restored.toCborMap())
     }
 
     @Test
@@ -176,6 +178,25 @@ class LessonlyFileFormatTest {
 
         assertTrue(preview.lessonCount > 0)
         assertEquals(1, preview.classCount)
+        assertEquals(0, preview.eventCount)
+        assertEquals(0, preview.dailyScheduleCount)
+    }
+
+    @Test
+    fun legacyJsonBackupTreatsNullOptionalCollectionsAsAbsent() {
+        val legacyBackup = JSONObject()
+            .put("format", "lessonwidget-backup")
+            .put("version", 1)
+            .put(
+                "preferences",
+                JSONObject()
+                    .put("schedule_text", Schedule.DEFAULT_TEXT)
+                    .put("events_json", JSONObject.NULL)
+                    .put("daily_schedules_json", JSONObject.NULL),
+            )
+
+        val preview = Store.previewBackup(legacyBackup.toString())
+
         assertEquals(0, preview.eventCount)
         assertEquals(0, preview.dailyScheduleCount)
     }
