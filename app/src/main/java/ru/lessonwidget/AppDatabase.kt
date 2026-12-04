@@ -69,6 +69,14 @@ data class NetSchoolCacheEntity(
     val updatedAt: Long,
 )
 
+@Entity(tableName = "netschool_homework_status", primaryKeys = ["profileId", "assignmentKey"])
+data class NetSchoolHomeworkStatusEntity(
+    val profileId: Int,
+    val assignmentKey: String,
+    val completed: Boolean,
+    val updatedAt: Long,
+)
+
 @Entity(tableName = "local_schedule_plan")
 data class LocalSchedulePlanEntity(
     @PrimaryKey val id: Int = 0,
@@ -145,8 +153,26 @@ interface LessonDao {
     @Query("SELECT * FROM netschool_cache WHERE category = :category")
     suspend fun getNetSchoolCache(category: String): NetSchoolCacheEntity?
 
+    @Query("DELETE FROM netschool_cache WHERE category LIKE 'netschool-dashboard:%'")
+    suspend fun clearNetSchoolCache()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putNetSchoolCache(cache: NetSchoolCacheEntity)
+
+    @Query("SELECT * FROM netschool_homework_status WHERE profileId = :profileId")
+    suspend fun getNetSchoolHomeworkStatuses(profileId: Int): List<NetSchoolHomeworkStatusEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putNetSchoolHomeworkStatus(status: NetSchoolHomeworkStatusEntity)
+
+    @Query(
+        "DELETE FROM netschool_homework_status " +
+            "WHERE profileId = :profileId AND assignmentKey = :assignmentKey",
+    )
+    suspend fun deleteNetSchoolHomeworkStatus(profileId: Int, assignmentKey: String)
+
+    @Query("DELETE FROM netschool_homework_status")
+    suspend fun clearNetSchoolHomeworkStatuses()
 
     @Query("SELECT * FROM local_schedule_plan WHERE id = 0")
     suspend fun getLocalSchedulePlan(): LocalSchedulePlanEntity?
@@ -193,8 +219,9 @@ interface LessonDao {
         SchoolClassEntity::class,
         ClassScheduleEntity::class,
         LegacyPayloadBackupEntity::class,
+        NetSchoolHomeworkStatusEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -218,6 +245,7 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_5_6,
                     MIGRATION_6_7,
                     MIGRATION_7_8,
+                    MIGRATION_8_9,
                 ).build().also { instance = it }
             }
 
@@ -306,6 +334,19 @@ abstract class AppDatabase : RoomDatabase() {
                         "payloadJson TEXT NOT NULL, " +
                         "archivedAt INTEGER NOT NULL, " +
                         "PRIMARY KEY(kind, recordId))",
+                )
+            }
+        }
+
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS netschool_homework_status (" +
+                        "profileId INTEGER NOT NULL, " +
+                        "assignmentKey TEXT NOT NULL, " +
+                        "completed INTEGER NOT NULL, " +
+                        "updatedAt INTEGER NOT NULL, " +
+                        "PRIMARY KEY(profileId, assignmentKey))",
                 )
             }
         }
@@ -692,16 +733,61 @@ object DatabaseStore {
     fun netSchoolCache(context: Context, category: String): String? =
         read(context) { it.getNetSchoolCache(category)?.payloadJson }
 
-    fun saveNetSchoolCache(context: Context, category: String, payloadJson: String) {
+    fun netSchoolCacheUpdatedAt(context: Context, category: String): Long? =
+        read(context) { it.getNetSchoolCache(category)?.updatedAt }
+
+    fun clearNetSchoolCache(context: Context) {
+        write(context) { it.clearNetSchoolCache() }
+    }
+
+    fun saveNetSchoolCache(
+        context: Context,
+        category: String,
+        payloadJson: String,
+        updatedAt: Long = System.currentTimeMillis(),
+    ) {
         write(context) {
             it.putNetSchoolCache(
                 NetSchoolCacheEntity(
                     category = category,
                     payloadJson = payloadJson,
-                    updatedAt = System.currentTimeMillis(),
+                    updatedAt = updatedAt,
                 ),
             )
         }
+    }
+
+    fun netSchoolHomeworkStatuses(context: Context, profileId: Int): Set<String> =
+        read(context) { dao ->
+            dao.getNetSchoolHomeworkStatuses(profileId)
+                .filter { it.completed }
+                .mapTo(mutableSetOf()) { it.assignmentKey }
+        }
+
+    fun setNetSchoolHomeworkStatus(
+        context: Context,
+        profileId: Int,
+        assignmentKey: String,
+        completed: Boolean,
+    ) {
+        write(context) { dao ->
+            if (completed) {
+                dao.putNetSchoolHomeworkStatus(
+                    NetSchoolHomeworkStatusEntity(
+                        profileId = profileId,
+                        assignmentKey = assignmentKey,
+                        completed = true,
+                        updatedAt = System.currentTimeMillis(),
+                    ),
+                )
+            } else {
+                dao.deleteNetSchoolHomeworkStatus(profileId, assignmentKey)
+            }
+        }
+    }
+
+    fun clearNetSchoolHomeworkStatuses(context: Context) {
+        write(context) { it.clearNetSchoolHomeworkStatuses() }
     }
 
     fun replaceAll(

@@ -41,6 +41,8 @@ public final class LessonDao_Impl implements LessonDao {
 
   private final EntityInsertionAdapter<NetSchoolCacheEntity> __insertionAdapterOfNetSchoolCacheEntity;
 
+  private final EntityInsertionAdapter<NetSchoolHomeworkStatusEntity> __insertionAdapterOfNetSchoolHomeworkStatusEntity;
+
   private final EntityInsertionAdapter<LocalSchedulePlanEntity> __insertionAdapterOfLocalSchedulePlanEntity;
 
   private final EntityInsertionAdapter<SchoolClassEntity> __insertionAdapterOfSchoolClassEntity;
@@ -56,6 +58,12 @@ public final class LessonDao_Impl implements LessonDao {
   private final SharedSQLiteStatement __preparedStmtOfClearDailySchedules;
 
   private final SharedSQLiteStatement __preparedStmtOfClearHistory;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearNetSchoolCache;
+
+  private final SharedSQLiteStatement __preparedStmtOfDeleteNetSchoolHomeworkStatus;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearNetSchoolHomeworkStatuses;
 
   private final SharedSQLiteStatement __preparedStmtOfClearLocalSchedulePlan;
 
@@ -155,6 +163,23 @@ public final class LessonDao_Impl implements LessonDao {
         statement.bindString(1, entity.getCategory());
         statement.bindString(2, entity.getPayloadJson());
         statement.bindLong(3, entity.getUpdatedAt());
+      }
+    };
+    this.__insertionAdapterOfNetSchoolHomeworkStatusEntity = new EntityInsertionAdapter<NetSchoolHomeworkStatusEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `netschool_homework_status` (`profileId`,`assignmentKey`,`completed`,`updatedAt`) VALUES (?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final NetSchoolHomeworkStatusEntity entity) {
+        statement.bindLong(1, entity.getProfileId());
+        statement.bindString(2, entity.getAssignmentKey());
+        final int _tmp = entity.getCompleted() ? 1 : 0;
+        statement.bindLong(3, _tmp);
+        statement.bindLong(4, entity.getUpdatedAt());
       }
     };
     this.__insertionAdapterOfLocalSchedulePlanEntity = new EntityInsertionAdapter<LocalSchedulePlanEntity>(__db) {
@@ -257,6 +282,30 @@ public final class LessonDao_Impl implements LessonDao {
         return _query;
       }
     };
+    this.__preparedStmtOfClearNetSchoolCache = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM netschool_cache WHERE category LIKE 'netschool-dashboard:%'";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfDeleteNetSchoolHomeworkStatus = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM netschool_homework_status WHERE profileId = ? AND assignmentKey = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearNetSchoolHomeworkStatuses = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM netschool_homework_status";
+        return _query;
+      }
+    };
     this.__preparedStmtOfClearLocalSchedulePlan = new SharedSQLiteStatement(__db) {
       @Override
       @NonNull
@@ -353,6 +402,25 @@ public final class LessonDao_Impl implements LessonDao {
         __db.beginTransaction();
         try {
           __insertionAdapterOfNetSchoolCacheEntity.insert(cache);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object putNetSchoolHomeworkStatus(final NetSchoolHomeworkStatusEntity status,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfNetSchoolHomeworkStatusEntity.insert(status);
           __db.setTransactionSuccessful();
           return Unit.INSTANCE;
         } finally {
@@ -540,6 +608,80 @@ public final class LessonDao_Impl implements LessonDao {
           }
         } finally {
           __preparedStmtOfClearHistory.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearNetSchoolCache(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearNetSchoolCache.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearNetSchoolCache.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object deleteNetSchoolHomeworkStatus(final int profileId, final String assignmentKey,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteNetSchoolHomeworkStatus.acquire();
+        int _argIndex = 1;
+        _stmt.bindLong(_argIndex, profileId);
+        _argIndex = 2;
+        _stmt.bindString(_argIndex, assignmentKey);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfDeleteNetSchoolHomeworkStatus.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearNetSchoolHomeworkStatuses(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearNetSchoolHomeworkStatuses.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearNetSchoolHomeworkStatuses.release(_stmt);
         }
       }
     }, $completion);
@@ -768,6 +910,49 @@ public final class LessonDao_Impl implements LessonDao {
             _result = new NetSchoolCacheEntity(_tmpCategory,_tmpPayloadJson,_tmpUpdatedAt);
           } else {
             _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getNetSchoolHomeworkStatuses(final int profileId,
+      final Continuation<? super List<NetSchoolHomeworkStatusEntity>> $completion) {
+    final String _sql = "SELECT * FROM netschool_homework_status WHERE profileId = ?";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, profileId);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<NetSchoolHomeworkStatusEntity>>() {
+      @Override
+      @NonNull
+      public List<NetSchoolHomeworkStatusEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfProfileId = CursorUtil.getColumnIndexOrThrow(_cursor, "profileId");
+          final int _cursorIndexOfAssignmentKey = CursorUtil.getColumnIndexOrThrow(_cursor, "assignmentKey");
+          final int _cursorIndexOfCompleted = CursorUtil.getColumnIndexOrThrow(_cursor, "completed");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<NetSchoolHomeworkStatusEntity> _result = new ArrayList<NetSchoolHomeworkStatusEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final NetSchoolHomeworkStatusEntity _item;
+            final int _tmpProfileId;
+            _tmpProfileId = _cursor.getInt(_cursorIndexOfProfileId);
+            final String _tmpAssignmentKey;
+            _tmpAssignmentKey = _cursor.getString(_cursorIndexOfAssignmentKey);
+            final boolean _tmpCompleted;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfCompleted);
+            _tmpCompleted = _tmp != 0;
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new NetSchoolHomeworkStatusEntity(_tmpProfileId,_tmpAssignmentKey,_tmpCompleted,_tmpUpdatedAt);
+            _result.add(_item);
           }
           return _result;
         } finally {

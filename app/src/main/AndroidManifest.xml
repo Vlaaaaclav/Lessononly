@@ -71,6 +71,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".NetSchoolLoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".NotificationsActivity"
             android:exported="false"
             android:label="Уведомления" />

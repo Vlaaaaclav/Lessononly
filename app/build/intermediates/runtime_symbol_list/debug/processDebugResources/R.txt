@@ -1,3 +1,7 @@
+int anim lessonly_dialog_enter 0x7f0e0000
+int anim lessonly_dialog_exit 0x7f0e0001
+int anim lessonly_sheet_enter 0x7f0e0002
+int anim lessonly_sheet_exit 0x7f0e0003
 int attr alpha 0x7f010000
 int attr font 0x7f010001
 int attr fontProviderAuthority 0x7f010002
@@ -349,6 +353,8 @@ int string widget_upcoming_heading 0x7f0a0032
 int string widget_week_heading 0x7f0a0033
 int style AppThemeDark 0x7f0b0000
 int style AppThemeLight 0x7f0b0001
+int style LessonlyBottomSheetAnimation 0x7f0b0009
+int style LessonlyDialogAnimation 0x7f0b000a
 int style TextAppearance_Compat_Notification 0x7f0b0002
 int style TextAppearance_Compat_Notification_Info 0x7f0b0003
 int style TextAppearance_Compat_Notification_Line2 0x7f0b0004
@@ -401,4 +407,6 @@ int styleable GradientColor_android_endY 11
 int[] styleable GradientColorItem { 0x010101a5, 0x01010514 }
 int styleable GradientColorItem_android_color 0
 int styleable GradientColorItem_android_offset 1
-int xml lesson_widget_info 0x7f0d0000
+int xml backup_rules 0x7f0d0000
+int xml data_extraction_rules 0x7f0d0001
+int xml lesson_widget_info 0x7f0d0002

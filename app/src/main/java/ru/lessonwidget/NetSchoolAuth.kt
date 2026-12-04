@@ -56,15 +56,21 @@ class NetSchoolServerException(val statusCode: Int) :
 class NetSchoolInvalidSessionException :
     NetSchoolAuthException("Сессия NetSchool истекла. Войди снова.")
 
+class NetSchoolProfileNotSelectedException :
+    NetSchoolAuthException("Сначала выбери профиль ученика в NetSchool.")
+
 class NetSchoolInvalidResponseException(cause: Throwable? = null) :
     NetSchoolAuthException("NetSchool вернул ответ, который приложение не смогло обработать.", cause)
 
 class NetSchoolStorageException(cause: Throwable) :
-    NetSchoolAuthException("Не удалось безопасно прочитать или сохранить сессию. Войди снова.", cause)
+    NetSchoolAuthException("Не удалось безопасно прочитать или сохранить данные NetSchool.", cause)
+
+class NetSchoolClientCredentialMissingException :
+    NetSchoolAuthException("Не настроены параметры авторизации NetSchool.")
 
 object NetSchoolRegions {
     val supported = listOf(
-        NetSchoolRegion("Челябинская область", "https://sgo.edu-74.ru/"),
+        NetSchoolRegion("Алтайский край", "https://netschool.edu22.info/"),
     )
 }
 
@@ -76,7 +82,9 @@ internal fun parseNetSchoolDeviceCode(callbackUrl: String): Int? {
     } catch (_: IllegalArgumentException) {
         return null
     }
-    if (!callback.scheme.equals("irtech", ignoreCase = true) || callback.rawQuery.isNullOrEmpty()) {
+    if (callback.scheme?.equals("irtech", ignoreCase = true) != true ||
+        callback.rawQuery.isNullOrEmpty() || callback.rawUserInfo != null
+    ) {
         return null
     }
     val codes = callback.rawQuery.split('&').mapNotNull { parameter ->
@@ -94,10 +102,25 @@ internal fun parseNetSchoolDeviceCode(callbackUrl: String): Int? {
             return null
         }
     }
-    if (codes.size != 1 || codes.single().isBlank() || codes.single().any { !it.isDigit() }) {
+    if (codes.size != 1 || codes.single().isBlank() ||
+        codes.single().any { !it.isDigit() }
+    ) {
         return null
     }
     return codes.single().toIntOrNull()?.takeIf { it > 0 }
+}
+
+internal fun isAllowedNetSchoolAuthNavigation(rawUrl: String): Boolean {
+    val url = try {
+        URI(rawUrl)
+    } catch (_: URISyntaxException) {
+        return false
+    } catch (_: IllegalArgumentException) {
+        return false
+    }
+    if (url.host.isNullOrBlank()) return false
+    return url.scheme?.equals("https", ignoreCase = true) == true &&
+        url.rawUserInfo == null
 }
 
 class NetSchoolCredentialStore(context: Context) {
@@ -142,7 +165,11 @@ class NetSchoolCredentialStore(context: Context) {
             }
         } catch (e: GeneralSecurityException) {
             throw NetSchoolStorageException(e)
+        } catch (e: IOException) {
+            throw NetSchoolStorageException(e)
         } catch (e: IllegalArgumentException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: IllegalStateException) {
             throw NetSchoolStorageException(e)
         } catch (e: JSONException) {
             throw NetSchoolStorageException(e)
@@ -175,6 +202,8 @@ class NetSchoolCredentialStore(context: Context) {
             }
         } catch (e: GeneralSecurityException) {
             throw NetSchoolStorageException(e)
+        } catch (e: IOException) {
+            throw NetSchoolStorageException(e)
         } catch (e: IllegalStateException) {
             throw NetSchoolStorageException(e)
         }
@@ -184,6 +213,66 @@ class NetSchoolCredentialStore(context: Context) {
     fun clear() {
         if (!preferences.edit().clear().commit()) {
             throw NetSchoolStorageException(IllegalStateException("Could not clear encrypted session"))
+        }
+    }
+
+    @Synchronized
+    fun encryptCachePayload(value: String): String {
+        return try {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+            JSONObject()
+                .put("format", CACHE_FORMAT)
+                .put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+                .put(
+                    "data",
+                    Base64.encodeToString(
+                        cipher.doFinal(value.toByteArray(StandardCharsets.UTF_8)),
+                        Base64.NO_WRAP,
+                    ),
+                )
+                .toString()
+        } catch (e: GeneralSecurityException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: IOException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: IllegalArgumentException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: IllegalStateException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: JSONException) {
+            throw NetSchoolStorageException(e)
+        }
+    }
+
+    @Synchronized
+    fun decryptCachePayload(value: String): String {
+        return try {
+            val envelope = JSONObject(value)
+            require(envelope.getString("format") == CACHE_FORMAT) {
+                "Unknown NetSchool cache format"
+            }
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                getOrCreateKey(),
+                GCMParameterSpec(
+                    GCM_TAG_LENGTH_BITS,
+                    Base64.decode(envelope.getString("iv"), Base64.NO_WRAP),
+                ),
+            )
+            String(
+                cipher.doFinal(Base64.decode(envelope.getString("data"), Base64.NO_WRAP)),
+                StandardCharsets.UTF_8,
+            )
+        } catch (e: GeneralSecurityException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: IOException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: IllegalArgumentException) {
+            throw NetSchoolStorageException(e)
+        } catch (e: JSONException) {
+            throw NetSchoolStorageException(e)
         }
     }
 
@@ -207,7 +296,7 @@ class NetSchoolCredentialStore(context: Context) {
 
     private fun validateRegionUrl(value: String): String {
         val url = URL(value)
-        require(url.protocol == "https" && url.host == "sgo.edu-74.ru") {
+        require(url.protocol == "https" && url.host == "netschool.edu22.info") {
             "Unsupported NetSchool region URL"
         }
         return value
@@ -221,11 +310,13 @@ class NetSchoolCredentialStore(context: Context) {
         private const val ANDROID_KEY_STORE = "AndroidKeyStore"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_TAG_LENGTH_BITS = 128
+        private const val CACHE_FORMAT = "lessonly-netschool-cache-v1"
     }
 }
 
 class NetSchoolAuthRepository(context: Context) {
-    private val credentials = NetSchoolCredentialStore(context)
+    private val appContext = context.applicationContext
+    private val credentials = NetSchoolCredentialStore(appContext)
     private val api = NetSchoolApi()
 
     fun currentSession(): NetSchoolSession? = credentials.read()
@@ -256,7 +347,38 @@ class NetSchoolAuthRepository(context: Context) {
     suspend fun logout() =
         withContext(Dispatchers.IO) {
             credentials.clear()
+            DatabaseStore.clearNetSchoolCache(appContext)
+            DatabaseStore.clearNetSchoolHomeworkStatuses(appContext)
         }
+
+    internal suspend fun <T> withAuthorizedSession(
+        block: (NetSchoolSession) -> T,
+    ): T = withContext(Dispatchers.IO) {
+        var session = credentials.read() ?: throw NetSchoolInvalidSessionException()
+        if (session.selectedProfileId == null) throw NetSchoolProfileNotSelectedException()
+        if (session.expiresAtMillis <= System.currentTimeMillis() + TOKEN_REFRESH_SKEW_MILLIS) {
+            session = refreshOrExpire(session)
+        }
+        try {
+            block(session)
+        } catch (e: NetSchoolServerException) {
+            if (e.statusCode != 401) throw e
+            val refreshed = refreshOrExpire(session)
+            try {
+                block(refreshed)
+            } catch (retryError: NetSchoolServerException) {
+                if (retryError.statusCode == 401) {
+                    credentials.clear()
+                    throw NetSchoolInvalidSessionException()
+                }
+                throw retryError
+            }
+        }
+    }
+
+    internal fun encryptCachePayload(value: String): String = credentials.encryptCachePayload(value)
+
+    internal fun decryptCachePayload(value: String): String = credentials.decryptCachePayload(value)
 
     private fun loadProfiles(initialSession: NetSchoolSession): List<NetSchoolProfile> {
         var session = initialSession
@@ -294,31 +416,42 @@ class NetSchoolAuthRepository(context: Context) {
     private fun TokenResponse.toSession(
         region: NetSchoolRegion,
         selectedProfileId: Int? = null,
-    ) = NetSchoolSession(
-        region = region,
-        accessToken = accessToken,
-        refreshToken = refreshToken,
-        expiresAtMillis = System.currentTimeMillis() + expiresInSeconds * 1_000L,
-        selectedProfileId = selectedProfileId,
-    )
+    ): NetSchoolSession {
+        val expiresAtMillis = try {
+            Math.addExact(
+                System.currentTimeMillis(),
+                Math.multiplyExact(expiresInSeconds, 1_000L),
+            )
+        } catch (e: ArithmeticException) {
+            throw NetSchoolInvalidResponseException(e)
+        }
+        return NetSchoolSession(
+            region = region,
+            accessToken = accessToken,
+            refreshToken = refreshToken,
+            expiresAtMillis = expiresAtMillis,
+            selectedProfileId = selectedProfileId,
+        )
+    }
 
     companion object {
         private const val TOKEN_REFRESH_SKEW_MILLIS = 60_000L
     }
 }
 
-private data class TokenResponse(
+internal data class TokenResponse(
     val accessToken: String,
     val refreshToken: String,
     val expiresInSeconds: Long,
 )
 
-private class NetSchoolApi {
+internal class NetSchoolApi {
     fun exchangeDeviceCode(deviceCode: Int): TokenResponse = tokenRequest(
         mapOf(
             "grant_type" to "urn:ietf:params:oauth:grant-type:device_code",
             "device_code" to deviceCode.toString(),
             "client_id" to "parent-mobile",
+            "client_secret" to clientSecret(),
         ),
     )
 
@@ -327,14 +460,13 @@ private class NetSchoolApi {
             "grant_type" to "refresh_token",
             "refresh_token" to session.refreshToken,
             "client_id" to "parent-mobile",
+            "client_secret" to clientSecret(),
         ),
     )
 
     fun getProfiles(session: NetSchoolSession): List<NetSchoolProfile> {
-        val url = URL(session.region.baseUrl.trimEnd('/') + "/api/mobile/users?v=2")
-        val response = request(url, "GET", "Bearer ${session.accessToken}")
         val profiles = try {
-            JSONArray(response).let { array ->
+            getArray(session, "api/mobile/users", listOf("v" to "2")).let { array ->
                 (0 until array.length()).map { index ->
                     val json = array.getJSONObject(index)
                     val id = json.getInt("id")
@@ -352,6 +484,25 @@ private class NetSchoolApi {
             throw NetSchoolInvalidResponseException(e)
         }
         return profiles
+    }
+
+    fun getArray(
+        session: NetSchoolSession,
+        path: String,
+        query: List<Pair<String, String>>,
+    ): JSONArray {
+        val queryString = query.joinToString("&") { (key, value) ->
+            "${formEncode(key)}=${formEncode(value)}"
+        }
+        val url = URL(
+            session.region.baseUrl.trimEnd('/') + "/" + path.trimStart('/') +
+                if (queryString.isEmpty()) "" else "?$queryString",
+        )
+        return try {
+            JSONArray(request(url, "GET", "Bearer ${session.accessToken}"))
+        } catch (e: JSONException) {
+            throw NetSchoolInvalidResponseException(e)
+        }
     }
 
     private fun tokenRequest(fields: Map<String, String>): TokenResponse {
@@ -391,7 +542,10 @@ private class NetSchoolApi {
                 requestMethod = method
                 connectTimeout = REQUEST_TIMEOUT_MILLIS
                 readTimeout = REQUEST_TIMEOUT_MILLIS
+                instanceFollowRedirects = false
+                useCaches = false
                 setRequestProperty("Accept", "application/json")
+                setRequestProperty("Cache-Control", "no-store")
                 authorization?.let { setRequestProperty("Authorization", it) }
                 if (body != null) {
                     doOutput = true
@@ -418,6 +572,10 @@ private class NetSchoolApi {
 
     private fun formEncode(value: String): String =
         URLEncoder.encode(value, StandardCharsets.UTF_8.name())
+
+    private fun clientSecret(): String =
+        BuildConfig.NETSCHOOL_CLIENT_SECRET.takeIf(String::isNotBlank)
+            ?: throw NetSchoolClientCredentialMissingException()
 
     companion object {
         private const val TOKEN_ENDPOINT = "https://identity.ir-tech.ru/connect/token"

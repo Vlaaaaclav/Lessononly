@@ -1,19 +1,15 @@
 package ru.lessonwidget
 
 import android.animation.LayoutTransition
-import android.app.AlertDialog
 import android.content.ClipData
 import android.os.Bundle
 import android.view.DragEvent
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import java.time.DayOfWeek
@@ -36,13 +32,11 @@ class ScheduleProfilesActivity : ThemedActivity() {
     private lateinit var profilesContainer: LinearLayout
     private lateinit var assignmentsContainer: LinearLayout
     private lateinit var subjectsContainer: LinearLayout
-    private lateinit var dayPicker: Spinner
-    private lateinit var todaySchedulePicker: Spinner
-    private lateinit var defaultSchedulePicker: Spinner
+    private lateinit var dayPicker: LessonlySelectionField
+    private lateinit var todaySchedulePicker: LessonlySelectionField
+    private lateinit var defaultSchedulePicker: LessonlySelectionField
     private lateinit var feedback: TextView
     private val bellEditors = mutableMapOf<String, MutableList<BellEditor>>()
-    private val assignmentSpinners = mutableMapOf<DayOfWeek, Spinner>()
-    private var renderingSpinners = false
     private var selectedSubjectDay = DayOfWeek.MONDAY
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,10 +53,34 @@ class ScheduleProfilesActivity : ThemedActivity() {
 
             val defaultCard = card()
             defaultCard.addView(label("Расписание по умолчанию", 15f, bold = true))
-            defaultSchedulePicker = Spinner(this)
+            defaultSchedulePicker = LessonlyDialogs.selectionField(
+                this,
+                "Расписание по умолчанию",
+                plan.schedules.map { it.name },
+                plan.schedules.indexOfFirst { it.id == plan.defaultScheduleId }.coerceAtLeast(0),
+            ) { position ->
+                plan = plan.copy(defaultScheduleId = plan.schedules[position].id)
+                renderAssignments()
+                renderSubjects()
+            }
             defaultCard.addView(defaultSchedulePicker)
             defaultCard.addView(label("Расписание на сегодня", 14f, bold = true, topDp = 10))
-            todaySchedulePicker = Spinner(this)
+            val today = LocalDate.now()
+            val todayOptions = listOf("По расписанию недели") + plan.schedules.map { it.name }
+            val selectedToday = plan.dateScheduleIds[today]?.let { id ->
+                plan.schedules.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.plus(1)
+            } ?: 0
+            todaySchedulePicker = LessonlyDialogs.selectionField(
+                this,
+                "Расписание на сегодня",
+                todayOptions,
+                selectedToday,
+            ) { position ->
+                val overrides = plan.dateScheduleIds.toMutableMap()
+                if (position == 0) overrides.remove(today)
+                else overrides[today] = plan.schedules[position - 1].id
+                plan = plan.copy(dateScheduleIds = overrides)
+            }
             defaultCard.addView(todaySchedulePicker)
             root.addView(defaultCard)
 
@@ -81,7 +99,15 @@ class ScheduleProfilesActivity : ThemedActivity() {
 
             root.addView(label("Предметы по дням", 19f, bold = true, topDp = 14))
             val subjectsCard = card()
-            dayPicker = Spinner(this)
+            dayPicker = LessonlyDialogs.selectionField(
+                this,
+                "День недели",
+                days.map { dayName(it) },
+                days.indexOf(selectedSubjectDay),
+            ) {
+                selectedSubjectDay = days[it]
+                renderSubjects()
+            }
             subjectsCard.addView(dayPicker)
             subjectsContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -97,65 +123,25 @@ class ScheduleProfilesActivity : ThemedActivity() {
             root.addView(feedback)
             root.addView(actionButton("Сохранить расписания") { save() })
         }
-        bindPickers()
         renderProfiles()
         renderAssignments()
         renderSubjects()
     }
 
-    private fun bindPickers() {
-        renderingSpinners = true
-        val dayNames = days.map { dayName(it) }
-        dayPicker.adapter = adapter(dayNames)
-        dayPicker.setSelection(days.indexOf(selectedSubjectDay))
-        dayPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                selectedSubjectDay = days[position]
-                renderSubjects()
-            }
-        }
-        renderingSpinners = false
-        refreshProfilePickers()
-    }
-
     private fun refreshProfilePickers() {
-        renderingSpinners = true
         val profiles = plan.schedules
-        defaultSchedulePicker.adapter = adapter(profiles.map { it.name })
-        defaultSchedulePicker.setSelection(
+        defaultSchedulePicker.updateOptions(
+            profiles.map { it.name },
             profiles.indexOfFirst { it.id == plan.defaultScheduleId }.coerceAtLeast(0),
         )
-        defaultSchedulePicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!renderingSpinners) {
-                    plan = plan.copy(defaultScheduleId = plan.schedules[position].id)
-                    renderAssignments()
-                    renderSubjects()
-                }
-            }
-        }
         val today = LocalDate.now()
         val todayOptions = listOf("По расписанию недели") + profiles.map { it.name }
-        todaySchedulePicker.adapter = adapter(todayOptions)
         val todayId = plan.dateScheduleIds[today]
-        todaySchedulePicker.setSelection(
+        val todayIndex =
             if (todayId == null) 0 else {
                 profiles.indexOfFirst { it.id == todayId }.takeIf { it >= 0 }?.plus(1) ?: 0
-            },
-        )
-        todaySchedulePicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (renderingSpinners) return
-                val overrides = plan.dateScheduleIds.toMutableMap()
-                if (position == 0) overrides.remove(today)
-                else overrides[today] = plan.schedules[position - 1].id
-                plan = plan.copy(dateScheduleIds = overrides)
             }
-        }
-        renderingSpinners = false
+        todaySchedulePicker.updateOptions(todayOptions, todayIndex)
     }
 
     private fun renderProfiles() {
@@ -220,35 +206,30 @@ class ScheduleProfilesActivity : ThemedActivity() {
 
     private fun renderAssignments() {
         assignmentsContainer.removeAllViews()
-        assignmentSpinners.clear()
-        renderingSpinners = true
         days.forEach { day ->
             val assignmentCard = card()
             assignmentCard.addView(label(dayName(day), 14f, bold = true))
             val choices = listOf("По умолчанию") + plan.schedules.map { it.name }
-            val picker = Spinner(this).apply { adapter = adapter(choices) }
             val currentId = plan.weekdayScheduleIds[day]
-            picker.setSelection(
+            val selectedIndex =
                 if (currentId == null) 0 else {
                     plan.schedules.indexOfFirst { it.id == currentId }.takeIf { it >= 0 }?.plus(1) ?: 0
-                },
-            )
-            picker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    if (renderingSpinners) return
-                    val assignments = plan.weekdayScheduleIds.toMutableMap()
-                    if (position == 0) assignments.remove(day)
-                    else assignments[day] = plan.schedules[position - 1].id
-                    plan = plan.copy(weekdayScheduleIds = assignments)
-                    renderSubjects()
                 }
+            val picker = LessonlyDialogs.selectionField(
+                this,
+                "Расписание на ${dayName(day).lowercase(russian)}",
+                choices,
+                selectedIndex,
+            ) { position ->
+                val assignments = plan.weekdayScheduleIds.toMutableMap()
+                if (position == 0) assignments.remove(day)
+                else assignments[day] = plan.schedules[position - 1].id
+                plan = plan.copy(weekdayScheduleIds = assignments)
+                renderSubjects()
             }
-            assignmentSpinners[day] = picker
             assignmentCard.addView(picker)
             assignmentsContainer.addView(assignmentCard)
         }
-        renderingSpinners = false
     }
 
     private fun renderSubjects() {
@@ -343,27 +324,18 @@ class ScheduleProfilesActivity : ThemedActivity() {
                 override fun afterTextChanged(s: android.text.Editable?) = Unit
             })
             metadataRow.addView(room)
-            val status = Spinner(this).apply {
-                adapter = adapter(listOf("Обычный", "Замена", "Отменён"))
-                setSelection(
-                    when (detail.status) {
-                        LessonStatus.SCHEDULED -> 0
-                        LessonStatus.REPLACED -> 1
-                        LessonStatus.CANCELLED -> 2
-                    },
-                )
-                onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                    override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-                    override fun onItemSelected(
-                        parent: AdapterView<*>?,
-                        view: View?,
-                        position: Int,
-                        id: Long,
-                    ) {
-                        updateLessonDetail(index) {
-                            it.copy(status = LessonStatus.entries[position])
-                        }
-                    }
+            val status = LessonlyDialogs.selectionField(
+                this,
+                "Статус урока",
+                listOf("Обычный", "Замена", "Отменён"),
+                when (detail.status) {
+                    LessonStatus.SCHEDULED -> 0
+                    LessonStatus.REPLACED -> 1
+                    LessonStatus.CANCELLED -> 2
+                },
+            ) { position ->
+                updateLessonDetail(index) {
+                    it.copy(status = LessonStatus.entries[position])
                 }
             }
             metadataRow.addView(status, weighted())
@@ -474,16 +446,11 @@ class ScheduleProfilesActivity : ThemedActivity() {
 
     private fun addProfile() {
         if (!captureBellEditors()) return
-        val nameInput = inputField("Название расписания")
-        AlertDialog.Builder(this)
-            .setTitle("Новое расписание звонков")
-            .setView(nameInput)
-            .setPositiveButton("Создать") { _, _ ->
-                val name = nameInput.text.toString().trim()
-                if (!uniqueName(name)) {
-                    showError("Название должно быть непустым и уникальным.")
-                    return@setPositiveButton
-                }
+        LessonlyDialogs.input(this, "Новое расписание звонков", "Название расписания", positiveText = "Создать") {
+            val name = it.trim()
+            if (!uniqueName(name)) {
+                "Название должно быть непустым и уникальным."
+            } else {
                 val template = plan.schedules.first { it.id == plan.defaultScheduleId }
                 val created = template.copy(id = UUID.randomUUID().toString(), name = name)
                 plan = plan.copy(schedules = plan.schedules + created)
@@ -491,33 +458,33 @@ class ScheduleProfilesActivity : ThemedActivity() {
                 renderProfiles()
                 renderAssignments()
                 renderSubjects()
+                null
             }
-            .setNegativeButton("Отмена", null)
-            .show()
+        }
     }
 
     private fun renameProfile(id: String) {
         if (!captureBellEditors()) return
         val profile = plan.schedules.first { it.id == id }
-        val nameInput = inputField("Название расписания").apply { setText(profile.name) }
-        AlertDialog.Builder(this)
-            .setTitle("Переименовать расписание")
-            .setView(nameInput)
-            .setPositiveButton("Сохранить") { _, _ ->
-                val name = nameInput.text.toString().trim()
-                if (!uniqueName(name, id)) {
-                    showError("Название должно быть непустым и уникальным.")
-                    return@setPositiveButton
-                }
+        LessonlyDialogs.input(
+            this,
+            "Переименовать расписание",
+            "Название расписания",
+            initialValue = profile.name,
+        ) {
+            val name = it.trim()
+            if (!uniqueName(name, id)) {
+                "Название должно быть непустым и уникальным."
+            } else {
                 plan = plan.copy(schedules = plan.schedules.map {
                     if (it.id == id) it.copy(name = name) else it
                 })
                 refreshProfilePickers()
                 renderProfiles()
                 renderAssignments()
+                null
             }
-            .setNegativeButton("Отмена", null)
-            .show()
+        }
     }
 
     private fun duplicateProfile(id: String) {
@@ -541,30 +508,31 @@ class ScheduleProfilesActivity : ThemedActivity() {
             return
         }
         if (!captureBellEditors()) return
-        AlertDialog.Builder(this)
-            .setMessage("Удалить расписание «${plan.schedules.first { it.id == id }.name}»?")
-            .setPositiveButton("Удалить") { _, _ ->
-                val fallback = if (id == plan.defaultScheduleId) {
-                    plan.schedules.first { it.id != id }.id
-                } else {
-                    plan.defaultScheduleId
-                }
-                val newSchedules = plan.schedules.filterNot { it.id == id }
-                plan = plan.copy(
-                    schedules = newSchedules,
-                    defaultScheduleId = fallback,
-                    weekdayScheduleIds = plan.weekdayScheduleIds.mapValues { (_, value) ->
-                        if (value == id) fallback else value
-                    },
-                    dateScheduleIds = plan.dateScheduleIds.filterValues { it != id },
-                )
-                refreshProfilePickers()
-                renderProfiles()
-                renderAssignments()
-                renderSubjects()
+        LessonlyDialogs.confirm(
+            this,
+            "Удалить расписание?",
+            "Удалить расписание «${plan.schedules.first { it.id == id }.name}»?",
+            "Удалить",
+        ) {
+            val fallback = if (id == plan.defaultScheduleId) {
+                plan.schedules.first { it.id != id }.id
+            } else {
+                plan.defaultScheduleId
             }
-            .setNegativeButton("Отмена", null)
-            .show()
+            val newSchedules = plan.schedules.filterNot { it.id == id }
+            plan = plan.copy(
+                schedules = newSchedules,
+                defaultScheduleId = fallback,
+                weekdayScheduleIds = plan.weekdayScheduleIds.mapValues { (_, value) ->
+                    if (value == id) fallback else value
+                },
+                dateScheduleIds = plan.dateScheduleIds.filterValues { it != id },
+            )
+            refreshProfilePickers()
+            renderProfiles()
+            renderAssignments()
+            renderSubjects()
+        }
     }
 
     private fun appendBell(profileId: String) {
@@ -644,19 +612,20 @@ class ScheduleProfilesActivity : ThemedActivity() {
             plan.subjectsByDay[day].orEmpty().count { it.isNotBlank() } > profile.bells.size
         }
         if (warnings.isNotEmpty() || tooManySubjects) {
-            AlertDialog.Builder(this)
-                .setTitle(if (warnings.isNotEmpty()) "Есть конфликты" else "Есть предметы без времени")
-                .setMessage(buildString {
+            LessonlyDialogs.confirm(
+                this,
+                if (warnings.isNotEmpty()) "Есть конфликты" else "Есть предметы без времени",
+                buildString {
                     if (warnings.isNotEmpty()) append(warnings.joinToString("\n\n"))
                     if (tooManySubjects) {
                         if (isNotEmpty()) append("\n\n")
                         append("Есть предметы без соответствующего звонка. Они не будут участвовать в расчёте текущего урока.")
                     }
                     append("\n\nСохранить всё равно?")
-                })
-                .setPositiveButton("Сохранить") { _, _ -> persistPlan() }
-                .setNegativeButton("Проверить", null)
-                .show()
+                },
+                "Сохранить",
+                "Проверить",
+            ) { persistPlan() }
             return
         }
         persistPlan()
@@ -689,12 +658,6 @@ class ScheduleProfilesActivity : ThemedActivity() {
             android.text.InputType.TYPE_DATETIME_VARIATION_TIME
         layoutParams = weighted()
     }
-
-    private fun adapter(entries: List<String>) = ArrayAdapter(
-        this,
-        android.R.layout.simple_spinner_dropdown_item,
-        entries,
-    )
 
     private fun weighted() = LinearLayout.LayoutParams(
         0,

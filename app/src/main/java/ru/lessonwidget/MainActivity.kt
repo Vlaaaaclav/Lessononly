@@ -10,22 +10,73 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.CheckBox
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
 class MainActivity : ThemedActivity() {
+    private enum class DiaryTab(val title: String) {
+        OVERVIEW("Обзор"),
+        GRADES("Оценки"),
+        RESULTS("Итоги"),
+        HOMEWORK("Задания"),
+        SUBJECTS("Предметы"),
+    }
+
+    private enum class DiaryHomeworkFilter(val title: String) {
+        ALL("Все"),
+        TODAY("Сегодня"),
+        UPCOMING("Предстоящие"),
+        OVERDUE("Просроченные"),
+        COMPLETED("Выполненные"),
+    }
+
+    private data class DiarySubjectOption(val id: Int, val name: String)
+
     private var currentSection = MainSection.HOME
     private var selectedScheduleDate = LocalDate.now()
+    private val diaryScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private lateinit var diaryDataRepository: NetSchoolDataRepository
+    private var diaryResult: NetSchoolDashboardResult? = null
+    private var diaryProfileId: Int? = null
+    private var diaryLoading = false
+    private var diaryNeedsLoad = true
+    private var diaryNeedsConnection = false
+    private var diaryError: String? = null
+    private var diaryLocalStatusError: String? = null
+    private var diaryTab = DiaryTab.OVERVIEW
+    private var diarySchoolYearId: Int? = null
+    private var diaryTermId: Int? = null
+    private var diaryGradeSubjectId: Int? = null
+    private var diaryGradeType: String? = null
+    private var diaryGradeNewestFirst = true
+    private var diaryHomeworkFilter = DiaryHomeworkFilter.ALL
+    private var diarySelectedSubjectId: Int? = null
+    private var diarySelectedGrade: NetSchoolGradeEntry? = null
+    private var completedHomeworkKeys: Set<String> = emptySet()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        diaryDataRepository = NetSchoolDataRepository(
+            applicationContext,
+            NetSchoolAuthRepository(applicationContext),
+        )
         intent.getStringExtra(EXTRA_CLASS_ID)?.let { Store.selectClass(this, it) }
         currentSection = MainSection.entries.getOrElse(
             intent.getIntExtra(EXTRA_SECTION, MainSection.HOME.ordinal),
@@ -39,12 +90,32 @@ class MainActivity : ThemedActivity() {
         currentSection = MainSection.entries.getOrElse(
             intent.getIntExtra(EXTRA_SECTION, MainSection.HOME.ordinal),
         ) { MainSection.HOME }
+        if (currentSection == MainSection.DIARY) diaryNeedsLoad = true
         render()
     }
 
     override fun onResume() {
         super.onResume()
+        if (currentSection == MainSection.DIARY && diaryNeedsLoad) loadDiary()
         render()
+    }
+
+    override fun onDestroy() {
+        diaryScope.cancel()
+        super.onDestroy()
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onBackPressed() {
+        if (currentSection == MainSection.DIARY &&
+            (diarySelectedGrade != null || diarySelectedSubjectId != null)
+        ) {
+            diarySelectedGrade = null
+            diarySelectedSubjectId = null
+            render()
+            return
+        }
+        super.onBackPressed()
     }
 
     private fun render() {
@@ -56,6 +127,10 @@ class MainActivity : ThemedActivity() {
             onSectionSelected = { section ->
                 if (section != currentSection) {
                     currentSection = section
+                    if (section == MainSection.DIARY) {
+                        diaryNeedsLoad = true
+                        loadDiary()
+                    }
                     render()
                 }
             },
@@ -620,77 +695,1157 @@ class MainActivity : ThemedActivity() {
         }
 
     private fun renderDiary(root: LinearLayout) {
-        root.addView(screenHeader("Дневник", "Оценки, четверти и домашние задания"))
-        root.addView(navigationTile(
-            "◉",
-            "Подключить NetSchool",
-            "Авторизация и выбор профиля ученика",
-        ) {
-            startActivity(Intent(this, NetSchoolActivity::class.java))
-        })
-        val sections = listOf("Оценки", "Четверти", "ДЗ", "Успеваемость")
+        root.addView(screenHeader("Дневник", "Электронный журнал"))
+        renderDiaryTabs(root)
+
+        val result = diaryResult
+        val data = result?.dashboard
+        if (data == null) {
+            if (diaryLoading) {
+                root.addView(emptyState("↻", "Загружаем дневник", "Получаем оценки и задания из NetSchool."))
+            } else if (diaryNeedsConnection) {
+                root.addView(emptyState(
+                    "◉",
+                    "Подключи NetSchool",
+                    diaryError ?: "Войди через региональный портал, чтобы открыть электронный журнал.",
+                ))
+                root.addView(navigationTile(
+                    "◉",
+                    "Подключить NetSchool",
+                    "Войти в аккаунт и выбрать профиль ученика",
+                ) { openDiaryConnection() })
+            } else {
+                root.addView(emptyState(
+                    "!",
+                    if (diaryError == null) "Нет данных" else "Ошибка загрузки",
+                    diaryError ?: "Не удалось загрузить данные NetSchool.",
+                ))
+                root.addView(navigationTile(
+                    "↻",
+                    "Повторить загрузку",
+                    "Попробовать получить данные NetSchool ещё раз",
+                ) {
+                    diaryNeedsLoad = true
+                    loadDiary()
+                    render()
+                })
+            }
+            return
+        }
+
+        renderDiaryStatus(root, result)
+
+        when (diaryTab) {
+            DiaryTab.OVERVIEW -> renderDiaryOverview(root, data)
+            DiaryTab.GRADES -> diarySelectedGrade?.let { renderDiaryGradeDetails(root, it) }
+                ?: renderDiaryGrades(root, data)
+            DiaryTab.RESULTS -> renderDiaryResults(root, data)
+            DiaryTab.HOMEWORK -> renderDiaryHomework(root, data)
+            DiaryTab.SUBJECTS -> diarySelectedSubjectId?.let {
+                renderDiarySubjectDetails(root, data, it)
+            } ?: renderDiarySubjects(root, data)
+        }
+    }
+
+    private fun loadDiary() {
+        if (diaryLoading || !::diaryDataRepository.isInitialized) return
+        diaryNeedsLoad = false
+        diaryLoading = true
+        diaryError = null
+        diaryLocalStatusError = null
+        diaryScope.launch {
+            try {
+                val result = diaryDataRepository.loadDashboard(
+                    schoolYearId = diarySchoolYearId,
+                )
+                diaryResult = result
+                diarySchoolYearId = result.dashboard.selectedYearId
+                val profileId = result.profileId ?: throw NetSchoolProfileNotSelectedException()
+                diaryProfileId = profileId
+                diaryTermId = diaryTermId
+                    ?.takeIf { id -> result.dashboard.terms.any { it.id == id } }
+                    ?: result.dashboard.selectedTermId
+                completedHomeworkKeys = try {
+                    diaryDataRepository.completedHomeworkKeys(profileId).also {
+                        diaryLocalStatusError = null
+                    }
+                } catch (e: NetSchoolDataException) {
+                    diaryLocalStatusError =
+                        e.message ?: "Не удалось прочитать локальные отметки заданий."
+                    completedHomeworkKeys
+                }
+                diaryNeedsConnection = false
+            } catch (e: NetSchoolAuthException) {
+                diaryError = e.message ?: "Не удалось загрузить данные NetSchool."
+                diaryNeedsConnection = e is NetSchoolInvalidSessionException ||
+                    e is NetSchoolProfileNotSelectedException
+                if (diaryNeedsConnection) diaryResult = null
+            } finally {
+                diaryLoading = false
+                if (currentSection == MainSection.DIARY) render()
+            }
+        }
+    }
+
+    private fun openDiaryConnection() {
+        diaryNeedsLoad = true
+        startActivity(Intent(this, NetSchoolActivity::class.java))
+    }
+
+    private fun renderDiaryTabs(root: LinearLayout) {
         val tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        sections.forEach { title ->
-            tabs.addView(TextView(this).apply {
-                text = title
-                textSize = 11f
+        val tabScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(tabs)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(4) }
+        }
+        DiaryTab.entries.forEachIndexed { index, tab ->
+            val selected = tab == diaryTab
+            val tabView = TextView(this).apply {
+                text = tab.title
+                textSize = 12f
                 gravity = Gravity.CENTER
-                setTextColor(uiMutedText())
-                setPadding(dp(9), dp(8), dp(9), dp(8))
+                includeFontPadding = false
+                maxLines = 1
+                setTextColor(if (selected) Color.WHITE else uiMutedText())
+                if (selected) setTypeface(typeface, Typeface.BOLD)
+                setPadding(dp(13), dp(11), dp(13), dp(11))
                 background = GradientDrawable().apply {
-                    setColor(uiSurface())
-                    cornerRadius = dp(12).toFloat()
+                    setColor(if (selected) uiAccent() else uiSurface())
+                    cornerRadius = dp(18).toFloat()
+                    if (!selected) setStroke(dp(1), uiOutline())
                 }
-                isEnabled = false
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = dp(5)
+                isClickable = true
+                isFocusable = true
+                contentDescription = tab.title
+                setOnClickListener {
+                    diarySelectedGrade = null
+                    diarySelectedSubjectId = null
+                    diaryTab = tab
+                    render()
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    if (index > 0) marginStart = dp(7)
+                }
+            }
+            tabs.addView(tabView)
+        }
+        root.addView(tabScroll)
+    }
+
+    private fun renderDiaryStatus(root: LinearLayout, result: NetSchoolDashboardResult) {
+        val status = when {
+            diaryLoading -> "Синхронизация NetSchool…"
+            result.failure is NetSchoolInvalidSessionException ->
+                "Сессия истекла · показываем сохранённые данные"
+            result.failure is NetSchoolNetworkException ->
+                "Нет соединения · показываем сохранённые данные"
+            result.failure != null -> "Ошибка NetSchool · показываем сохранённые данные"
+            result.isFromCache -> "Показываем сохранённые данные"
+            else -> "Подключено к NetSchool"
+        }
+        val statusColor = when {
+            diaryLoading -> uiAccent()
+            result.isFromCache -> uiWarning()
+            else -> uiSuccess()
+        }
+        val card = card()
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        row.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(statusColor)
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(8), dp(8)).apply {
+                marginEnd = dp(9)
+            }
+        })
+        row.addView(
+            label(status, 13f, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        if (result.failure is NetSchoolInvalidSessionException) {
+            row.addView(TextView(this).apply {
+                text = "Войти"
+                textSize = 12f
+                setTextColor(uiAccent())
+                setPadding(dp(8), dp(6), dp(4), dp(6))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { openDiaryConnection() }
+            })
+        }
+        card.addView(row)
+        card.addView(label(
+            "Последняя синхронизация: ${formatSyncTime(result.updatedAt)}",
+            12f,
+            topDp = 4,
+        ).apply { setTextColor(uiMutedText()) })
+        result.warning?.let { warning ->
+            card.addView(label(warning, 12f, topDp = 6).apply {
+                setTextColor(uiWarning())
+            })
+        }
+        diaryLocalStatusError?.let { error ->
+            card.addView(label(error, 12f, topDp = 6).apply {
+                setTextColor(uiError())
+            })
+        }
+        root.addView(card)
+    }
+
+    private fun renderDiaryPeriodControls(root: LinearLayout, data: NetSchoolDashboard) {
+        val year = data.schoolYears.firstOrNull { it.id == diarySchoolYearId }
+        val term = data.terms.firstOrNull { it.id == diaryTermId }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
+        }
+        row.addView(periodChip(year?.name ?: "Учебный год") {
+            chooseDiarySchoolYear(data)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(periodChip(term?.name ?: "Все периоды") {
+            chooseDiaryTerm(data)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = dp(8)
+        })
+        root.addView(row)
+    }
+
+    private fun periodChip(title: String, onClick: () -> Unit): TextView =
+        TextView(this).apply {
+            text = "$title  ▾"
+            textSize = 12f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
+            setTextColor(uiText())
+            setPadding(dp(10), dp(11), dp(10), dp(11))
+            background = GradientDrawable().apply {
+                setColor(uiSurfaceHigh())
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), uiOutline())
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+
+    private fun chooseDiarySchoolYear(data: NetSchoolDashboard) {
+        if (data.schoolYears.isEmpty() || diaryLoading) return
+        LessonlyDialogs.selection(
+            this,
+            "Учебный год",
+            data.schoolYears.map { it.name },
+            data.schoolYears.indexOfFirst { it.id == diarySchoolYearId }.takeIf { it >= 0 },
+        ) { index ->
+            val yearId = data.schoolYears[index].id
+            if (yearId == diarySchoolYearId) return@selection
+            diarySchoolYearId = yearId
+            diaryTermId = null
+            diaryGradeSubjectId = null
+            diaryGradeType = null
+            diarySelectedSubjectId = null
+            diarySelectedGrade = null
+            diaryNeedsLoad = true
+            loadDiary()
+            render()
+        }
+    }
+
+    private fun chooseDiaryTerm(data: NetSchoolDashboard) {
+        val options = listOf("Все периоды") + data.terms.map { it.name }
+        val selected = data.terms.indexOfFirst { it.id == diaryTermId } + 1
+        LessonlyDialogs.selection(this, "Период", options, selected) { index ->
+            diaryTermId = data.terms.getOrNull(index - 1)?.id
+            render()
+        }
+    }
+
+    private fun renderDiaryOverview(root: LinearLayout, data: NetSchoolDashboard) {
+        renderDiaryPeriodControls(root, data)
+        root.addView(diarySyncButton())
+        val grades = gradesForSelectedPeriod(data)
+        val homework = homeworkForSelectedPeriod(data)
+        val metrics = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(4) }
+        }
+        metrics.addView(metricCard("Оценки", grades.size), LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1f,
+        ))
+        metrics.addView(metricCard("Домашние задания", homework.size), LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1f,
+        ).apply { marginStart = dp(8) })
+        root.addView(metrics)
+
+        root.addView(sectionHeading("Последние оценки", "Все ›") {
+            diaryTab = DiaryTab.GRADES
+            diarySelectedGrade = null
+            render()
+        })
+        val recentGrades = grades.sortedByDescending(::gradeSortKey).take(4)
+        if (recentGrades.isEmpty()) {
+            root.addView(emptyState("◷", "Оценок нет", "В NetSchool нет оценок за выбранный период."))
+        } else {
+            val card = card()
+            recentGrades.forEachIndexed { index, entry ->
+                if (index > 0) addDivider(card)
+                card.addView(gradeEntryRow(entry))
+            }
+            root.addView(card)
+        }
+
+        root.addView(sectionHeading("Ближайшие домашние задания", "Все ›") {
+            diaryTab = DiaryTab.HOMEWORK
+            diaryHomeworkFilter = DiaryHomeworkFilter.UPCOMING
+            render()
+        })
+        val upcoming = homework.filterNot { NetSchoolDiaryLogic.homeworkKey(it) in completedHomeworkKeys }
+            .filter { homeworkDueDate(it)?.let { date -> !date.isBefore(LocalDate.now()) } ?: true }
+            .sortedBy { homeworkDueDate(it) ?: LocalDate.MAX }
+            .take(3)
+        if (upcoming.isEmpty()) {
+            root.addView(label(
+                "Ближайших заданий нет.",
+                13f,
+                topDp = 3,
+            ).apply { setTextColor(uiMutedText()) })
+        } else {
+            val card = card()
+            upcoming.forEachIndexed { index, entry ->
+                if (index > 0) addDivider(card)
+                card.addView(homeworkEntryRow(entry, showCompletion = false))
+            }
+            root.addView(card)
+        }
+    }
+
+    private fun metricCard(title: String, count: Int): LinearLayout = card().apply {
+        addView(label(title, 12f).apply { setTextColor(uiMutedText()) })
+        addView(label(count.toString(), 24f, bold = true, topDp = 4))
+    }
+
+    private fun diarySyncButton(): TextView = TextView(this).apply {
+        text = if (diaryLoading) "Синхронизация…" else "↻  Синхронизировать"
+        textSize = 13f
+        gravity = Gravity.CENTER
+        setTextColor(uiAccent())
+        setPadding(dp(14), dp(10), dp(14), dp(10))
+        background = GradientDrawable().apply {
+            setColor(uiPrimaryContainer())
+            cornerRadius = dp(14).toFloat()
+        }
+        isClickable = !diaryLoading
+        isFocusable = !diaryLoading
+        setOnClickListener {
+            if (!diaryLoading) {
+                diaryNeedsLoad = true
+                loadDiary()
+                render()
+            }
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(8) }
+    }
+
+    private fun renderDiaryGrades(root: LinearLayout, data: NetSchoolDashboard) {
+        renderDiaryPeriodControls(root, data)
+        renderDiaryGradeFilters(root, data)
+        var entries = gradesForSelectedPeriod(data)
+        diaryGradeSubjectId?.let { subjectId ->
+            entries = entries.filter { it.lesson.subjectId == subjectId }
+        }
+        diaryGradeType?.let { type ->
+            entries = entries.filter {
+                it.assignment.typeName.trim() == type
+            }
+        }
+        entries = if (diaryGradeNewestFirst) {
+            entries.sortedByDescending(::gradeSortKey)
+        } else {
+            entries.sortedBy(::gradeSortKey)
+        }
+        if (entries.isEmpty()) {
+            val selectedTerm = data.terms.firstOrNull { it.id == diaryTermId }
+            val periodUnspecified = selectedTerm != null &&
+                NetSchoolDiaryLogic.grades(data).any {
+                    NetSchoolDiaryLogic.assignmentInTerm(it, selectedTerm) == null
+                }
+            if (periodUnspecified) {
+                root.addView(label(
+                    "NetSchool не указал период для отдельных работ. Чтобы увидеть все оценки, выбери «Все периоды».",
+                    13f,
+                    topDp = 8,
+                ).apply { setTextColor(uiWarning()) })
+            }
+            root.addView(emptyState(
+                "◷",
+                "Оценок нет",
+                if (diaryGradeSubjectId != null || diaryGradeType != null) {
+                    "Измени фильтры, чтобы показать другие оценки."
+                } else {
+                    "За выбранный период в NetSchool нет оценок."
+                },
+            ))
+            return
+        }
+
+        entries.groupBy { it.lesson.subjectId to it.lesson.subjectName }
+            .toSortedMap(
+                compareBy<Pair<Int, String>> { it.second.lowercase(Locale.forLanguageTag("ru")) }
+                    .thenBy { it.first },
+            )
+            .forEach { (subject, subjectEntries) ->
+                root.addView(sectionHeading(
+                    subject.second,
+                    subjectEntries.size.toString(),
+                ))
+                val card = card()
+                subjectEntries.forEachIndexed { index, entry ->
+                    if (index > 0) addDivider(card)
+                    card.addView(gradeEntryRow(entry))
+                }
+                root.addView(card)
+            }
+    }
+
+    private fun renderDiaryGradeFilters(root: LinearLayout, data: NetSchoolDashboard) {
+        val filters = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val scroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(filters)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
+        }
+        val selectedSubject = diarySubjectOptions(data)
+            .firstOrNull { it.id == diaryGradeSubjectId }?.name ?: "Все предметы"
+        filters.addView(filterChip(selectedSubject, diaryGradeSubjectId != null) {
+            chooseGradeSubject(data)
+        })
+        val selectedType = diaryGradeType?.ifBlank { "Без типа" } ?: "Все типы"
+        filters.addView(filterChip(selectedType, diaryGradeType != null) {
+            chooseGradeType(data)
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { marginStart = dp(7) })
+        filters.addView(filterChip(
+            if (diaryGradeNewestFirst) "Сначала новые" else "Сначала старые",
+        ) {
+            diaryGradeNewestFirst = !diaryGradeNewestFirst
+            render()
+        }, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { marginStart = dp(7) })
+        root.addView(scroll)
+    }
+
+    private fun filterChip(
+        title: String,
+        selected: Boolean = false,
+        onClick: () -> Unit,
+    ): TextView =
+        TextView(this).apply {
+            text = title
+            textSize = 12f
+            maxLines = 1
+            setTextColor(if (selected) uiAccent() else uiText())
+            setPadding(dp(12), dp(9), dp(12), dp(9))
+            background = GradientDrawable().apply {
+                setColor(if (selected) uiPrimaryContainer() else uiSurface())
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), if (selected) uiAccent() else uiOutline())
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+
+    private fun chooseGradeSubject(data: NetSchoolDashboard) {
+        val subjects = diarySubjectOptions(data)
+        val options = listOf("Все предметы") + subjects.map { it.name }
+        val selected = subjects.indexOfFirst { it.id == diaryGradeSubjectId } + 1
+        LessonlyDialogs.selection(this, "Предмет", options, selected) { index ->
+            diaryGradeSubjectId = subjects.getOrNull(index - 1)?.id
+            render()
+        }
+    }
+
+    private fun chooseGradeType(data: NetSchoolDashboard) {
+        val types = NetSchoolDiaryLogic.grades(data)
+            .map { it.assignment.typeName.trim() }
+            .distinct()
+            .sorted()
+        val options = listOf("Все типы") + types.map { it.ifBlank { "Без типа" } }
+        val selected = types.indexOf(diaryGradeType).let { if (it < 0) 0 else it + 1 }
+        LessonlyDialogs.selection(this, "Тип работы", options, selected) { index ->
+            diaryGradeType = types.getOrNull(index - 1)
+            render()
+        }
+    }
+
+    private fun renderDiaryResults(root: LinearLayout, data: NetSchoolDashboard) {
+        renderDiaryPeriodControls(root, data)
+        root.addView(label(
+            "Итоги показываются только в том виде, в котором их вернул NetSchool.",
+            13f,
+            topDp = 8,
+        ).apply { setTextColor(uiMutedText()) })
+        val results = data.subjectGrades.flatMap { subject ->
+            subject.termMarks
+                .filter { diaryTermId == null || it.termId == diaryTermId }
+                .filter { it.averageMark?.isFinite() == true || !it.mark.isNullOrBlank() }
+                .map { subject to it }
+        }.groupBy { (_, mark) -> mark.termId to mark.termName }
+        if (results.isEmpty()) {
+            root.addView(emptyState(
+                "◷",
+                "Итогов нет",
+                "NetSchool не предоставил официальные результаты за выбранный период.",
+            ))
+            return
+        }
+        results.entries.sortedBy { (period, _) ->
+            data.terms.indexOfFirst { it.id == period.first }.let { if (it < 0) Int.MAX_VALUE else it }
+        }.forEach { (period, subjectMarks) ->
+            val periodName = data.terms.firstOrNull { it.id == period.first }?.name ?: period.second
+            root.addView(sectionHeading(periodName))
+            val card = card()
+            subjectMarks.sortedBy { it.first.subjectName.lowercase(Locale.forLanguageTag("ru")) }
+                .forEachIndexed { index, (subject, mark) ->
+                    if (index > 0) addDivider(card)
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(0, dp(8), 0, dp(8))
+                    }
+                    row.addView(label(subject.subjectName, 14f), LinearLayout.LayoutParams(
+                        0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        1f,
+                    ))
+                    val officialMark = mark.mark?.takeIf(String::isNotBlank)
+                    val averageMark = mark.averageMark?.takeIf { it.isFinite() }
+                        ?.let(::formatDiaryMark)
+                    row.addView(LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.END
+                        if (officialMark == null && averageMark != null) {
+                            addView(label("Средний", 11f).apply {
+                                gravity = Gravity.END
+                                setTextColor(uiMutedText())
+                            })
+                        }
+                        addView(label(officialMark ?: averageMark ?: "—", 16f, bold = true).apply {
+                            gravity = Gravity.END
+                            setTextColor(uiAccent())
+                        })
+                        if (officialMark != null && averageMark != null) {
+                            addView(label("Средний: $averageMark", 11f, topDp = 2).apply {
+                                gravity = Gravity.END
+                                setTextColor(uiMutedText())
+                            })
+                        }
+                    }, LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ))
+                    card.addView(row)
+                }
+            root.addView(card)
+        }
+    }
+
+    private fun renderDiaryHomework(root: LinearLayout, data: NetSchoolDashboard) {
+        renderDiaryPeriodControls(root, data)
+        root.addView(label(
+            "Локальная отметка видна только на этом устройстве и не отправляется учителю.",
+            12f,
+            topDp = 7,
+        ).apply { setTextColor(uiMutedText()) })
+        renderHomeworkFilters(root)
+
+        val allHomework = homeworkForSelectedPeriod(data)
+        val today = LocalDate.now()
+        val filtered = allHomework.filter { entry ->
+            val key = NetSchoolDiaryLogic.homeworkKey(entry)
+            val completed = key in completedHomeworkKeys
+            val dueDate = homeworkDueDate(entry)
+            when (diaryHomeworkFilter) {
+                DiaryHomeworkFilter.ALL -> true
+                DiaryHomeworkFilter.TODAY -> dueDate == today
+                DiaryHomeworkFilter.UPCOMING -> !completed && dueDate?.isAfter(today) == true
+                DiaryHomeworkFilter.OVERDUE -> !completed && dueDate?.isBefore(today) == true
+                DiaryHomeworkFilter.COMPLETED -> completed
+            }
+        }.sortedWith(
+            compareBy<NetSchoolHomeworkEntry> { homeworkDueDate(it) ?: LocalDate.MAX }
+                .thenBy { it.lesson.date },
+        )
+        if (filtered.isEmpty()) {
+            val selectedTerm = data.terms.firstOrNull { it.id == diaryTermId }
+            val missingPeriod = selectedTerm != null && allHomework.isEmpty() &&
+                NetSchoolDiaryLogic.homework(data).any {
+                    NetSchoolDiaryLogic.homeworkInTerm(it, selectedTerm) == null
+                }
+            if (missingPeriod) {
+                root.addView(label(
+                    "NetSchool не указал границы выбранного периода для заданий. Выбери «Все периоды», чтобы увидеть список за учебный год.",
+                    13f,
+                    topDp = 8,
+                ).apply { setTextColor(uiWarning()) })
+            }
+            root.addView(emptyState(
+                "✓",
+                when (diaryHomeworkFilter) {
+                    DiaryHomeworkFilter.TODAY -> "На сегодня заданий нет"
+                    DiaryHomeworkFilter.UPCOMING -> "Предстоящих заданий нет"
+                    DiaryHomeworkFilter.OVERDUE -> "Просроченных заданий нет"
+                    DiaryHomeworkFilter.COMPLETED -> "Выполненных заданий нет"
+                    DiaryHomeworkFilter.ALL -> "Домашних заданий нет"
+                },
+                "NetSchool не вернул задания для выбранного периода и фильтра.",
+            ))
+            return
+        }
+        filtered.forEach { entry ->
+            root.addView(card().apply {
+                addView(homeworkEntryRow(entry, showCompletion = true))
+            })
+        }
+    }
+
+    private fun renderHomeworkFilters(root: LinearLayout) {
+        val filters = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val scroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(filters)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
+        }
+        DiaryHomeworkFilter.entries.forEachIndexed { index, filter ->
+            val chip = filterChip(filter.title, filter == diaryHomeworkFilter) {
+                diaryHomeworkFilter = filter
+                render()
+            }
+            if (index == 0) {
+                filters.addView(chip)
+            } else {
+                filters.addView(chip, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { marginStart = dp(7) })
+            }
+        }
+        root.addView(scroll)
+    }
+
+    private fun homeworkEntryRow(
+        entry: NetSchoolHomeworkEntry,
+        showCompletion: Boolean,
+    ): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, dp(7), 0, dp(7))
+        val subjectLine = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        subjectLine.addView(label(entry.lesson.subjectName, 14f, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val dueDate = homeworkDueDate(entry)
+        subjectLine.addView(label(
+            dueDate?.let { "До ${formatDiaryDate(it.toString())}" } ?: "Срок не указан",
+            12f,
+        ).apply { setTextColor(if (dueDate == null) uiMutedText() else uiAccent()) },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ))
+        addView(subjectLine)
+        addView(label(
+            entry.assignment.title.ifBlank { "Домашнее задание" },
+            14f,
+            bold = true,
+            topDp = 4,
+        ))
+        addView(label(
+            "Урок: ${formatDiaryDate(entry.lesson.date)}",
+            12f,
+            topDp = 3,
+        ).apply { setTextColor(uiMutedText()) })
+        entry.lesson.lessonTheme.takeIf(String::isNotBlank)?.let { theme ->
+            addView(label("Тема: $theme", 12f, topDp = 3).apply {
+                setTextColor(uiMutedText())
+            })
+        }
+        entry.assignment.description.takeIf(String::isNotBlank)?.let { description ->
+            addView(label(description, 13f, topDp = 5))
+        }
+        if (showCompletion) {
+            val key = NetSchoolDiaryLogic.homeworkKey(entry)
+            addView(CheckBox(context).apply {
+                text = "Выполнено на устройстве"
+                textSize = 12f
+                setTextColor(uiMutedText())
+                buttonTintList = ColorStateList.valueOf(uiAccent())
+                isChecked = key in completedHomeworkKeys
+                setOnCheckedChangeListener { _, checked ->
+                    updateHomeworkCompletion(key, checked)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(3) }
+            })
+        }
+    }
+
+    private fun updateHomeworkCompletion(key: String, completed: Boolean) {
+        diaryScope.launch {
+            try {
+                val profileId = diaryProfileId
+                    ?: throw NetSchoolProfileNotSelectedException()
+                diaryDataRepository.setHomeworkCompleted(profileId, key, completed)
+                completedHomeworkKeys = if (completed) {
+                    completedHomeworkKeys + key
+                } else {
+                    completedHomeworkKeys - key
+                }
+                diaryLocalStatusError = null
+                diaryError = null
+            } catch (e: NetSchoolAuthException) {
+                diaryLocalStatusError =
+                    e.message ?: "Не удалось сохранить отметку на устройстве."
+            } finally {
+                render()
+            }
+        }
+    }
+
+    private fun gradesForSelectedPeriod(data: NetSchoolDashboard): List<NetSchoolGradeEntry> {
+        val grades = NetSchoolDiaryLogic.grades(data)
+        val selectedTerm = data.terms.firstOrNull { it.id == diaryTermId } ?: return grades
+        return grades.filter { NetSchoolDiaryLogic.assignmentInTerm(it, selectedTerm) == true }
+    }
+
+    private fun homeworkForSelectedPeriod(data: NetSchoolDashboard): List<NetSchoolHomeworkEntry> {
+        val homework = NetSchoolDiaryLogic.homework(data)
+        val selectedTerm = data.terms.firstOrNull { it.id == diaryTermId } ?: return homework
+        return homework.filter { NetSchoolDiaryLogic.homeworkInTerm(it, selectedTerm) == true }
+    }
+
+    private fun homeworkDueDate(entry: NetSchoolHomeworkEntry): LocalDate? =
+        parseDiaryDate(entry.assignment.dueDate)
+
+    private fun gradeSortKey(entry: NetSchoolGradeEntry): String =
+        "${entry.lesson.date}T${entry.lesson.startTime}"
+
+    private fun formatSyncTime(timestamp: Long): String =
+        Instant.ofEpochMilli(timestamp)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.forLanguageTag("ru")))
+
+    private fun gradeCountLabel(count: Int): String {
+        val lastTwo = count % 100
+        val last = count % 10
+        val noun = when {
+            lastTwo in 11..14 -> "оценок"
+            last == 1 -> "оценка"
+            last in 2..4 -> "оценки"
+            else -> "оценок"
+        }
+        return "$count $noun"
+    }
+
+    private fun parseDiaryDate(value: String): LocalDate? = try {
+        LocalDate.parse(value.take(10))
+    } catch (_: java.time.format.DateTimeParseException) {
+        null
+    }
+
+    private fun gradeEntryRow(entry: NetSchoolGradeEntry): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, dp(8))
+            background = RippleDrawable(
+                uiAccentRipple(40),
+                GradientDrawable().apply {
+                    setColor(Color.TRANSPARENT)
+                    cornerRadius = dp(10).toFloat()
+                },
+                null,
+            )
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                diarySelectedGrade = entry
+                diaryTab = DiaryTab.GRADES
+                render()
+            }
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(
+                    entry.assignment.title.ifBlank { "Оценка" },
+                    14f,
+                    bold = true,
+                ))
+                val type = entry.assignment.typeName.takeIf(String::isNotBlank)
+                    ?: "Тип работы не указан"
+                addView(label(
+                    "${entry.lesson.subjectName} · ${formatDiaryDate(entry.lesson.date)} · $type",
+                    12f,
+                    topDp = 3,
+                ).apply { setTextColor(uiMutedText()) })
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            addView(TextView(context).apply {
+                text = entry.assignment.result?.takeIf { it.isFinite() }
+                    ?.let(::formatDiaryMark) ?: "—"
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTypeface(typeface, Typeface.BOLD)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(uiSuccess())
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply {
+                    marginStart = dp(10)
                 }
             })
         }
-        root.addView(tabs)
-        root.addView(
-            emptyState(
+
+    private fun renderDiaryGradeDetails(root: LinearLayout, entry: NetSchoolGradeEntry) {
+        root.addView(label("‹ Все оценки", 14f, bold = true, topDp = 12).apply {
+            setTextColor(uiAccent())
+            isClickable = true
+            setOnClickListener {
+                diarySelectedGrade = null
+                render()
+            }
+        })
+        root.addView(label(
+            entry.assignment.title.ifBlank { "Оценка" },
+            20f,
+            bold = true,
+            topDp = 12,
+        ))
+        val details = card()
+        val score = entry.assignment.result?.takeIf { it.isFinite() }
+            ?.let(::formatDiaryMark) ?: "—"
+        details.addView(label("Оценка", 12f).apply { setTextColor(uiMutedText()) })
+        details.addView(label(score, 30f, bold = true, topDp = 2))
+        addDiaryDetail(details, "Предмет", entry.lesson.subjectName)
+        addDiaryDetail(details, "Дата", formatDiaryDate(entry.lesson.date))
+        entry.assignment.typeName.takeIf(String::isNotBlank)?.let {
+            addDiaryDetail(details, "Тип работы", it)
+        }
+        entry.assignment.description.takeIf(String::isNotBlank)?.let {
+            addDiaryDetail(details, "Описание", it)
+        }
+        entry.lesson.lessonTheme.takeIf(String::isNotBlank)?.let {
+            addDiaryDetail(details, "Тема урока", it)
+        }
+        entry.lesson.teacherNames.joinToString().takeIf(String::isNotBlank)?.let {
+            addDiaryDetail(details, "Учитель", it)
+        }
+        root.addView(details)
+    }
+
+    private fun addDiaryDetail(parent: LinearLayout, title: String, value: String) {
+        parent.addView(label(title, 12f, topDp = 10).apply { setTextColor(uiMutedText()) })
+        parent.addView(label(value, 14f, topDp = 2))
+    }
+
+    private fun diarySubjectOptions(data: NetSchoolDashboard): List<DiarySubjectOption> {
+        val names = linkedMapOf<Int, String>()
+        fun addSubject(id: Int, rawName: String) {
+            if (id <= 0) return
+            val name = rawName.trim().replace(Regex("\\s+"), " ")
+            if (name.isBlank()) return
+            val previous = names[id]
+            if (previous == null || previous == "Предмет $id" && name != previous) {
+                names[id] = name
+            }
+        }
+        data.subjectGrades.forEach { addSubject(it.subjectId, it.subjectName) }
+        data.lessons.forEach { addSubject(it.subjectId, it.subjectName) }
+        val gradedSubjectIds = NetSchoolDiaryLogic.grades(data)
+            .mapTo(mutableSetOf()) { it.lesson.subjectId }
+        val officiallyGradedSubjectIds = data.subjectGrades
+            .filter { subject ->
+                subject.termMarks.any {
+                    it.averageMark?.isFinite() == true || !it.mark.isNullOrBlank()
+                }
+            }
+            .mapTo(mutableSetOf()) { it.subjectId }
+        return names.map { (id, name) -> DiarySubjectOption(id, name) }
+            .filter { option ->
+                option.name != "Предмет ${option.id}" ||
+                    option.id in gradedSubjectIds || option.id in officiallyGradedSubjectIds
+            }
+            .sortedBy { it.name.lowercase(Locale.forLanguageTag("ru")) }
+    }
+
+    private fun renderDiarySubjects(root: LinearLayout, data: NetSchoolDashboard) {
+        renderDiaryPeriodControls(root, data)
+        val subjects = diarySubjectOptions(data)
+        if (subjects.isEmpty()) {
+            root.addView(emptyState(
                 "▤",
-                "Электронный дневник недоступен",
-                "Оценки, четверти и задания появятся после подключения источника данных. Сейчас приложение их не получает.",
-            ),
-        )
-        root.addView(sectionHeading("Предметы"))
-        root.addView(
-            emptyState(
-                "◉",
-                "Нет данных по предметам",
-                "Список и страницы предметов будут доступны, когда появятся реальные оценки.",
-            ),
-        )
+                "Предметов нет",
+                "NetSchool не вернул список предметов за этот учебный год.",
+            ))
+            return
+        }
+        val grades = gradesForSelectedPeriod(data)
+        val rows = card()
+        subjects.forEachIndexed { index, subject ->
+            if (index > 0) addDivider(rows)
+            val subjectGrades = grades.filter { it.lesson.subjectId == subject.id }
+                .sortedByDescending(::gradeSortKey)
+            val latest = subjectGrades.firstOrNull()
+            val termMark = data.subjectGrades.firstOrNull { it.subjectId == subject.id }
+                ?.termMarks?.firstOrNull { it.termId == diaryTermId }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(9), 0, dp(9))
+                isClickable = true
+                isFocusable = true
+                background = RippleDrawable(
+                    uiAccentRipple(36),
+                    GradientDrawable().apply {
+                        setColor(Color.TRANSPARENT)
+                        cornerRadius = dp(10).toFloat()
+                    },
+                    null,
+                )
+                setOnClickListener {
+                    diarySelectedSubjectId = subject.id
+                    render()
+                }
+            }
+            row.addView(TextView(this).apply {
+                text = "▤"
+                textSize = 18f
+                gravity = Gravity.CENTER
+                setTextColor(uiMutedText())
+                layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply {
+                    marginEnd = dp(10)
+                }
+            })
+            row.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(subject.name, 14f, bold = true))
+                val lastGrade = latest?.let { entry ->
+                    val score = entry.assignment.result?.takeIf { it.isFinite() }
+                        ?.let(::formatDiaryMark) ?: return@let null
+                    "Последняя: $score · " +
+                        formatDiaryDate(entry.lesson.date)
+                }
+                val count = gradeCountLabel(subjectGrades.size)
+                addView(label(
+                    listOfNotNull(lastGrade, count).joinToString(" · "),
+                    12f,
+                    topDp = 3,
+                ).apply { setTextColor(uiMutedText()) })
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            val officialMark = termMark?.mark?.takeIf(String::isNotBlank)
+            val averageMark = termMark?.averageMark?.takeIf { it.isFinite() }
+                ?.let(::formatDiaryMark)
+            row.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END
+                if (officialMark == null && averageMark != null) {
+                    addView(label("Средний", 10f).apply {
+                        gravity = Gravity.END
+                        setTextColor(uiMutedText())
+                    })
+                }
+                addView(label(officialMark ?: averageMark ?: "—", 15f, bold = true).apply {
+                    gravity = Gravity.END
+                    setTextColor(uiAccent())
+                })
+            }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ))
+            rows.addView(row)
+        }
+        root.addView(rows)
+    }
+
+    private fun renderDiarySubjectDetails(
+        root: LinearLayout,
+        data: NetSchoolDashboard,
+        subjectId: Int,
+    ) {
+        val subject = diarySubjectOptions(data).firstOrNull { it.id == subjectId }
+        if (subject == null) {
+            diarySelectedSubjectId = null
+            root.addView(emptyState("!", "Предмет не найден", "Обнови данные дневника."))
+            return
+        }
+        root.addView(label("‹ Все предметы", 14f, bold = true, topDp = 12).apply {
+            setTextColor(uiAccent())
+            isClickable = true
+            setOnClickListener {
+                diarySelectedSubjectId = null
+                render()
+            }
+        })
+        root.addView(label(subject.name, 20f, bold = true, topDp = 12))
+        renderDiaryPeriodControls(root, data)
+
+        val grades = gradesForSelectedPeriod(data)
+            .filter { it.lesson.subjectId == subjectId }
+            .sortedByDescending(::gradeSortKey)
+        val homework = homeworkForSelectedPeriod(data)
+            .filter { it.lesson.subjectId == subjectId }
+            .sortedBy { homeworkDueDate(it) ?: LocalDate.MAX }
+        val officialResults = data.subjectGrades.firstOrNull { it.subjectId == subjectId }
+            ?.termMarks.orEmpty()
+            .filter { diaryTermId == null || it.termId == diaryTermId }
+            .filter { it.averageMark?.isFinite() == true || !it.mark.isNullOrBlank() }
+
+        val summary = card()
+        val periodDescription = if (diaryTermId == null) "за учебный год" else "за период"
+        summary.addView(label("Оценок $periodDescription: ${grades.size}", 14f))
+        val latest = grades.firstOrNull()
+        if (latest != null) {
+            val latestMark = latest.assignment.result?.takeIf { it.isFinite() }
+                ?.let(::formatDiaryMark) ?: "—"
+            summary.addView(label(
+                "Последняя: $latestMark · ${formatDiaryDate(latest.lesson.date)}",
+                13f,
+                topDp = 4,
+            ).apply { setTextColor(uiMutedText()) })
+        }
+        root.addView(summary)
+
+        root.addView(sectionHeading("Итоги"))
+        if (officialResults.isEmpty()) {
+            root.addView(label("Официальных итогов NetSchool не предоставил.", 13f)
+                .apply { setTextColor(uiMutedText()) })
+        } else {
+            val resultsCard = card()
+            officialResults.forEachIndexed { index, result ->
+                if (index > 0) addDivider(resultsCard)
+                val finalMark = result.mark?.takeIf(String::isNotBlank)
+                val averageMark = result.averageMark?.takeIf { it.isFinite() }
+                    ?.let(::formatDiaryMark)
+                val markDescription = when {
+                    finalMark != null && averageMark != null ->
+                        "${result.termName}: $finalMark · средний $averageMark"
+                    finalMark != null -> "${result.termName}: $finalMark"
+                    finalMark == null && averageMark != null -> "Средний ${result.termName}: $averageMark"
+                    else -> "${result.termName}: —"
+                }
+                resultsCard.addView(label(
+                    markDescription,
+                    14f,
+                    topDp = if (index == 0) 0 else 8,
+                ))
+            }
+            root.addView(resultsCard)
+        }
+
+        root.addView(sectionHeading("История оценок"))
+        if (grades.isEmpty()) {
+            root.addView(label("Оценок за работы пока нет.", 13f).apply {
+                setTextColor(uiMutedText())
+            })
+        } else {
+            val gradesCard = card()
+            grades.forEachIndexed { index, entry ->
+                if (index > 0) addDivider(gradesCard)
+                gradesCard.addView(gradeEntryRow(entry))
+            }
+            root.addView(gradesCard)
+        }
+
+        root.addView(sectionHeading("Домашние задания"))
+        val subjectHomework = homework.take(10)
+        if (subjectHomework.isEmpty()) {
+            root.addView(label("Домашних заданий нет.", 13f).apply {
+                setTextColor(uiMutedText())
+            })
+        } else {
+            subjectHomework.forEach { entry ->
+                root.addView(card().apply {
+                    addView(homeworkEntryRow(entry, showCompletion = false))
+                })
+            }
+        }
+    }
+
+    private fun formatDiaryMark(value: Double): String =
+        java.text.DecimalFormat("#.#", java.text.DecimalFormatSymbols(Locale.forLanguageTag("ru")))
+            .format(value)
+
+    private fun formatDiaryDate(value: String): String {
+        val date = try {
+            LocalDate.parse(value.take(10))
+        } catch (_: java.time.format.DateTimeParseException) {
+            return value
+        }
+        return date.format(DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("ru")))
     }
 
     private fun renderMore(root: LinearLayout) {
         root.addView(screenHeader("Ещё", "Инструменты и настройки"))
         root.addView(sectionHeading("Настройки"))
         val settings = card()
-        settings.addView(navigationTile("◐", "Внешний вид", "Тема, цвет и размер интерфейса") {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        })
-        addDivider(settings)
-        settings.addView(navigationTile("▦", "Виджеты", "Размер, фон и содержимое") {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        })
-        addDivider(settings)
-        settings.addView(navigationTile("◖", "Напоминания", "Время, звук и вибрация") {
+        settings.addView(navigationTile(
+            "⚙",
+            "Настройки приложения",
+            "Внешний вид, виджеты, расписание, уведомления, данные и NetSchool",
+        ) {
             startActivity(Intent(this, SettingsActivity::class.java))
         })
         root.addView(settings)
 
         root.addView(sectionHeading("Расписание"))
         val schedule = card()
-        schedule.addView(navigationTile("◷", "Настройки расписания", "Звонки и предметы по дням") {
-            startActivity(Intent(this, ScheduleProfilesActivity::class.java))
-        })
-        addDivider(schedule)
         schedule.addView(navigationTile("↻", "Изменения расписания", "Замены и отмены на отдельные даты") {
             startActivity(Intent(this, DailyScheduleActivity::class.java))
         })
@@ -699,28 +1854,6 @@ class MainActivity : ThemedActivity() {
             startActivity(Intent(this, EventsActivity::class.java))
         })
         root.addView(schedule)
-
-        root.addView(sectionHeading("Данные"))
-        val data = card()
-        data.addView(navigationTile("⇄", "Импорт и резервная копия", "Восстановить или сохранить данные") {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        })
-        addDivider(data)
-        data.addView(navigationTile("✎", "Обычное расписание", "Просмотреть и изменить расписание") {
-            startActivity(Intent(this, ScheduleEditActivity::class.java))
-        })
-        root.addView(data)
-
-        root.addView(sectionHeading("NetSchool"))
-        val netschool = card()
-        netschool.addView(navigationTile(
-            "◉",
-            "Подключение",
-            "Войти в аккаунт или управлять сессией",
-        ) {
-            startActivity(Intent(this, NetSchoolActivity::class.java))
-        })
-        root.addView(netschool)
     }
 
     private fun scheduleAction(title: String, onClick: () -> Unit): TextView =
@@ -838,6 +1971,10 @@ class MainActivity : ThemedActivity() {
 
     private fun navigate(section: MainSection) {
         currentSection = section
+        if (section == MainSection.DIARY) {
+            diaryNeedsLoad = true
+            loadDiary()
+        }
         render()
     }
 

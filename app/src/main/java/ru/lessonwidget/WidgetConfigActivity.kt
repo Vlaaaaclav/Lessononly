@@ -12,13 +12,10 @@ import android.os.Bundle
 import android.text.TextWatcher
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -29,6 +26,9 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 class WidgetConfigActivity : ComponentActivity() {
+    private val backgroundTypeOptions =
+        listOf("Стандартный", "Однотонный", "Градиент", "Изображение", "Прозрачный")
+
     private val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) importImage(uri)
     }
@@ -37,11 +37,11 @@ class WidgetConfigActivity : ComponentActivity() {
     private var config = WidgetBackground()
     private val stagedImageFiles = mutableListOf<File>()
     private var savedSuccessfully = false
-    private lateinit var typePicker: Spinner
+    private lateinit var typePicker: LessonlySelectionField
     private lateinit var colorFields: LinearLayout
     private lateinit var secondColorField: EditText
     private lateinit var firstColorField: EditText
-    private lateinit var directionPicker: Spinner
+    private lateinit var directionPicker: TextView
     private lateinit var directionRow: LinearLayout
     private lateinit var imageRow: LinearLayout
     private lateinit var imageStatus: TextView
@@ -50,7 +50,8 @@ class WidgetConfigActivity : ComponentActivity() {
     private lateinit var alphaSlider: SeekBar
     private lateinit var alphaLabel: TextView
     private lateinit var errorText: TextView
-    private lateinit var classPicker: Spinner
+    private lateinit var classPicker: TextView
+    private var selectedClassPosition = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(
@@ -90,19 +91,29 @@ class WidgetConfigActivity : ComponentActivity() {
             val classCard = card()
             classCard.addView(label("Класс расписания", 14f, bold = true))
             val classes = Store.schoolClasses(this)
-            classPicker = Spinner(this).apply {
-                adapter = adapter(classes.map { it.name })
-                setSelection(classes.indexOfFirst { it.id == Store.widgetClassId(this@WidgetConfigActivity, appWidgetId) }
-                    .coerceAtLeast(0))
-            }
+            selectedClassPosition = classes.indexOfFirst {
+                it.id == Store.widgetClassId(this, appWidgetId)
+            }.coerceAtLeast(0)
+            classPicker = LessonlyDialogs.selectionField(
+                this,
+                "Класс расписания",
+                classes.map { it.name },
+                selectedClassPosition,
+            ) { selectedClassPosition = it }
             classCard.addView(classPicker)
             root.addView(classCard)
 
             val backgroundCard = card()
             backgroundCard.addView(label("Тип фона", 14f, bold = true))
-            typePicker = Spinner(this).apply {
-                adapter = adapter(listOf("Стандартный", "Однотонный", "Градиент", "Изображение", "Прозрачный"))
-                setSelection(config.type.ordinal)
+            typePicker = LessonlyDialogs.selectionField(
+                this,
+                "Тип фона",
+                backgroundTypeOptions,
+                config.type.ordinal,
+            ) {
+                config = config.copy(type = WidgetBackgroundType.entries[it])
+                updateVisibility()
+                updatePreview()
             }
             backgroundCard.addView(typePicker)
 
@@ -120,9 +131,14 @@ class WidgetConfigActivity : ComponentActivity() {
             directionRow = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(label("Направление градиента", 13f, topDp = 8))
-                directionPicker = Spinner(this@WidgetConfigActivity).apply {
-                    adapter = adapter(listOf("Горизонтально", "Вертикально", "По диагонали"))
-                    setSelection(config.direction.ordinal)
+                directionPicker = LessonlyDialogs.selectionField(
+                    this@WidgetConfigActivity,
+                    "Направление градиента",
+                    listOf("Горизонтально", "Вертикально", "По диагонали"),
+                    config.direction.ordinal,
+                ) {
+                    config = config.copy(direction = GradientDirection.entries[it])
+                    updatePreview()
                 }
                 addView(directionPicker)
             }
@@ -166,14 +182,6 @@ class WidgetConfigActivity : ComponentActivity() {
             root.addView(actionButton("Сохранить для этого виджета") { save() })
         }
 
-        typePicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                config = config.copy(type = WidgetBackgroundType.entries[position])
-                updateVisibility()
-                updatePreview()
-            }
-        }
         alphaSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 config = config.copy(alpha = progress)
@@ -183,13 +191,6 @@ class WidgetConfigActivity : ComponentActivity() {
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
-        directionPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                config = config.copy(direction = GradientDirection.entries[position])
-                updatePreview()
-            }
-        }
         val colorWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = updatePreview()
@@ -273,7 +274,7 @@ class WidgetConfigActivity : ComponentActivity() {
             errorText.text = "Изображение недоступно. Выбери его снова."
             return
         }
-        val selectedClass = Store.schoolClasses(this).getOrNull(classPicker.selectedItemPosition)
+        val selectedClass = Store.schoolClasses(this).getOrNull(selectedClassPosition)
         if (selectedClass == null) {
             errorText.text = "Выбери класс для виджета."
             return
@@ -347,7 +348,7 @@ class WidgetConfigActivity : ComponentActivity() {
             )
             stagedImageFiles += destination
             config = config.copy(type = WidgetBackgroundType.IMAGE, imageFileName = destination.name)
-            typePicker.setSelection(WidgetBackgroundType.IMAGE.ordinal)
+            typePicker.updateOptions(backgroundTypeOptions, WidgetBackgroundType.IMAGE.ordinal)
             imageStatus.text = "Изображение сохранено локально."
             errorText.text = ""
             renderImagePreview()
@@ -395,9 +396,4 @@ class WidgetConfigActivity : ComponentActivity() {
 
     private fun formatColor(color: Int): String = "#%06X".format(0xFFFFFF and color)
 
-    private fun adapter(entries: List<String>) = ArrayAdapter(
-        this,
-        android.R.layout.simple_spinner_dropdown_item,
-        entries,
-    )
 }

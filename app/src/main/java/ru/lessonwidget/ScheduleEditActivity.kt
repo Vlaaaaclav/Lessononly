@@ -1,18 +1,14 @@
 package ru.lessonwidget
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Typeface
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import java.time.DayOfWeek
@@ -31,7 +27,7 @@ class ScheduleEditActivity : ThemedActivity() {
         val number: EditText,
         val room: EditText,
         val numbered: CheckBox,
-        val status: Spinner,
+        val status: LessonlySelectionField,
         val id: String,
         val container: LinearLayout,
     )
@@ -43,7 +39,7 @@ class ScheduleEditActivity : ThemedActivity() {
     private val days = DayOfWeek.entries
     private val lessonsByDay = DayOfWeek.entries.associateWith { mutableListOf<LessonFields>() }
 
-    private lateinit var dayPicker: Spinner
+    private lateinit var dayPicker: LessonlySelectionField
     private lateinit var rowsContainer: LinearLayout
     private lateinit var tableEditor: LinearLayout
     private lateinit var textEditor: LinearLayout
@@ -80,16 +76,14 @@ class ScheduleEditActivity : ThemedActivity() {
             tableEditor = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val dayCard = card()
             dayCard.addView(label("День недели", 14f, bold = true))
-            dayPicker = Spinner(this).apply {
-                adapter = ArrayAdapter(
-                    this@ScheduleEditActivity,
-                    android.R.layout.simple_spinner_dropdown_item,
-                    days.map { dayNames.getValue(it) },
-                )
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
+            dayPicker = LessonlyDialogs.selectionField(
+                this,
+                "День недели",
+                days.map { dayNames.getValue(it) },
+                days.indexOf(selectedDay),
+            ) {
+                selectedDay = days[it]
+                renderDay()
             }
             dayCard.addView(dayPicker)
             tableEditor.addView(dayCard)
@@ -141,13 +135,6 @@ class ScheduleEditActivity : ThemedActivity() {
             input.setText(initialText)
             isTextMode = true
         }
-        dayPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                selectedDay = days[position]
-                renderDay()
-            }
-        }
         setMode(isTextMode)
         renderDay()
     }
@@ -176,7 +163,7 @@ class ScheduleEditActivity : ThemedActivity() {
         loadWeek(parsed.week)
         errorView.text = ""
         setMode(textMode = false)
-        dayPicker.setSelection(days.indexOf(selectedDay))
+        dayPicker.updateOptions(days.map { dayNames.getValue(it) }, days.indexOf(selectedDay))
     }
 
     private fun loadText(text: String) {
@@ -292,20 +279,16 @@ class ScheduleEditActivity : ThemedActivity() {
             setTextColor(uiText())
         }
         row.addView(numbered)
-        val status = Spinner(this).apply {
-            adapter = ArrayAdapter(
-                this@ScheduleEditActivity,
-                android.R.layout.simple_spinner_dropdown_item,
-                listOf("Обычный", "Заменён", "Отменён"),
-            )
-            setSelection(
-                when (lesson?.status ?: LessonStatus.SCHEDULED) {
-                    LessonStatus.SCHEDULED -> 0
-                    LessonStatus.REPLACED -> 1
-                    LessonStatus.CANCELLED -> 2
-                },
-            )
-        }
+        val status = LessonlyDialogs.selectionField(
+            this,
+            "Статус урока",
+            listOf("Обычный", "Заменён", "Отменён"),
+            when (lesson?.status ?: LessonStatus.SCHEDULED) {
+                LessonStatus.SCHEDULED -> 0
+                LessonStatus.REPLACED -> 1
+                LessonStatus.CANCELLED -> 2
+            },
+        ) { }
         row.addView(status)
         val orderControls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -386,33 +369,34 @@ class ScheduleEditActivity : ThemedActivity() {
 
     private fun copyDay() {
         val sourceDays = days - selectedDay
-        AlertDialog.Builder(this)
-                .setTitle("Скопировать уроки")
-                .setItems(sourceDays.map { dayNames.getValue(it) }.toTypedArray()) { _, position ->
-                    val source = lessonsByDay.getValue(sourceDays[position])
-                    val copies = source.mapNotNull { fields ->
-                        val start = parseTime(fields.start.text.toString()) ?: return@setItems
-                        val end = parseTime(fields.end.text.toString()) ?: return@setItems
-                        lessonFromFields(fields)?.copy(id = java.util.UUID.randomUUID().toString())
-                    }
-                    if (copies.size != source.size) {
-                        errorView.text = "Сначала исправь время уроков в исходном дне."
-                        setMode(textMode = true)
-                        return@setItems
-                    }
-                    AlertDialog.Builder(this)
-                        .setMessage("Заменить уроки на ${dayNames.getValue(selectedDay)} расписанием из ${dayNames.getValue(sourceDays[position])}?")
-                        .setPositiveButton("Скопировать") { _, _ ->
-                            val target = lessonsByDay.getValue(selectedDay)
-                            target.clear()
-                            copies.forEach { target.add(createLessonFields(it)) }
-                            renderDay()
-                        }
-                        .setNegativeButton("Отмена", null)
-                        .show()
-                }
-                .setNegativeButton("Отмена", null)
-                .show()
+        LessonlyDialogs.selection(
+            this,
+            "Скопировать уроки из",
+            sourceDays.map { dayNames.getValue(it) },
+        ) { position ->
+            val source = lessonsByDay.getValue(sourceDays[position])
+            val copies = source.mapNotNull { fields ->
+                val start = parseTime(fields.start.text.toString()) ?: return@mapNotNull null
+                val end = parseTime(fields.end.text.toString()) ?: return@mapNotNull null
+                lessonFromFields(fields)?.copy(id = java.util.UUID.randomUUID().toString())
+            }
+            if (copies.size != source.size) {
+                errorView.text = "Сначала исправь время уроков в исходном дне."
+                setMode(textMode = true)
+                return@selection
+            }
+            LessonlyDialogs.confirm(
+                this,
+                "Скопировать уроки",
+                "Заменить уроки на ${dayNames.getValue(selectedDay)} расписанием из ${dayNames.getValue(sourceDays[position])}?",
+                "Скопировать",
+            ) {
+                val target = lessonsByDay.getValue(selectedDay)
+                target.clear()
+                copies.forEach { target.add(createLessonFields(it)) }
+                renderDay()
+            }
+        }
     }
 
     private fun updateTableValidation() {
@@ -456,13 +440,13 @@ class ScheduleEditActivity : ThemedActivity() {
             if (entries.isEmpty()) return@forEach
             appendLine(dayNames.getValue(day))
             entries.forEach { fields ->
-                val status = when (fields.status.selectedItemPosition) {
+                val status = when (fields.status.selectedIndex) {
                     1 -> " [Заменён]"
                     2 -> " [Отменён]"
                     else -> ""
                 }
                 val subject = fields.subject.text.toString().trim().ifBlank {
-                    if (fields.status.selectedItemPosition == CANCELLED_STATUS_INDEX) "" else "Урок"
+                    if (fields.status.selectedIndex == CANCELLED_STATUS_INDEX) "" else "Урок"
                 }
                 val number = fields.number.text.toString().trim().takeIf {
                     fields.numbered.isChecked && it.isNotEmpty()
@@ -494,7 +478,7 @@ class ScheduleEditActivity : ThemedActivity() {
                 val end = parseTime(fields.end.text.toString())
                 val number = fields.number.text.toString().trim()
                 (fields.subject.text.toString().isBlank() &&
-                    fields.status.selectedItemPosition != CANCELLED_STATUS_INDEX) ||
+                    fields.status.selectedIndex != CANCELLED_STATUS_INDEX) ||
                     start == null ||
                     end == null ||
                     !end.isAfter(start) ||
@@ -568,12 +552,15 @@ class ScheduleEditActivity : ThemedActivity() {
                     add("Проверь порядок уроков:\n${orderIssues.joinToString("\n")}")
                 }
             }.joinToString("\n\n")
-            AlertDialog.Builder(this)
-                .setTitle("Есть конфликты")
-                .setMessage("$warning\n\nСохранить расписание несмотря на конфликт?")
-                .setPositiveButton("Сохранить") { _, _ -> persistSchedule(text, result.week, plan) }
-                .setNegativeButton("Проверить", null)
-                .show()
+            LessonlyDialogs.confirm(
+                this,
+                "Есть конфликты",
+                "$warning\n\nСохранить расписание несмотря на конфликт?",
+                "Сохранить",
+                "Проверить",
+            ) {
+                persistSchedule(text, result.week, plan)
+            }
             return
         }
         persistSchedule(text, result.week, plan)
@@ -609,7 +596,7 @@ class ScheduleEditActivity : ThemedActivity() {
             lessonNumber = number?.takeIf { isNumbered },
             id = fields.id,
             room = fields.room.text.toString().trim().takeIf(String::isNotEmpty),
-            status = LessonStatus.entries.getOrElse(fields.status.selectedItemPosition) {
+            status = LessonStatus.entries.getOrElse(fields.status.selectedIndex) {
                 LessonStatus.SCHEDULED
             },
         )
