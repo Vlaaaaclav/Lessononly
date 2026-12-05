@@ -78,11 +78,12 @@ class LessonWidgetProvider : GlanceAppWidgetReceiver() {
 
 class WidgetRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val shouldUpdateWidgets = shouldUpdateWidgetsForAction(intent.action) ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 ReminderScheduler.scheduleNext(context)
-                if (intent.action != ACTION_SCHEDULE) {
+                if (shouldUpdateWidgets) {
                     updateWidgets(context, intent)
                 }
                 Alarms.scheduleWidgetRefresh(context)
@@ -109,6 +110,18 @@ class WidgetRefreshReceiver : BroadcastReceiver() {
         const val ACTION_REFRESH = "ru.lessonwidget.ACTION_REFRESH"
         const val ACTION_SCHEDULE = "ru.lessonwidget.ACTION_SCHEDULE"
         const val EXTRA_APP_WIDGET_ID = "ru.lessonwidget.extra.APP_WIDGET_ID"
+
+        internal fun shouldUpdateWidgetsForAction(action: String?): Boolean? =
+            when (action) {
+                ACTION_SCHEDULE -> false
+                ACTION_REFRESH,
+                Intent.ACTION_BOOT_COMPLETED,
+                Intent.ACTION_TIME_CHANGED,
+                Intent.ACTION_TIMEZONE_CHANGED,
+                Intent.ACTION_DATE_CHANGED,
+                Intent.ACTION_MY_PACKAGE_REPLACED -> true
+                else -> null
+            }
     }
 }
 
