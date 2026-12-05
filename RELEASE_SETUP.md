@@ -75,13 +75,15 @@ keytool -list -v -keystore lessonly-release.jks -alias lessonly
 ## Защита ветки `main`
 
 Для импорта подготовлен файл [protect-main.json](./protect-main.json). Перед
-импортом отправь workflows в `main` и проверь на PR, что появились проверки
-`CI / verify`, `CodeQL / analyze` и `Dependency Review / review`. Затем в репозитории
-открой **Settings → Rules → Rulesets → Import a ruleset** и выбери JSON.
+импортом отправь workflows в `main` и проверь на PR, что успешные проверки называются
+`CI / verify (pull_request)`, `CodeQL / analyze (pull_request)` и
+`Dependency Review / review (pull_request)`. Затем в репозитории открой
+**Settings → Rules → Rulesets → Import a ruleset** и выбери JSON.
 
 Ruleset применяется к `main`: требует PR и успешные три проверки, запрещает
 удалять ветку и force-push. Одобрения ревью не требуются; обход правила не разрешён.
-Если ruleset уже импортирован, обнови его, а не создавай второй.
+Если ruleset уже импортирован, обнови в нём required status checks на точные имена
+из успешных проверок выше, а не создавай второй.
 
 CI запускает unit-тесты, Android Lint и debug-сборку. В Actions сохраняются APK
 и отчёты на 14 дней. CodeQL анализирует Kotlin/Java при push, PR и еженедельно;

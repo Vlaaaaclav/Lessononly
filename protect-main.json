@@ -32,13 +32,13 @@
       "parameters": {
         "required_status_checks": [
           {
-            "context": "CI / verify"
+            "context": "CI / verify (pull_request)"
           },
           {
-            "context": "CodeQL / analyze"
+            "context": "CodeQL / analyze (pull_request)"
           },
           {
-            "context": "Dependency Review / review"
+            "context": "Dependency Review / review (pull_request)"
           }
         ],
         "strict_required_status_checks_policy": false
