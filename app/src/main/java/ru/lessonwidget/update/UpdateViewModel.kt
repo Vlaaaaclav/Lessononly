@@ -69,6 +69,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     fun download() {
         val info = (_state.value.checkState as? UpdateCheckState.Available)?.info ?: return
         downloadJob?.cancel()
+        _state.update { it.copy(downloadState = ApkDownloadState(downloading = true)) }
         downloadJob = viewModelScope.launch {
             try {
                 val file = downloader.download(info)
@@ -94,6 +95,30 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     fun install() {
         val file = _state.value.checkedApk ?: return
         installer.install(file)
+    }
+
+    fun refreshInstalledVersion() {
+        val context = getApplication<Application>()
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        val versionCode = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            packageInfo.longVersionCode.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        } else {
+            @Suppress("DEPRECATION")
+            packageInfo.versionCode
+        }
+        val installedVersionName = packageInfo.versionName.orEmpty()
+        val availableInfo = (_state.value.checkState as? UpdateCheckState.Available)?.info
+        val updateInstalled = availableInfo != null && versionCode >= availableInfo.versionCode
+
+        _state.update { current ->
+            current.copy(
+                installedVersionName = installedVersionName,
+                installedVersionCode = versionCode,
+                checkState = if (updateInstalled) UpdateCheckState.UpToDate else current.checkState,
+                downloadState = if (updateInstalled) ApkDownloadState() else current.downloadState,
+                checkedApk = if (updateInstalled) null else current.checkedApk,
+            )
+        }
     }
 
     fun setAutoCheckEnabled(enabled: Boolean) {

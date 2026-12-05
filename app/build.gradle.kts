@@ -67,8 +67,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 7
-        versionName = "Beta 0.1.1"
+        versionCode = 8
+        versionName = "Beta 0.1.2"
         buildConfigField(
             "String",
             "NETSCHOOL_CLIENT_SECRET",
