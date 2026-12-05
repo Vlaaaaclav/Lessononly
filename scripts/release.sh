@@ -31,6 +31,12 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     exit 2
 fi
 
+read -r -p "Напиши понятное сообщение коммита: " commit_message
+if [[ -z "${commit_message//[[:space:]]/}" ]]; then
+    echo "Сообщение коммита не может быть пустым." >&2
+    exit 2
+fi
+
 tag="v$version"
 gradle_file="app/build.gradle.kts"
 release_paths=(
@@ -112,7 +118,7 @@ sed -i -E \
 git add -A -- "${release_paths[@]}"
 echo "Список файлов коммита:"
 git diff --cached --name-status -- "${release_paths[@]}"
-git commit --only -m "Release $tag" -- "${release_paths[@]}"
+git commit --only -m "$commit_message" -- "${release_paths[@]}"
 git push origin main
 git tag -a "$tag" -m "Release $tag"
 git push origin "$tag"
