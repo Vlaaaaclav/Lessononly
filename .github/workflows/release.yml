@@ -56,6 +56,29 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Set APK version name from release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - app/build.gradle.kts "$RELEASE_TAG" <<'PY'
+          import re, sys
+          path, tag = sys.argv[1:]
+          match = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
+          if not match:
+              raise SystemExit(f"Release tag '{tag}' must look like vMAJOR.MINOR.PATCH.")
+          with open(path, encoding="utf-8") as file:
+              source = file.read()
+          updated, replacements = re.subn(
+              r'(?m)^([ \t]*versionName = ")[^"]*("[ \t]*)$',
+              lambda item: f'{item.group(1)}Beta {match.group(1)}{item.group(2)}',
+              source,
+          )
+          if replacements != 1:
+              raise SystemExit("Expected exactly one versionName entry in app/build.gradle.kts.")
+          with open(path, "w", encoding="utf-8") as file:
+              file.write(updated)
+          PY
+
       - name: Build release APK
         run: ./gradlew assembleRelease
 
