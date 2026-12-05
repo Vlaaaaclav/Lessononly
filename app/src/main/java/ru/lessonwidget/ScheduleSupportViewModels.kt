@@ -31,6 +31,8 @@ data class ScheduleEditUiState(
     val invalidNumbers: Set<String> = emptySet(),
     val confirmation: String? = null,
     val saved: Boolean = false,
+    val importStrategy: ScheduleImportStrategy = ScheduleImportStrategy.REPLACE,
+    val importPreview: String = "",
 )
 
 class ScheduleEditViewModel(application: Application) : AndroidViewModel(application) {
@@ -74,9 +76,45 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    fun changeText(value: String) = _state.update { it.copy(text = value, error = "") }
+    fun changeText(value: String) {
+        _state.update { it.copy(text = value, error = "", importPreview = "") }
+        val current = _state.value
+        viewModelScope.launch {
+            val preview = withContext(Dispatchers.IO) {
+                try {
+                    val context = getApplication<Application>()
+                    val candidate = ScheduleImportEngine.candidateFromText(
+                        value,
+                        current.classId,
+                        ScheduleImportSource.TEXT,
+                    )
+                    ScheduleImportEngine.preview(
+                        ClassScheduleRepository.schedule(context, current.classId),
+                        candidate,
+                        current.importStrategy,
+                    )
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            if (_state.value.text != value) return@launch
+            val summary = preview?.let {
+                buildList {
+                    if (it.duplicateIssues.isNotEmpty()) add("Дубликаты: ${it.duplicateIssues.joinToString("; ")}")
+                    if (it.conflictIssues.isNotEmpty()) add("Пересечения: ${it.conflictIssues.joinToString("; ")}")
+                    if (it.orderIssues.isNotEmpty()) add("Порядок: ${it.orderIssues.joinToString("; ")}")
+                    it.validationIssue?.let(::add)
+                }.joinToString("\n").ifBlank { "Предварительная проверка пройдена." }
+            }.orEmpty()
+            _state.update { it.copy(importPreview = summary) }
+        }
+    }
     fun selectDay(day: DayOfWeek) = _state.update { it.copy(day = day) }
     fun setError(message: String) = _state.update { it.copy(error = message) }
+    fun setImportStrategy(strategy: ScheduleImportStrategy) {
+        _state.update { it.copy(importStrategy = strategy) }
+        changeText(_state.value.text)
+    }
 
     fun setTextMode(enabled: Boolean) {
         val current = _state.value
@@ -248,11 +286,41 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
             try {
                 val result = withContext(Dispatchers.IO) {
                     val context = getApplication<Application>()
-                    val conflicts = ScheduleConflictValidator.findConflicts(
-                        parsed.week, Store.events(context, current.classId), Store.dailySchedules(context, current.classId),
-                    )
-                    val orderIssues = ScheduleConflictValidator.findLessonOrderIssues(parsed.week)
-                    val plan = LocalSchedulePlan.fromWeek(parsed.week, current.classId)
+                    val conflicts: List<ScheduleConflict>
+                    val orderIssues: List<String>
+                    val plan: LocalSchedulePlan
+                    if (current.textMode) {
+                        val candidate = ScheduleImportEngine.candidateFromText(
+                            text,
+                            current.classId,
+                            ScheduleImportSource.TEXT,
+                        )
+                        val importPreview = ScheduleImportEngine.preview(
+                            ClassScheduleRepository.schedule(context, current.classId),
+                            candidate,
+                            current.importStrategy,
+                        )
+                        importPreview.validationIssue?.let { return@withContext SaveWarning(it, null) }
+                        plan = ScheduleImportEngine.apply(
+                            ClassScheduleRepository.schedule(context, current.classId),
+                            importPreview,
+                            current.importStrategy,
+                        ).plan
+                        conflicts = ScheduleConflictValidator.findConflicts(
+                            DayOfWeek.entries.associateWith(plan::weekLessons),
+                            Store.events(context, current.classId),
+                            Store.dailySchedules(context, current.classId),
+                        )
+                        orderIssues = importPreview.orderIssues
+                    } else {
+                        conflicts = ScheduleConflictValidator.findConflicts(
+                            parsed.week,
+                            Store.events(context, current.classId),
+                            Store.dailySchedules(context, current.classId),
+                        )
+                        orderIssues = ScheduleConflictValidator.findLessonOrderIssues(parsed.week)
+                        plan = LocalSchedulePlan.fromWeek(parsed.week, current.classId)
+                    }
                     plan.validationError()?.let { return@withContext SaveWarning(it, null) }
                     val candidate = ClassScheduleRepository.schedule(context, current.classId).copy(plan = plan)
                     val rooms = Store.roomConflicts(context, candidate)
@@ -294,8 +362,7 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
             try {
                 withContext(Dispatchers.IO) {
                     val context = getApplication<Application>()
-                    if (_state.value.textMode) Store.saveScheduleText(context, value.first, _state.value.classId)
-                    else Store.saveLocalSchedulePlan(context, value.third, _state.value.classId)
+                    Store.saveLocalSchedulePlan(context, value.third, _state.value.classId)
                     requestWidgetRefresh(context)
                     ReminderScheduler.scheduleNext(context)
                 }

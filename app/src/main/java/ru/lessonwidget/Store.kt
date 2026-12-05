@@ -640,26 +640,31 @@ object Store {
             ?.takeIf(String::isNotBlank)
         history?.let(::validateHistorySnapshot)
         saveUndoSnapshotAll(context)
-        val settings = JSONObject(backupData.preferences.toString()).apply {
-            remove(KEY_SCHEDULE)
-            remove(KEY_LOCAL_SCHEDULE_PLAN)
-            remove(KEY_EVENTS)
-            remove(KEY_DAILY_SCHEDULES)
+        try {
+            val settings = JSONObject(backupData.preferences.toString()).apply {
+                remove(KEY_SCHEDULE)
+                remove(KEY_LOCAL_SCHEDULE_PLAN)
+                remove(KEY_EVENTS)
+                remove(KEY_DAILY_SCHEDULES)
+            }
+            DatabaseStore.saveClassSchedules(context, backupData.classSchedules)
+            AppSettings.import(context, settings)
+            ClassScheduleRepository.invalidateInitialization()
+            AppSettings.put(context, KEY_PRESERVED_BACKUP_FIELDS, raw)
+            AppSettings.put(context, KEY_FILE_CREATED_AT, System.currentTimeMillis().toString())
+            history?.let { DatabaseStore.saveHistory(context, it) }
+            selectClass(
+                context,
+                backupData.selectedClassId.takeIf { selected ->
+                    backupData.classSchedules.any { it.schoolClass.id == selected }
+                } ?: SchoolClasses.LEGACY_CLASS_ID,
+            )
+            requestWidgetRefresh(context)
+            ReminderScheduler.scheduleNext(context)
+        } catch (error: Exception) {
+            undoLastChange(context)
+            throw error
         }
-        backupData.classSchedules.forEach { ClassScheduleRepository.save(context, it) }
-        AppSettings.import(context, settings)
-        ClassScheduleRepository.invalidateInitialization()
-        AppSettings.put(context, KEY_PRESERVED_BACKUP_FIELDS, raw)
-        AppSettings.put(context, KEY_FILE_CREATED_AT, System.currentTimeMillis().toString())
-        history?.let { DatabaseStore.saveHistory(context, it) }
-        selectClass(
-            context,
-            backupData.selectedClassId.takeIf { selected ->
-                backupData.classSchedules.any { it.schoolClass.id == selected }
-            } ?: SchoolClasses.LEGACY_CLASS_ID,
-        )
-        requestWidgetRefresh(context)
-        ReminderScheduler.scheduleNext(context)
     }
 
     private fun validateHistorySnapshot(raw: String) {
@@ -675,13 +680,18 @@ object Store {
             BackupFileType.LESSONLY -> {
                 val document = LessonlyFileFormat.decode(bytes)
                 val imageData = widgetImages(document.payload)
-                importBackup(context, backupJsonWithoutImages(document).toString())
-                restoreWidgetImages(context, imageData)
-                AppSettings.put(
-                    context,
-                    KEY_FILE_CREATED_AT,
-                    document.createdAtMillis.toString(),
-                )
+                try {
+                    importBackup(context, backupJsonWithoutImages(document).toString())
+                    restoreWidgetImages(context, imageData)
+                    AppSettings.put(
+                        context,
+                        KEY_FILE_CREATED_AT,
+                        document.createdAtMillis.toString(),
+                    )
+                } catch (error: Exception) {
+                    undoLastChange(context)
+                    throw error
+                }
             }
             BackupFileType.LEGACY_JSON -> importBackup(context, bytes.decodeBackupJson())
             BackupFileType.UNKNOWN -> throw IllegalArgumentException(
