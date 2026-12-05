@@ -47,7 +47,6 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           chmod 600 "$RUNNER_TEMP/release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          trap 'rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/lessonly-release.apk" "$RUNNER_TEMP/latest.json"' EXIT
 
       - uses: actions/setup-java@v6
         with:
