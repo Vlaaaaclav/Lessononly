@@ -223,27 +223,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun exportBackup(uri: Uri, lessonly: Boolean) {
+    fun exportBackup(uri: Uri) {
         viewModelScope.launch {
             try {
                 val context = getApplication<Application>()
                 withContext(Dispatchers.IO) {
-                    val content = if (lessonly) {
-                        Store.exportLessonly(context)
-                    } else {
-                        Store.exportBackup(context).toByteArray(Charsets.UTF_8)
-                    }
+                    val content = Store.exportLessonly(context)
                     context.contentResolver.openOutputStream(uri, "wt")?.use {
                         it.write(content)
                     } ?: throw IllegalStateException("Не удалось открыть файл для записи.")
                 }
-                updateBackupStatus(
-                    if (lessonly) {
-                        "Полная резервная копия .lessonly сохранена."
-                    } else {
-                        "Совместимая JSON-копия сохранена без изображений фона виджетов."
-                    },
-                )
+                updateBackupStatus("Полная резервная копия .lessonly сохранена.")
             } catch (error: Exception) {
                 showError(error)
             }

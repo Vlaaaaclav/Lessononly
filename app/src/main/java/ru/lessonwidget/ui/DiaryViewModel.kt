@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.lessonwidget.NetSchoolAuthException
@@ -20,6 +21,11 @@ import ru.lessonwidget.NetSchoolHomeworkEntry
 import ru.lessonwidget.NetSchoolInvalidSessionException
 import ru.lessonwidget.NetSchoolNetworkException
 import ru.lessonwidget.NetSchoolProfileNotSelectedException
+import ru.lessonwidget.ClassScheduleRepository
+import ru.lessonwidget.ScheduleImportEngine
+import ru.lessonwidget.ScheduleImportSource
+import ru.lessonwidget.ScheduleImportStrategy
+import ru.lessonwidget.Store
 
 data class DiaryGrade(
     val lesson: ru.lessonwidget.NetSchoolLesson,
@@ -66,6 +72,7 @@ data class DiaryUiState(
     val selectedGrade: DiaryGrade? = null,
     val completedHomeworkKeys: Set<String> = emptySet(),
     val updatingHomeworkKeys: Set<String> = emptySet(),
+    val scheduleImportStatus: String? = null,
 )
 
 sealed interface DiaryEvent {
@@ -140,6 +147,43 @@ class DiaryViewModel(application: Application) : AndroidViewModel(application) {
                 event.key,
                 event.completed,
             )
+        }
+    }
+
+    fun importScheduleFromNetSchool(strategy: ScheduleImportStrategy) {
+        viewModelScope.launch {
+            try {
+                val status = withContext(Dispatchers.IO) {
+                    val context = getApplication<Application>()
+                    val classId = Store.selectedClassId(context)
+                    val data = ClassScheduleRepository.schedule(context, classId)
+                    val result = repository.loadDashboard()
+                    val candidate = ScheduleImportEngine.candidateFromNetSchool(
+                        result.dashboard.lessons,
+                        classId,
+                        data.plan,
+                    )
+                    val preview = ScheduleImportEngine.preview(data, candidate, strategy)
+                    preview.validationIssue?.let { throw IllegalArgumentException(it) }
+                    val applied = ScheduleImportEngine.apply(data, preview, strategy)
+                    Store.saveLocalSchedulePlan(context, applied.plan, classId)
+                    val issues = (preview.duplicateIssues + preview.conflictIssues + preview.orderIssues)
+                        .take(5)
+                        .joinToString("\n")
+                    if (issues.isNotBlank()) {
+                        "Импорт выполнен с замечаниями:\n$issues"
+                    } else {
+                        "Расписание импортировано из NetSchool."
+                    }
+                }
+                mutableState.update { it.copy(scheduleImportStatus = status) }
+            } catch (error: Exception) {
+                mutableState.update {
+                    it.copy(
+                        scheduleImportStatus = error.message ?: "Не удалось импортировать расписание из NetSchool.",
+                    )
+                }
+            }
         }
     }
 
