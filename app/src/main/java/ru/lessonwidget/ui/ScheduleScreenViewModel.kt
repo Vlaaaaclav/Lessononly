@@ -83,9 +83,9 @@ class ScheduleScreenViewModel(application: Application) : AndroidViewModel(appli
         _uiState.update { it.withDate(date) }
     }
 
-    fun showPreviousWeek() = selectDate(_uiState.value.selectedDate.minusWeeks(1))
+    fun showPreviousDay() = selectDate(_uiState.value.selectedDate.minusDays(1))
 
-    fun showNextWeek() = selectDate(_uiState.value.selectedDate.plusWeeks(1))
+    fun showNextDay() = selectDate(_uiState.value.selectedDate.plusDays(1))
 
     fun showToday() = selectDate(LocalDate.now())
 

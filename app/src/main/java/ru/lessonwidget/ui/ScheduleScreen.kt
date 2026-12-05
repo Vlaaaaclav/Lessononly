@@ -106,16 +106,16 @@ fun ScheduleScreen(
                 horizontalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
             ) {
                 IconButton(
-                    onClick = viewModel::showPreviousWeek,
-                    modifier = Modifier.semantics { contentDescription = "Предыдущая неделя" },
+                    onClick = viewModel::showPreviousDay,
+                    modifier = Modifier.semantics { contentDescription = "Предыдущий день" },
                 ) {
                     CenteredGlyph("‹")
                 }
                 Text(monthLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 TextButton(onClick = viewModel::showToday) { Text("Сегодня") }
                 IconButton(
-                    onClick = viewModel::showNextWeek,
-                    modifier = Modifier.semantics { contentDescription = "Следующая неделя" },
+                    onClick = viewModel::showNextDay,
+                    modifier = Modifier.semantics { contentDescription = "Следующий день" },
                 ) {
                     CenteredGlyph("›")
                 }
@@ -141,7 +141,9 @@ fun ScheduleScreen(
                         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Column(
-                            modifier = Modifier.padding(vertical = 7.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 7.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
