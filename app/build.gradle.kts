@@ -7,12 +7,15 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-val netSchoolClientSecret = Properties().apply {
+val netSchoolClientSecretFromFile = Properties().apply {
     val secretFile = rootProject.file("netschool.local.properties")
     if (secretFile.isFile) {
         secretFile.inputStream().use { load(it) }
     }
 }.getProperty("client_secret").orEmpty()
+val netSchoolClientSecret = providers.environmentVariable("NETSCHOOL_CLIENT_SECRET")
+    .orElse(netSchoolClientSecretFromFile)
+    .get()
 val escapedNetSchoolClientSecret = netSchoolClientSecret
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")

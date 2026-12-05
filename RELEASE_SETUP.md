@@ -36,8 +36,11 @@ keytool -list -v -keystore lessonly-release.jks -alias lessonly
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 - `ANDROID_RELEASE_CERT_SHA256`
+- `NETSCHOOL_CLIENT_SECRET`
 
 Не меняй Keystore и alias после первого опубликованного релиза.
+`NETSCHOOL_CLIENT_SECRET` должен содержать OAuth client secret NetSchool.
+Локально Gradle продолжает читать его из `netschool.local.properties`.
 
 ## Автоматический релиз
 

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ru.lessonwidget.LessonlyFileFormatTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-05T16:59:31.303Z" hostname="fedora" time="0.387">
+<testsuite name="ru.lessonwidget.LessonlyFileFormatTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-05T18:42:10.958Z" hostname="fedora" time="0.383">
   <properties/>
-  <testcase name="unsupportedFormatMajorVersionIsReportedSeparatelyFromCorruption" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.094"/>
-  <testcase name="corruptedPayloadFailsChecksumValidation" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.009"/>
-  <testcase name="schemaOneMigratesForwardWithoutDroppingUnknownFields" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.021"/>
-  <testcase name="legacyJsonBackupTreatsNullOptionalCollectionsAsAbsent" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.182"/>
-  <testcase name="cborRoundTripPreservesAllKnownAndUnknownFields" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.004"/>
-  <testcase name="malformedLegacyJsonFieldIsRejectedWithBackupError" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.001"/>
-  <testcase name="malformedUtf8LegacyJsonIsRejected" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.008"/>
-  <testcase name="detectorRecognizesLegacyJsonWithWhitespaceAndBom" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.0"/>
-  <testcase name="failedAtomicWriteDoesNotReplaceExistingFile" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.017"/>
+  <testcase name="unsupportedFormatMajorVersionIsReportedSeparatelyFromCorruption" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.102"/>
+  <testcase name="corruptedPayloadFailsChecksumValidation" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.008"/>
+  <testcase name="schemaOneMigratesForwardWithoutDroppingUnknownFields" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.075"/>
+  <testcase name="legacyJsonBackupTreatsNullOptionalCollectionsAsAbsent" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.126"/>
+  <testcase name="cborRoundTripPreservesAllKnownAndUnknownFields" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.005"/>
+  <testcase name="malformedLegacyJsonFieldIsRejectedWithBackupError" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.002"/>
+  <testcase name="malformedUtf8LegacyJsonIsRejected" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.011"/>
+  <testcase name="detectorRecognizesLegacyJsonWithWhitespaceAndBom" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.001"/>
+  <testcase name="failedAtomicWriteDoesNotReplaceExistingFile" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.013"/>
   <testcase name="cborRoundTripPreservesBinaryValues" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.002"/>
   <testcase name="unknownSchemaVersionIsNotReportedAsCorruption" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.002"/>
-  <testcase name="legacyJsonBackupDefaultsFieldsThatDidNotExistInOlderVersions" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.03"/>
-  <testcase name="legacyJsonToLessonlyAndBackPreservesDocumentContent" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.005"/>
+  <testcase name="legacyJsonBackupDefaultsFieldsThatDidNotExistInOlderVersions" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.02"/>
+  <testcase name="legacyJsonToLessonlyAndBackPreservesDocumentContent" classname="ru.lessonwidget.LessonlyFileFormatTest" time="0.007"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
