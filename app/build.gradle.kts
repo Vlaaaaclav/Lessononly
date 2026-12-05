@@ -76,8 +76,8 @@ android {
         )
         buildConfigField(
             "String",
-            "UPDATE_MANIFEST_URL",
-            "\"https://github.com/Vlaaaaclav/Lessononly/releases/latest/download/latest.json\"",
+            "UPDATE_RELEASES_API_URL",
+            "\"https://api.github.com/repos/Vlaaaaclav/Lessononly/releases/latest\"",
         )
         buildConfigField(
             "String",
