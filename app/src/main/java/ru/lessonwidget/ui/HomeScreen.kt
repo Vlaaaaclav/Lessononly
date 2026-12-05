@@ -46,7 +46,6 @@ fun HomeScreen(
     onOpenSchedule: () -> Unit,
     onOpenClassPicker: () -> Unit,
     onOpenNotifications: () -> Unit,
-    onOpenDiary: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeScreenViewModel = viewModel(),
 ) {
@@ -184,14 +183,6 @@ fun HomeScreen(
             }
         }
 
-        item {
-            ScreenActionCard(
-                marker = "▤",
-                title = "Дневник",
-                subtitle = "Оценки, четверти и домашние задания",
-                onClick = onOpenDiary,
-            )
-        }
     }
 }
 

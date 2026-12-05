@@ -87,7 +87,6 @@ fun LessonlyNavigation(
                         onOpenSchedule = { navController.navigateToSection(MainSection.SCHEDULE) },
                         onOpenClassPicker = { navController.navigate(LessonlyRoutes.CLASS_PICKER) },
                         onOpenNotifications = { navController.open(LessonlyRoutes.NOTIFICATIONS) },
-                        onOpenDiary = { navController.navigateToSection(MainSection.DIARY) },
                     )
                 }
             }
