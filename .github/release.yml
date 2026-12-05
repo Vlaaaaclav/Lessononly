@@ -1,0 +1,21 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Несовместимые изменения
+      labels:
+        - breaking-change
+    - title: Новые возможности
+      labels:
+        - enhancement
+    - title: Исправления
+      labels:
+        - bug
+    - title: Зависимости и обслуживание
+      labels:
+        - dependencies
+        - maintenance
+    - title: Прочее
+      labels:
+        - "*"

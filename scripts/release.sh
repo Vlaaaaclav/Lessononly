@@ -38,6 +38,7 @@ if [[ -z "${commit_message//[[:space:]]/}" ]]; then
 fi
 
 tag="v$version"
+release_branch="release/$version"
 gradle_file="app/build.gradle.kts"
 release_paths=(
     .github
@@ -73,6 +74,21 @@ case "$remote_url" in
         ;;
 esac
 
+if ! command -v gh >/dev/null 2>&1; then
+    echo "Для создания PR установи GitHub CLI (gh)." >&2
+    exit 1
+fi
+if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+    echo "Сначала авторизуйся в GitHub CLI: gh auth login --hostname github.com --git-protocol ssh" >&2
+    exit 1
+fi
+
+git fetch origin
+if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+    echo "Локальная main не совпадает с origin/main. Обнови ветку и повтори запуск." >&2
+    exit 1
+fi
+
 if git show-ref --verify --quiet "refs/tags/$tag"; then
     echo "Тег $tag уже существует локально." >&2
     exit 1
@@ -81,6 +97,12 @@ fi
 remote_tag="$(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")"
 if [[ -n "$remote_tag" ]]; then
     echo "Тег $tag уже существует на GitHub." >&2
+    exit 1
+fi
+
+remote_branch="$(git ls-remote --heads origin "$release_branch")"
+if git show-ref --verify --quiet "refs/heads/$release_branch" || [[ -n "$remote_branch" ]]; then
+    echo "Ветка $release_branch уже существует. Проверь незавершённый PR." >&2
     exit 1
 fi
 
@@ -118,9 +140,43 @@ sed -i -E \
 git add -A -- "${release_paths[@]}"
 echo "Список файлов коммита:"
 git diff --cached --name-status -- "${release_paths[@]}"
+git switch -c "$release_branch"
 git commit --only -m "$commit_message" -- "${release_paths[@]}"
-git push origin main
+git push --set-upstream origin "$release_branch"
+
+pr_url="$(gh pr create \
+    --base main \
+    --head "$release_branch" \
+    --title "$commit_message" \
+    --body "Релиз $tag. После успешной проверки CI слей этот PR, чтобы скрипт опубликовал релиз.")"
+printf 'PR создан: %s\n' "$pr_url"
+echo "Ожидаю слияния PR после успешного CI. Не закрывай это окно."
+
+while true; do
+    pr_state="$(gh pr view "$pr_url" --json state,mergedAt --jq \
+        'if .mergedAt != null then "MERGED" else .state end')"
+    case "$pr_state" in
+        MERGED)
+            break
+            ;;
+        CLOSED)
+            echo "PR закрыт без слияния; тег не создан." >&2
+            exit 1
+            ;;
+        OPEN)
+            sleep 15
+            ;;
+        *)
+            echo "Неожиданный статус PR: $pr_state" >&2
+            exit 1
+            ;;
+    esac
+done
+
+git fetch origin main
+git switch main
+git pull --ff-only origin main
 git tag -a "$tag" -m "Release $tag"
 git push origin "$tag"
 
-printf 'Тег %s отправлен по SSH. Проверь запуск workflow во вкладке Actions.\n' "$tag"
+printf 'Тег %s отправлен по SSH. GitHub Actions собирает и публикует APK.\n' "$tag"
