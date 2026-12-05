@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-64:/values-b+sr+Latn/values-b+sr+Latn.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-61:/values-b+sr+Latn/values-b+sr+Latn.xml",
             "map": [
                 {
                     "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/19936b851a6a00033245a178e3b4456e/transformed/foundation-release/res/values-b+sr+Latn/values-b+sr+Latn.xml",

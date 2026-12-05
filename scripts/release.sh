@@ -142,7 +142,7 @@ echo "Список файлов коммита:"
 git diff --cached --name-status -- "${release_paths[@]}"
 git switch -c "$release_branch"
 git commit --only -m "$commit_message" -- "${release_paths[@]}"
-git push --set-upstream origin "$release_branch"
+git push --quiet --set-upstream origin "$release_branch"
 
 pr_url="$(gh pr create \
     --base main \

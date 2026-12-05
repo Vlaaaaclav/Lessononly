@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="ru.lessonwidget"
-4    android:versionCode="5"
-5    android:versionName="Beta 0.0.2" >
+4    android:versionCode="10"
+5    android:versionName="Beta 0.2.0" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="26"
@@ -420,13 +420,13 @@
 219-->[androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.14.8/transforms/2a5085f3c7320049ea86cde077d36faa/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
 220
 221        <service
-221-->[androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.14.8/transforms/64ed0b1117d89b279f104c0cb700a60e/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+221-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:24:9-28:63
 222            android:name="androidx.room.MultiInstanceInvalidationService"
-222-->[androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.14.8/transforms/64ed0b1117d89b279f104c0cb700a60e/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+222-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:25:13-74
 223            android:directBootAware="true"
-223-->[androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.14.8/transforms/64ed0b1117d89b279f104c0cb700a60e/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+223-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:26:13-43
 224            android:exported="false" />
-224-->[androidx.room:room-runtime:2.6.1] /home/arseniy/.gradle/caches/8.14.8/transforms/64ed0b1117d89b279f104c0cb700a60e/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+224-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:27:13-37
 225
 226        <receiver
 226-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20

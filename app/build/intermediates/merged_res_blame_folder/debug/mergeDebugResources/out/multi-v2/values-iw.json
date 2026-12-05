@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-64:/values-iw/values-iw.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-61:/values-iw/values-iw.xml",
             "map": [
                 {
                     "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/099f1b613c70d4f3ed92641b60385e61/transformed/material3-release/res/values-iw/values-iw.xml",
