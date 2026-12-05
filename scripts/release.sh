@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+finish() {
+    local status=$?
+    trap - EXIT
+    if [[ -t 0 && -t 1 ]]; then
+        if [[ "$status" -eq 0 ]]; then
+            read -r -p "Скрипт завершён. Нажми Enter, чтобы закрыть окно..." _
+        else
+            read -r -p "Скрипт завершился с ошибкой (код $status). Нажми Enter..." _
+        fi
+    fi
+    exit "$status"
+}
+trap finish EXIT
+
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir/.." rev-parse --show-toplevel)"
 cd "$repo_root"
@@ -19,25 +33,39 @@ fi
 
 tag="v$version"
 gradle_file="app/build.gradle.kts"
+release_paths=(
+    .github
+    .gitignore
+    Logo
+    README.md
+    RELEASE_SETUP.md
+    app/build.gradle.kts
+    app/src
+    build.gradle.kts
+    docs
+    gradle
+    gradle.properties
+    gradlew
+    gradlew.bat
+    icons
+    scripts
+    settings.gradle.kts
+)
 
 if [[ "$(git branch --show-current)" != "main" ]]; then
     echo "Запусти скрипт из ветки main." >&2
     exit 1
 fi
 
-if ! git diff --quiet HEAD -- \
-    app/src .github app/build.gradle.kts build.gradle.kts settings.gradle.kts \
-    gradle gradle.properties RELEASE_SETUP.md scripts; then
-    echo "Сначала закоммить изменения приложения и workflow." >&2
-    exit 1
-fi
-
-untracked_files="$(git ls-files --others --exclude-standard)"
-if [[ -n "$untracked_files" ]]; then
-    echo "Сначала добавь в Git или игнорируй неотслеживаемые файлы:" >&2
-    printf '%s\n' "$untracked_files" >&2
-    exit 1
-fi
+remote_url="$(git remote get-url --push origin)"
+case "$remote_url" in
+    git@*|ssh://*) ;;
+    *)
+        echo "Remote origin использует не SSH: $remote_url" >&2
+        echo "Настрой SSH URL, например git@github.com:Vlaaaac/Lessononly.git." >&2
+        exit 1
+        ;;
+esac
 
 if git show-ref --verify --quiet "refs/tags/$tag"; then
     echo "Тег $tag уже существует локально." >&2
@@ -63,10 +91,16 @@ if [[ "$version_name_count" -ne 1 ]]; then
 fi
 
 next_version_code=$((10#$version_code + 1))
-printf 'Release %s: versionCode %s -> %s\n' "$tag" "$version_code" "$next_version_code"
-read -r -p "Подтвердить коммит, push в main и отправку тега? [y/N] " answer
-if [[ "$answer" != "y" && "$answer" != "Y" ]]; then
-    echo "Release cancelled."
+printf 'Тег: %s; versionCode: %s -> %s\n' "$tag" "$version_code" "$next_version_code"
+echo "Будут добавлены изменения в исходниках и настройках:"
+git status --short -- "${release_paths[@]}"
+if [[ -n "$(git status --short -- .gradle build app/build app/release)" ]]; then
+    echo "Изменения сборки (.gradle, build, app/build, app/release) будут исключены."
+fi
+
+read -r -p "Продолжить: add, commit, push и релиз? [Y/n] " answer
+if [[ "$answer" == "n" || "$answer" == "N" ]]; then
+    echo "Релиз отменён."
     exit 0
 fi
 
@@ -75,11 +109,12 @@ sed -i -E \
     -e "s/^([[:space:]]*versionName = \").*(\")[[:space:]]*$/\1Beta ${version}\2/" \
     "$gradle_file"
 
-git add -- "$gradle_file"
-git commit --only -m "Release $tag" -- "$gradle_file"
+git add -A -- "${release_paths[@]}"
+echo "Список файлов коммита:"
+git diff --cached --name-status -- "${release_paths[@]}"
+git commit --only -m "Release $tag" -- "${release_paths[@]}"
 git push origin main
 git tag -a "$tag" -m "Release $tag"
 git push origin "$tag"
 
-printf 'Release workflow started for %s.\n' "$tag"
-printf 'Check: https://github.com/Vlaaaaclav/Lessononly/actions\n'
+printf 'Тег %s отправлен по SSH. Проверь запуск workflow во вкладке Actions.\n' "$tag"

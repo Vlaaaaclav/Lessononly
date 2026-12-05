@@ -10,8 +10,16 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.Alignment
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -62,16 +71,30 @@ import ru.lessonwidget.ui.EventsScreen
 import ru.lessonwidget.ui.NotificationsScreen
 import java.io.IOException
 import java.time.LocalDate
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import ru.lessonwidget.update.UpdateCheckState
 import ru.lessonwidget.update.UpdateViewModel
 
 @Composable
 fun LessonlyNavigation(
     navController: NavHostController,
     startGraph: String,
+    updateViewModel: UpdateViewModel,
 ) {
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     Scaffold(
-        bottomBar = { LessonlyBottomNavigation(navController) },
+        bottomBar = {
+            Column {
+                LessonlyBottomNavigation(navController)
+                UpdateActionBar(
+                    state = updateState,
+                    onDownload = updateViewModel::download,
+                    onInstall = updateViewModel::install,
+                )
+            }
+        },
     ) { contentPadding ->
         NavHost(
             navController = navController,
@@ -292,6 +315,7 @@ fun LessonlyNavigation(
                     SettingsRoute(
                         category = entry.arguments?.getString(LessonlyRoutes.ARG_CATEGORY),
                         navController = navController,
+                        updateViewModel = updateViewModel,
                     )
                 }
                 composable(LessonlyRoutes.EVENTS) {
@@ -307,6 +331,64 @@ fun LessonlyNavigation(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun UpdateActionBar(
+    state: ru.lessonwidget.update.UpdateUiState,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+) {
+    if (state.checkState !is UpdateCheckState.Available) return
+
+    val downloading = state.downloadState.downloading
+    val downloaded = state.checkedApk != null
+    val buttonText = when {
+        downloaded -> "Обновить."
+        downloading -> "Загружаем обновление…"
+        state.downloadState.error != null -> "Повторить загрузку"
+        else -> "Найдено новое обновление! Установить?"
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (downloading) {
+            LinearProgressIndicator(
+                progress = { state.downloadState.percent / 100f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                "${state.downloadState.percent}% · ${state.downloadState.downloadedBytes / 1024} КБ",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        state.downloadState.error?.let { error ->
+            Text(
+                error,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Button(
+            onClick = if (downloaded) onInstall else onDownload,
+            enabled = !downloading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp),
+        ) {
+            Text(
+                text = buttonText,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleSmall,
+            )
         }
     }
 }
@@ -361,12 +443,12 @@ private fun NotificationsRoute(onBack: () -> Unit) {
 private fun SettingsRoute(
     category: String?,
     navController: NavHostController,
+    updateViewModel: UpdateViewModel,
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
     val viewModel: SettingsViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val updateViewModel: UpdateViewModel = viewModel()
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(category) { viewModel.setCategory(category) }
 

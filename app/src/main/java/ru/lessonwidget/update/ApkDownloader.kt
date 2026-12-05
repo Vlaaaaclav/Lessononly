@@ -35,7 +35,7 @@ class ApkDownloader(private val context: Context) {
             val code = connection.responseCode
             if (code !in 200..299) throw UpdateException("Не удалось загрузить APK (HTTP $code).")
             val total = connection.contentLengthLong.coerceAtLeast(-1)
-            _state.value = ApkDownloadState(totalBytes = total)
+            _state.value = ApkDownloadState(downloading = true, totalBytes = total)
             var received = 0L
             connection.inputStream.use { input ->
                 FileOutputStream(file).use { output ->
