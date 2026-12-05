@@ -17,6 +17,27 @@ val escapedNetSchoolClientSecret = netSchoolClientSecret
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
 
+val releaseProperties = Properties().apply {
+    val file = rootProject.file("release.local.properties")
+    if (file.isFile) file.inputStream().use(::load)
+}
+
+val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
+    .orElse(releaseProperties.getProperty("keystore.path").orEmpty())
+    .get()
+val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD")
+    .orElse(releaseProperties.getProperty("keystore.password").orEmpty())
+    .get()
+val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS")
+    .orElse(releaseProperties.getProperty("key.alias").orEmpty())
+    .get()
+val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD")
+    .orElse(releaseProperties.getProperty("key.password").orEmpty())
+    .get()
+val releaseCertSha256 = providers.environmentVariable("ANDROID_RELEASE_CERT_SHA256")
+    .orElse(releaseProperties.getProperty("release.cert.sha256").orEmpty())
+    .get()
+
 android {
     namespace = "ru.lessonwidget"
     compileSdk = 35
@@ -26,22 +47,49 @@ android {
         compose = true
     }
 
+    signingConfigs {
+        create("release") {
+            if (releaseKeystorePath.isNotBlank() &&
+                releaseKeystorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+            ) {
+                storeFile = file(releaseKeystorePath)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "ru.lessonwidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "Beta 0.0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 5
+        versionName = "Beta 0.0.2"
         buildConfigField(
             "String",
             "NETSCHOOL_CLIENT_SECRET",
             "\"$escapedNetSchoolClientSecret\"",
+        )
+        buildConfigField(
+            "String",
+            "UPDATE_MANIFEST_URL",
+            "\"https://github.com/Vlaaaaclav/Lessononly/releases/latest/download/latest.json\"",
+        )
+        buildConfigField(
+            "String",
+            "RELEASE_CERT_SHA256",
+            "\"${releaseCertSha256.replace("\"", "")}\"",
         )
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -74,7 +122,12 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 }

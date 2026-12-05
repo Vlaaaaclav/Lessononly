@@ -51,10 +51,10 @@ fun Context.lessonlyPalette() = LessonlyPalette(
 )
 
 object LessonlySpacing {
-    val small = 6.dp
-    val regular = 10.dp
-    val medium = 14.dp
-    val large = 18.dp
+    val small = 8.dp
+    val regular = 12.dp
+    val medium = 16.dp
+    val large = 24.dp
 }
 
 object LessonlyCorners {
@@ -64,11 +64,11 @@ object LessonlyCorners {
 }
 
 private val lessonlyTypography = Typography(
-    titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 14.sp),
-    bodyMedium = TextStyle(fontSize = 13.sp),
-    bodySmall = TextStyle(fontSize = 11.sp),
+    titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 15.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp),
+    bodySmall = TextStyle(fontSize = 12.sp),
 )
 
 private val lessonlyShapes = Shapes(

@@ -9,5 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
+    android:configure="ru.lessonwidget.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />

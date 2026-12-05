@@ -1,45 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ru.lessonwidget.ScheduleTest" tests="41" skipped="0" failures="0" errors="0" timestamp="2026-12-03T15:56:44.817Z" hostname="fedora" time="0.114">
+<testsuite name="ru.lessonwidget.ScheduleTest" tests="53" skipped="0" failures="0" errors="0" timestamp="2026-12-05T11:23:11.389Z" hostname="fedora" time="0.375">
   <properties/>
+  <testcase name="nextRefreshTicksEveryMinuteDuringCurrentLesson" classname="ru.lessonwidget.ScheduleTest" time="0.089"/>
+  <testcase name="parserNumbersLessonsAfterLineupAndZeroLesson" classname="ru.lessonwidget.ScheduleTest" time="0.01"/>
+  <testcase name="localScheduleUsesDaySubjectsAndAssignedBellProfile" classname="ru.lessonwidget.ScheduleTest" time="0.04"/>
   <testcase name="eventOnWeekend_isShownAndRefreshed" classname="ru.lessonwidget.ScheduleTest" time="0.013"/>
-  <testcase name="mondayLineupAndZeroLessonAreSeparateScheduleEntries" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
-  <testcase name="recurringEventSupportsMultipleWeekdaysEndDateAndExclusions" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
-  <testcase name="afterLastLesson_showsTomorrow" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
-  <testcase name="mondayOneOffChangeTargetsLessonOneAfterLineupAndZeroLesson" classname="ru.lessonwidget.ScheduleTest" time="0.004"/>
-  <testcase name="holidayExplainsWhyThereAreNoLessonsToday" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="weekendsSuppressRegularLessonsButKeepCustomEvents" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="dragReorderingMovesSubjectsWithoutChangingTheirBellSlots" classname="ru.lessonwidget.ScheduleTest" time="0.004"/>
+  <testcase name="mondayLineupAndZeroLessonAreSeparateScheduleEntries" classname="ru.lessonwidget.ScheduleTest" time="0.008"/>
+  <testcase name="recurringEventSupportsMultipleWeekdaysEndDateAndExclusions" classname="ru.lessonwidget.ScheduleTest" time="0.011"/>
+  <testcase name="afterLastLesson_showsTomorrow" classname="ru.lessonwidget.ScheduleTest" time="0.004"/>
+  <testcase name="mondayOneOffChangeTargetsLessonOneAfterLineupAndZeroLesson" classname="ru.lessonwidget.ScheduleTest" time="0.026"/>
+  <testcase name="holidayExplainsWhyThereAreNoLessonsToday" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
+  <testcase name="weekendsSuppressRegularLessonsButKeepCustomEvents" classname="ru.lessonwidget.ScheduleTest" time="0.004"/>
   <testcase name="lunchBreakIsAfterThirdLessonOnMondayAndThursday" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="eventOnFutureDay_isUsedAsNextWhenEarlierThanLessons" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="eventOnFutureDay_isUsedAsNextWhenEarlierThanLessons" classname="ru.lessonwidget.ScheduleTest" time="0.004"/>
   <testcase name="nextRefresh_crossesMidnightToTheNextDate" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="eventsAreSortedAmongLessons" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="lessonStartBoundaryIsInclusive_endIsExclusive" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="weekend_showsMonday" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
-  <testcase name="russianMinuteLabelsUseCorrectPluralForms" classname="ru.lessonwidget.ScheduleTest" time="0.007"/>
-  <testcase name="nextRefresh_onWeekendIsMidnight" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
-  <testcase name="oneDayScheduleChangesOnlyListedLessonsAndShowsNoLessonWithNextClass" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="nextRefresh_afterLastLessonIsMidnight" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="schoolCalendarContainsAllRequested2025And2026Periods" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="widgetShowsMoreUpcomingLessonsOnlyWhenThereIsRoom" classname="ru.lessonwidget.ScheduleTest" time="0.008"/>
+  <testcase name="eventsAreSortedAmongLessons" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
+  <testcase name="lessonStartBoundaryIsInclusive_endIsExclusive" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
+  <testcase name="weekend_showsMonday" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="russianMinuteLabelsUseCorrectPluralForms" classname="ru.lessonwidget.ScheduleTest" time="0.006"/>
+  <testcase name="roomConflictValidatorFindsCrossClassOverlappingRoomUse" classname="ru.lessonwidget.ScheduleTest" time="0.026"/>
+  <testcase name="nextRefresh_onWeekendIsMidnight" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="oneDayScheduleChangesOnlyListedLessonsAndShowsNoLessonWithNextClass" classname="ru.lessonwidget.ScheduleTest" time="0.006"/>
+  <testcase name="nextRefresh_afterLastLessonIsMidnight" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
+  <testcase name="schoolCalendarContainsAllRequested2025And2026Periods" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
+  <testcase name="widgetShowsMoreUpcomingLessonsOnlyWhenThereIsRoom" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="lastLesson_hasNoLaterEntries" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="oneTimeEvent_appearsOnlyOnItsDate" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
-  <testcase name="retentionKeepsConfiguredAgeAndRemovesOlderChanges" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
+  <testcase name="retentionKeepsConfiguredAgeAndRemovesOlderChanges" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="recurringEventValidationRequiresValidDatesAndSelectedDays" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="dailyScheduleValidationRejectsDuplicateNumbersButLeavesOverlapsForConfirmation" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="duringBreak_showsNextLesson" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
   <testcase name="emptyScheduleHasAnExplicitReason" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="schoolBreaksSuppressRegularLessonsButKeepCustomEvents" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="nextRefresh_doesNotScheduleMinuteUpdatesDuringBreak" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
-  <testcase name="oneDayNoLessonTimeIsAWidgetRefreshBoundary" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="conflictValidatorAppliesOneDayChangesBeforeCheckingEvents" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
-  <testcase name="weeklyEvent_repeatsEveryWeek" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="schoolBreaksSuppressRegularLessonsButKeepCustomEvents" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
+  <testcase name="nextRefresh_doesNotScheduleMinuteUpdatesDuringBreak" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
+  <testcase name="oneDayNoLessonTimeIsAWidgetRefreshBoundary" classname="ru.lessonwidget.ScheduleTest" time="0.005"/>
+  <testcase name="conflictValidatorAppliesOneDayChangesBeforeCheckingEvents" classname="ru.lessonwidget.ScheduleTest" time="0.005"/>
+  <testcase name="bellScheduleLeavesOverlappingIntervalsForConflictConfirmation" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="weeklyEvent_repeatsEveryWeek" classname="ru.lessonwidget.ScheduleTest" time="0.005"/>
   <testcase name="fridayEvening_showsMondayWithWeekdayLabel" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="classCatalogContainsExactlyTheRequestedClasses" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="missingSubjectKeepsNumberAndBellTime" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="copyingWeeklyPlanCreatesIndependentLessonIdsAndPayloads" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="dateSpecificBellSelectionOverridesOnlyThatDate" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
+  <testcase name="weeklyPlanTextRoundTripPreservesRoomStatusAndLessonNumber" classname="ru.lessonwidget.ScheduleTest" time="0.014"/>
   <testcase name="durationLabelsScaleFromMinutesToHoursAndDays" classname="ru.lessonwidget.ScheduleTest" time="0.007"/>
-  <testcase name="scheduleParserRejectsLessonsThatEndAtOrAfterMidnight" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
+  <testcase name="scheduleParserRejectsLessonsThatEndAtOrAfterMidnight" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="beforeFirstLesson_showsFirstLessonToday" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
   <testcase name="conflictValidatorUsesHalfOpenIntervalsAndWeeklyOccurrences" classname="ru.lessonwidget.ScheduleTest" time="0.003"/>
   <testcase name="conflictValidatorChecksMonthlyOccurrencesBeyondTheFirstMonth" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
-  <testcase name="duringLesson_showsCurrent" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
+  <testcase name="lessonOrderValidatorReportsNonAscendingExplicitNumbers" classname="ru.lessonwidget.ScheduleTest" time="0.009"/>
+  <testcase name="duringLesson_showsCurrent" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="lunchBreakIsAfterFourthLessonOnTuesday" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
-  <testcase name="dailyScheduleValidationRejectsDuplicateAndOverlappingSlots" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="nextRefresh_isNextBoundary" classname="ru.lessonwidget.ScheduleTest" time="0.002"/>
   <testcase name="dailyAndMonthlyRecurringEventsUseTheirStartDate" classname="ru.lessonwidget.ScheduleTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

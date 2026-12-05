@@ -551,7 +551,7 @@
                     android:layout_height="18dp"
                     android:layout_marginEnd="5dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/widget_hourglass" />
+                    android:src="@drawable/ic_widget_hourglass" />
 
                 <Chronometer
                     android:id="@+id/widget_countdown"
@@ -715,7 +715,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@string/widget_settings"
-                android:src="@drawable/widget_settings" />
+                android:src="@drawable/ic_widget_settings" />
         </LinearLayout>
 
         <TextClock
@@ -805,7 +805,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="@null"
-                android:src="@drawable/widget_calendar" />
+                android:src="@drawable/ic_widget_calendar" />
 
             <TextView
                 android:id="@+id/widget_small_lessons_today"

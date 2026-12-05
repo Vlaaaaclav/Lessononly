@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-58:/values-lt/values-lt.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-64:/values-lt/values-lt.xml",
             "map": [
                 {
-                    "source": "/home/arseniy/.gradle/caches/8.9/transforms/d96e8864181ff29583df1391b0ce80d0/transformed/material3-release/res/values-lt/values-lt.xml",
+                    "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/099f1b613c70d4f3ed92641b60385e61/transformed/material3-release/res/values-lt/values-lt.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -21,24 +21,7 @@
                     }
                 },
                 {
-                    "source": "/home/arseniy/.gradle/caches/8.9/transforms/8e2321288572a3599ec437132184a10b/transformed/core-1.15.0/res/values-lt/values-lt.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,153,263,362,465,576,686,806",
-                        "endColumns": "97,109,98,102,110,109,119,100",
-                        "endOffsets": "148,258,357,460,571,681,801,902"
-                    },
-                    "to": {
-                        "startLines": "2,3,4,5,6,7,8,81",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "105,203,313,412,515,626,736,8479",
-                        "endColumns": "97,109,98,102,110,109,119,100",
-                        "endOffsets": "198,308,407,510,621,731,851,8575"
-                    }
-                },
-                {
-                    "source": "/home/arseniy/.gradle/caches/8.9/transforms/1b5f938fdcf7511299cff6e006cace3a/transformed/ui-release/res/values-lt/values-lt.xml",
+                    "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/3a1aa1d54fead49aab47f66e748f97d9/transformed/ui-release/res/values-lt/values-lt.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -55,7 +38,24 @@
                     }
                 },
                 {
-                    "source": "/home/arseniy/.gradle/caches/8.9/transforms/4c51139b68c6225026a1259c84c57a1a/transformed/foundation-release/res/values-lt/values-lt.xml",
+                    "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/d93589fa15b352c24762a1f3bab59215/transformed/core-1.15.0/res/values-lt/values-lt.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,153,263,362,465,576,686,806",
+                        "endColumns": "97,109,98,102,110,109,119,100",
+                        "endOffsets": "148,258,357,460,571,681,801,902"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,81",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "105,203,313,412,515,626,736,8479",
+                        "endColumns": "97,109,98,102,110,109,119,100",
+                        "endOffsets": "198,308,407,510,621,731,851,8575"
+                    }
+                },
+                {
+                    "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/19936b851a6a00033245a178e3b4456e/transformed/foundation-release/res/values-lt/values-lt.xml",
                     "from": {
                         "startLines": "2,3",
                         "startColumns": "4,4",

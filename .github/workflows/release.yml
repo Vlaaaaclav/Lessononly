@@ -1,0 +1,137 @@
+name: Release Lessonly
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Git tag, например v0.0.2"
+        required: true
+        default: "v0.0.2"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_RELEASE_CERT_SHA256: ${{ secrets.ANDROID_RELEASE_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "RELEASE_TAG=${{ inputs.tag }}" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_TAG=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Restore release keystore
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          test -n "$ANDROID_RELEASE_CERT_SHA256"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          chmod 600 "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          trap 'rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/lessonly-release.apk" "$RUNNER_TEMP/latest.json"' EXIT
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease
+
+      - name: Prepare and verify release APK
+        shell: bash
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/release"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release/lessonly-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$RUNNER_TEMP/release/lessonly-release.apk"
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/release/lessonly-release.apk")
+          echo "$badging" | grep -F "package: name='ru.lessonwidget'"
+          echo "$badging" | grep -E "package:.*versionCode='[0-9]+'.*versionName='[^']+'"
+          cert_output=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/release/lessonly-release.apk")
+          cert_sha=$(echo "$cert_output" | sed -n 's/^.*SHA-256 digest: //p' | head -n 1 | tr '[:upper:]' '[:lower:]')
+          expected=$(echo "$ANDROID_RELEASE_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ': ')
+          test "$cert_sha" = "$expected"
+          sha256sum "$RUNNER_TEMP/release/lessonly-release.apk" | cut -d' ' -f1 > "$RUNNER_TEMP/release/apk.sha256"
+          echo "APK_SHA256=$(cat "$RUNNER_TEMP/release/apk.sha256")" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/release/lessonly-release.apk" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release/lessonly-release.apk" \
+              --title "Lessonly $RELEASE_TAG" \
+              --generate-notes
+          fi
+
+      - name: Verify APK is published
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://github.com/Vlaaaaclav/Lessononly/releases/download/${RELEASE_TAG}/lessonly-release.apk"
+          curl --fail --location --retry 8 --retry-delay 5 --range 0-1023 "$url" -o /dev/null
+
+      - name: Generate latest.json
+        shell: bash
+        run: |
+          export RELEASE_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          version_name=$(echo "$RELEASE_TAG" | sed 's/^v//')
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk)
+          version_code=$(echo "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          python3 - "$version_name" "$version_code" "$APK_SHA256" "$RELEASE_TAG" <<'PY'
+          import json, os, sys
+          version_name, version_code, sha256, tag = sys.argv[1:]
+          manifest = {
+              "versionName": version_name,
+              "versionCode": int(version_code),
+              "releaseDate": os.environ["RELEASE_DATE"],
+              "apkUrl": f"https://github.com/Vlaaaaclav/Lessononly/releases/download/{tag}/lessonly-release.apk",
+              "sha256": sha256,
+              "releaseNotes": ["Исправления и улучшения Lessonly"],
+              "minSupportedVersionCode": 1,
+              "mandatory": False,
+          }
+          with open(os.environ["RUNNER_TEMP"] + "/latest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+          PY
+
+      - name: Publish latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/latest.json" --clobber
+
+      - name: Remove temporary release files
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/release.jks"
+          rm -f "$RUNNER_TEMP/lessonly-release.apk"
+          rm -rf "$RUNNER_TEMP/release"
+          rm -f "$RUNNER_TEMP/latest.json"

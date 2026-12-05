@@ -8,17 +8,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -31,15 +38,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ru.lessonwidget.AppAppearance
+import ru.lessonwidget.MainSection
 import ru.lessonwidget.NavigationStyle
 import ru.lessonwidget.SchoolBreak
-import ru.lessonwidget.SettingsActivity
+import ru.lessonwidget.SettingsCategories
 import ru.lessonwidget.ThemeMode
 import ru.lessonwidget.WidgetStyle
 import java.time.format.DateTimeFormatter
+import ru.lessonwidget.update.ApkDownloadState
+import ru.lessonwidget.update.UpdateCheckState
 
 data class SettingsUiState(
     val category: String? = null,
@@ -62,6 +73,13 @@ data class SettingsUiState(
     val widgetPickerVisible: Boolean = false,
     val importPreview: String? = null,
     val isLoading: Boolean = true,
+    val toastMessage: String? = null,
+    val toastId: Long = 0,
+    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle,
+    val updateDownloadState: ApkDownloadState = ApkDownloadState(),
+    val updateAutoCheck: Boolean = true,
+    val updateLastCheck: String = "",
+    val updateCheckedApkReady: Boolean = false,
 )
 
 @Composable
@@ -83,6 +101,13 @@ fun SettingsScreen(
     onUndo: () -> Unit,
     onConfirmImport: () -> Unit,
     onDismissImport: () -> Unit,
+    onSectionSelected: (MainSection) -> Unit,
+    onUpdateCheck: () -> Unit = {},
+    onUpdateDownload: () -> Unit = {},
+    onUpdateCancel: () -> Unit = {},
+    onUpdateInstall: () -> Unit = {},
+    onUpdateAutoCheckChange: (Boolean) -> Unit = {},
+    showBottomNavigation: Boolean = true,
 ) {
     if (state.isLoading) {
         LoadingState("Загружаем настройки")
@@ -91,61 +116,111 @@ fun SettingsScreen(
 
     var showExportOptions by rememberSaveable { mutableStateOf(false) }
     var showJsonWarning by rememberSaveable { mutableStateOf(false) }
-    val category = state.category
-    if (category == null) {
-        CategoryList(state, onStateChange)
-    } else {
-        val metadata = categories.first { it.key == category }
-        Column(verticalArrangement = Arrangement.spacedBy(LessonlySpacing.regular)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) {
-                    Text("‹", style = MaterialTheme.typography.titleLarge)
-                }
-                Column {
-                    Text(
-                        metadata.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        metadata.subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (showBottomNavigation) {
+                NavigationBar(
+                    containerColor = if (state.appearance.navigationStyle == NavigationStyle.OPAQUE) {
+                        MaterialTheme.colorScheme.surface
+                    } else {
+                        MaterialTheme.colorScheme.background.copy(alpha = 0.94f)
+                    },
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ) {
+                    MainSection.entries.forEach { section ->
+                        NavigationBarItem(
+                            selected = section == MainSection.MORE,
+                            onClick = { onSectionSelected(section) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(section.iconRes),
+                                    contentDescription = section.title,
+                                )
+                            },
+                            label = { Text(section.title) },
+                            alwaysShowLabel = true,
+                        )
+                    }
                 }
             }
-            when (category) {
-                SettingsActivity.CATEGORY_APPEARANCE -> AppearanceSettings(state, onStateChange, onSaveAppearance)
-                SettingsActivity.CATEGORY_WIDGETS -> WidgetSettings(
-                    state,
-                    onStateChange,
-                    onSaveWidgets,
-                    onOpenWidgetPicker,
-                )
-                SettingsActivity.CATEGORY_SCHEDULE -> ScheduleSettings(
-                    state,
-                    onStateChange,
-                    onOpenProfiles,
-                    onSaveSchedule,
-                )
-                SettingsActivity.CATEGORY_NOTIFICATIONS -> NotificationSettings(
-                    state,
-                    onStateChange,
-                    onSaveNotifications,
-                )
-                SettingsActivity.CATEGORY_DATA -> DataSettings(
-                    state = state,
-                    onExportClick = { showExportOptions = true },
-                    onImport = onImport,
-                    onUndo = onUndo,
-                )
-                SettingsActivity.CATEGORY_NETSCHOOL -> NetSchoolSettings(state, onManageAccount)
+        },
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(if (state.appearance.compact) 12.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(LessonlySpacing.regular),
+        ) {
+            val category = state.category
+            if (category == null) {
+                CategoryList(state, onStateChange)
+            } else {
+                val metadata = categories.first { it.key == category }
+                Column(verticalArrangement = Arrangement.spacedBy(LessonlySpacing.regular)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BackButton(onClick = onBack)
+                        Column {
+                            Text(
+                                metadata.title,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                metadata.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    when (category) {
+                        SettingsCategories.APPEARANCE -> AppearanceSettings(state, onStateChange, onSaveAppearance)
+                        SettingsCategories.WIDGETS -> WidgetSettings(
+                            state,
+                            onStateChange,
+                            onSaveWidgets,
+                            onOpenWidgetPicker,
+                        )
+                        SettingsCategories.SCHEDULE -> ScheduleSettings(
+                            state,
+                            onStateChange,
+                            onOpenProfiles,
+                            onSaveSchedule,
+                        )
+                        SettingsCategories.NOTIFICATIONS -> NotificationSettings(
+                            state,
+                            onStateChange,
+                            onSaveNotifications,
+                        )
+                        SettingsCategories.DATA -> DataSettings(
+                            state = state,
+                            onExportClick = { showExportOptions = true },
+                            onImport = onImport,
+                            onUndo = onUndo,
+                        )
+                        SettingsCategories.NETSCHOOL -> NetSchoolSettings(state, onManageAccount)
+                        SettingsCategories.UPDATES -> UpdateSettings(
+                            state = state,
+                            onCheck = onUpdateCheck,
+                            onDownload = onUpdateDownload,
+                            onCancel = onUpdateCancel,
+                            onInstall = onUpdateInstall,
+                            onAutoCheckChange = onUpdateAutoCheckChange,
+                        )
+                    }
+                }
             }
         }
     }
 
     if (showExportOptions) {
-        ModalBottomSheet(onDismissRequest = { showExportOptions = false }) {
+        ModalBottomSheet(
+            onDismissRequest = { showExportOptions = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = LessonlyCorners.large, topEnd = LessonlyCorners.large),
+        ) {
             Column(
                 modifier = Modifier.padding(horizontal = LessonlySpacing.medium),
                 verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
@@ -175,7 +250,7 @@ fun SettingsScreen(
     }
 
     if (showJsonWarning) {
-        AlertDialog(
+        LessonlyAlertDialog(
             onDismissRequest = { showJsonWarning = false },
             title = { Text("Экспорт в старый формат") },
             text = {
@@ -193,15 +268,11 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showJsonWarning = false }) { Text("Отмена") }
             },
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            shape = MaterialTheme.shapes.large,
         )
     }
 
     state.importPreview?.let { preview ->
-        AlertDialog(
+        LessonlyAlertDialog(
             onDismissRequest = onDismissImport,
             title = { Text("Предпросмотр резервной копии") },
             text = { Text(preview) },
@@ -211,10 +282,6 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = onDismissImport) { Text("Отмена") }
             },
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            shape = MaterialTheme.shapes.large,
         )
     }
 
@@ -223,6 +290,8 @@ fun SettingsScreen(
             onDismissRequest = {
                 onStateChange(state.copy(widgetPickerVisible = false))
             },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = LessonlyCorners.large, topEnd = LessonlyCorners.large),
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = LessonlySpacing.medium),
@@ -529,6 +598,132 @@ private fun NetSchoolSettings(state: SettingsUiState, onManageAccount: () -> Uni
 }
 
 @Composable
+private fun UpdateSettings(
+    state: SettingsUiState,
+    onCheck: () -> Unit,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onInstall: () -> Unit,
+    onAutoCheckChange: (Boolean) -> Unit,
+) {
+    SectionHeader("Обновления")
+    SettingsGroup {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
+        ) {
+            Text(
+                "Установленная версия: ${state.versionName.ifBlank { "—" }}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                when (val check = state.updateCheckState) {
+                    is UpdateCheckState.Available ->
+                        "Доступна версия ${check.info.versionName}"
+                    UpdateCheckState.Checking -> "Проверяем обновления…"
+                    is UpdateCheckState.Error -> check.message
+                    UpdateCheckState.UpToDate -> "Установлена актуальная версия"
+                    UpdateCheckState.Unsupported -> "Текущая версия больше не поддерживается"
+                    UpdateCheckState.Idle -> "Проверка ещё не выполнялась"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (state.updateLastCheck.isNotBlank()) {
+                Text(
+                    "Последняя проверка: ${state.updateLastCheck}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        SettingsDivider()
+        SwitchRow(
+            title = "Автоматически проверять обновления",
+            checked = state.updateAutoCheck,
+            onCheckedChange = onAutoCheckChange,
+        )
+        SettingsDivider()
+        val available = state.updateCheckState as? UpdateCheckState.Available
+        if (available != null) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
+            ) {
+                Text(
+                    "Что нового:",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
+                available.info.releaseNotes.forEach { note ->
+                    Text(
+                        "• $note",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (state.updateDownloadState.downloading) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
+            ) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { state.updateDownloadState.percent / 100f },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "${state.updateDownloadState.percent}% · " +
+                        "${state.updateDownloadState.downloadedBytes / 1024} КБ",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = onCancel) { Text("Отменить загрузку") }
+            }
+        }
+        state.updateDownloadState.error?.let { error ->
+            Text(
+                error,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
+        ) {
+            Button(
+                onClick = onCheck,
+                enabled = state.updateCheckState !is UpdateCheckState.Checking &&
+                    !state.updateDownloadState.downloading,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text("Проверить")
+            }
+            if (available != null) {
+                if (state.updateCheckedApkReady) {
+                    Button(onClick = onInstall, modifier = Modifier.weight(1f)) {
+                        Text("Установить")
+                    }
+                } else {
+                    Button(
+                        onClick = onDownload,
+                        enabled = !state.updateDownloadState.downloading,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Скачать")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SettingsGroup(content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -551,15 +746,11 @@ private fun SettingsActionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            marker,
-            modifier = Modifier.width(30.dp),
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.titleMedium,
-        )
+        ActionMarker(marker)
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 title,
@@ -571,7 +762,7 @@ private fun SettingsActionRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
+        CenteredGlyph("›")
     }
 }
 
@@ -630,7 +821,11 @@ private fun SelectionRow(
         Text("⌄", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
     }
     if (showSheet) {
-        ModalBottomSheet(onDismissRequest = { showSheet = false }) {
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = LessonlyCorners.large, topEnd = LessonlyCorners.large),
+        ) {
             Column(
                 modifier = Modifier.padding(horizontal = LessonlySpacing.medium),
                 verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
@@ -689,12 +884,13 @@ private data class SettingsCategory(
 )
 
 private val categories = listOf(
-    SettingsCategory(SettingsActivity.CATEGORY_APPEARANCE, "◉", "Внешний вид", "Тема, акцент, навигация и параметры интерфейса"),
-    SettingsCategory(SettingsActivity.CATEGORY_WIDGETS, "▦", "Виджеты", "Содержимое, масштаб текста и оформление экземпляров"),
-    SettingsCategory(SettingsActivity.CATEGORY_SCHEDULE, "▣", "Расписание", "Учебные дни, каникулы, звонки и хранение изменений"),
-    SettingsCategory(SettingsActivity.CATEGORY_NOTIFICATIONS, "♧", "Уведомления", "Напоминания об уроках и событиях"),
-    SettingsCategory(SettingsActivity.CATEGORY_DATA, "▤", "Данные и резервные копии", "Экспорт, импорт и отмена последнего изменения"),
-    SettingsCategory(SettingsActivity.CATEGORY_NETSCHOOL, "◎", "Аккаунт NetSchool", "Подключение, ученик, сессия и выход"),
+    SettingsCategory(SettingsCategories.APPEARANCE, "◉", "Внешний вид", "Тема, акцент, навигация и параметры интерфейса"),
+    SettingsCategory(SettingsCategories.WIDGETS, "▦", "Виджеты", "Содержимое, масштаб текста и оформление экземпляров"),
+    SettingsCategory(SettingsCategories.SCHEDULE, "▣", "Расписание", "Учебные дни, каникулы, звонки и хранение изменений"),
+    SettingsCategory(SettingsCategories.NOTIFICATIONS, "♧", "Уведомления", "Напоминания об уроках и событиях"),
+    SettingsCategory(SettingsCategories.DATA, "▤", "Данные и резервные копии", "Экспорт, импорт и отмена последнего изменения"),
+    SettingsCategory(SettingsCategories.NETSCHOOL, "◎", "Аккаунт NetSchool", "Подключение, ученик, сессия и выход"),
+    SettingsCategory(SettingsCategories.UPDATES, "↻", "Обновления", "Проверка, загрузка и установка новой версии"),
 )
 
 private fun ThemeMode.label(): String = when (this) {

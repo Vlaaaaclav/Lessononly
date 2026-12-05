@@ -122,7 +122,7 @@ object LessonlyFileFormat {
             "Версия формата .lessonly $major.$minor не поддерживается."
         }
         require(schemaVersion in 1..CURRENT_SCHEMA_VERSION) {
-            "Версия схемы .lessonly $schemaVersion не поддерживается."
+            "версия схемы .lessonly $schemaVersion не поддерживается."
         }
         require(createdAt >= 0 && modifiedAt >= createdAt) {
             "В файле .lessonly указаны некорректные даты."

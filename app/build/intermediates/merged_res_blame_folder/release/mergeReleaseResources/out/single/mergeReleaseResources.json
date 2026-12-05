@@ -1,46 +1,322 @@
 [
     {
-        "merged": "ru.lessonwidget.app-release-19:/xml_lesson_widget_info.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/xml/lesson_widget_info.xml"
+        "merged": "ru.lessonwidget.app-release-63:/xml_backup_rules.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/xml/backup_rules.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_accent_bar.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_accent_bar.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_arrow_left.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_arrow_left.png"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable-nodpi_lessonly_calendar_cap_icon.png.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable-nodpi/lessonly_calendar_cap_icon.png"
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_bg_amethyst.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_bg_amethyst.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable_ic_launcher_fg.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable/ic_launcher_fg.xml"
+        "merged": "ru.lessonwidget.app-release-63:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg_amethyst.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg_amethyst.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_physics.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_physics.png"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg_forest.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg_forest.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_launcher_bg.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_launcher_bg.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable_ic_launcher_bg.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable/ic_launcher_bg.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_eye_off.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_eye_off.png"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable-nodpi_lessonly_icon.png.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable-nodpi/lessonly_icon.png"
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_number_badge.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_number_badge.xml"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/layout_widget_lesson.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/layout/widget_lesson.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_widget_settings.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_widget_settings.png"
     },
     {
-        "merged": "ru.lessonwidget.app-release-19:/drawable_widget_bg_sunset.xml.flat",
-        "source": "ru.lessonwidget.app-main-20:/drawable/widget_bg_sunset.xml"
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_geography.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_geography.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_add.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_add.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_nav_schedule_asset.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_nav_schedule_asset.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_clock_surface.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_clock_surface.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_notifications.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_notifications.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/xml_file_paths.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/xml/file_paths.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_calendar.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_calendar.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_life_safety.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_life_safety.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_nav_schedule.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_nav_schedule.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_logout.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_logout.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_foreign_language.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_foreign_language.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_lock.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_lock.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_nav_more.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_nav_more.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_technology.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_technology.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_widget_calendar.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_widget_calendar.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_hourglass.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_hourglass.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_geometry.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_geometry.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_chemistry.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_chemistry.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_bg.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_bg.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_russian.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_russian.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/anim_lessonly_dialog_exit.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/anim/lessonly_dialog_exit.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_bg_forest.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_bg_forest.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/anim_lessonly_sheet_exit.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/anim/lessonly_sheet_exit.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_my_horizons.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_my_horizons.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_lessonly_icon.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/lessonly_icon.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_filter.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_filter.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/anim_lessonly_dialog_enter.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/anim/lessonly_dialog_enter.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_eye.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_eye.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_edit.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_edit.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_settings.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_settings.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_delete.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_delete.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_close.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_close.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_computer_science.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_computer_science.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_status_pill.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_status_pill.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_progress.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_progress.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_important_talks.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_important_talks.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/xml_lesson_widget_info.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/xml/lesson_widget_info.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_math.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_math.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_nav_home.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_nav_home.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_refresh.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_refresh.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/anim_lessonly_sheet_enter.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/anim/lessonly_sheet_enter.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_history.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_history.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_wifi.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_wifi.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_launcher_fg.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_launcher_fg.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_bg_sunset.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_bg_sunset.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_warning.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_warning.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_lessonly_calendar_cap_icon.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/lessonly_calendar_cap_icon.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/xml_data_extraction_rules.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/xml/data_extraction_rules.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_widget_hourglass.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_widget_hourglass.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_profile.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_profile.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_ic_nav_diary.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/ic_nav_diary.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_biology.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_biology.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_physical_education.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_physical_education.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_literature.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_literature.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/layout_widget_lesson.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/layout/widget_lesson.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_success.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_success.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_lessonly_logo_black.webp.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/lessonly_logo_black.webp"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_week_surface.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_week_surface.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_art.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_art.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_arrow_right.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_arrow_right.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_search.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_search.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_timer_surface.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_timer_surface.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_info.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_info.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_nav_diary_asset.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_nav_diary_asset.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable_widget_outline.xml.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable/widget_outline.xml"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_class_hour.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_class_hour.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_lessonly_logo_white.webp.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/lessonly_logo_white.webp"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_social_studies.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_social_studies.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_music.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_music.png"
+    },
+    {
+        "merged": "ru.lessonwidget.app-release-63:/drawable-nodpi_ic_subject_probability.png.flat",
+        "source": "ru.lessonwidget.app-main-64:/drawable-nodpi/ic_subject_probability.png"
     }
 ]

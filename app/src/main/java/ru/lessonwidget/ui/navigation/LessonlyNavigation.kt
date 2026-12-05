@@ -1,0 +1,495 @@
+package ru.lessonwidget.ui.navigation
+
+import android.Manifest
+import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import ru.lessonwidget.ClassPickerViewModel
+import ru.lessonwidget.DayScheduleViewModel
+import ru.lessonwidget.DailyScheduleViewModel
+import ru.lessonwidget.EventsViewModel
+import ru.lessonwidget.LessonWidgetProvider
+import ru.lessonwidget.MainSection
+import ru.lessonwidget.NetSchoolAccountViewModel
+import ru.lessonwidget.NetSchoolLoginActivity
+import ru.lessonwidget.NotificationsViewModel
+import ru.lessonwidget.ScheduleCopyViewModel
+import ru.lessonwidget.ScheduleEditViewModel
+import ru.lessonwidget.ScheduleProfilesViewModel
+import ru.lessonwidget.SettingsViewModel
+import ru.lessonwidget.Store
+import ru.lessonwidget.WidgetConfigActivity
+import ru.lessonwidget.ScheduleCopyScreen
+import ru.lessonwidget.ScheduleEditScreen
+import ru.lessonwidget.ScheduleProfilesScreen
+import ru.lessonwidget.DailyScheduleScreen
+import ru.lessonwidget.DayScheduleScreen
+import ru.lessonwidget.ui.ClassPickerScreen
+import ru.lessonwidget.ui.DiaryRoute
+import ru.lessonwidget.ui.HomeScreen
+import ru.lessonwidget.ui.MoreScreen
+import ru.lessonwidget.ui.ScheduleScreen
+import ru.lessonwidget.ui.SettingsScreen
+import ru.lessonwidget.ui.NetSchoolAccountRoute as NetSchoolAccountRouteScreen
+import ru.lessonwidget.ui.EventsScreen
+import ru.lessonwidget.ui.NotificationsScreen
+import java.io.IOException
+import java.time.LocalDate
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ru.lessonwidget.update.UpdateViewModel
+
+@Composable
+fun LessonlyNavigation(
+    navController: NavHostController,
+    startGraph: String,
+) {
+    Scaffold(
+        bottomBar = { LessonlyBottomNavigation(navController) },
+    ) { contentPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startGraph,
+            modifier = Modifier.padding(contentPadding),
+        ) {
+            navigation(
+                startDestination = LessonlyRoutes.HOME,
+                route = LessonlyRoutes.HOME_GRAPH,
+            ) {
+                composable(LessonlyRoutes.HOME) {
+                    HomeScreen(
+                        onOpenSchedule = { navController.navigateToSection(MainSection.SCHEDULE) },
+                        onOpenClassPicker = { navController.navigate(LessonlyRoutes.CLASS_PICKER) },
+                        onOpenNotifications = { navController.open(LessonlyRoutes.NOTIFICATIONS) },
+                        onOpenDiary = { navController.navigateToSection(MainSection.DIARY) },
+                    )
+                }
+            }
+
+            navigation(
+                startDestination = LessonlyRoutes.SCHEDULE,
+                route = LessonlyRoutes.SCHEDULE_GRAPH,
+            ) {
+                composable(LessonlyRoutes.SCHEDULE) {
+                    ScheduleScreen(
+                        onOpenClassPicker = { navController.navigate(LessonlyRoutes.CLASS_PICKER) },
+                        onOpenProfileBellEditor = {
+                            navController.open(LessonlyRoutes.SCHEDULE_PROFILES)
+                        },
+                        onOpenWeeklyEditor = { classId ->
+                            navController.open(LessonlyRoutes.scheduleEdit(classId))
+                        },
+                        onCopyWeeklySchedule = {
+                            navController.open(LessonlyRoutes.SCHEDULE_COPY)
+                        },
+                        onOpenDailyOverrides = { classId, _ ->
+                            navController.open(LessonlyRoutes.dailySchedule(classId))
+                        },
+                        onOpenDayDetail = { classId, date ->
+                            navController.open(LessonlyRoutes.daySchedule(date.toString(), classId))
+                        },
+                    )
+                }
+                composable(LessonlyRoutes.CLASS_PICKER) {
+                    val viewModel: ClassPickerViewModel = viewModel()
+                    val state by viewModel.uiState.collectAsStateWithLifecycle()
+                    LaunchedEffect(state.selectionComplete) {
+                        if (state.selectionComplete) navController.popBackStack()
+                    }
+                    ClassPickerScreen(
+                        state = state,
+                        onSelectClass = viewModel::selectClass,
+                        onDismissError = viewModel::dismissError,
+                        onBack = { navController.popBackStack() },
+                        onSectionSelected = navController::navigateToSection,
+                        showBottomNavigation = false,
+                    )
+                }
+                composable(LessonlyRoutes.SCHEDULE_PROFILES) {
+                    val viewModel: ScheduleProfilesViewModel = viewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(Unit) { viewModel.load() }
+                    ScheduleProfilesScreen(
+                        state = state,
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = LessonlyRoutes.SCHEDULE_EDIT,
+                    arguments = listOf(navArgument(LessonlyRoutes.ARG_CLASS_ID) {
+                        type = NavType.StringType
+                    }),
+                ) { entry ->
+                    val viewModel: ScheduleEditViewModel = viewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    val classId = requireNotNull(
+                        entry.arguments?.getString(LessonlyRoutes.ARG_CLASS_ID),
+                    )
+                    LaunchedEffect(classId) { viewModel.load(classId) }
+                    val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
+                    val filePicker = rememberLauncherForActivityResult(
+                        ActivityResultContracts.GetContent(),
+                    ) { uri: Uri? ->
+                        if (uri != null) {
+                            scope.launch {
+                                try {
+                                    val contents = withContext(Dispatchers.IO) {
+                                        context.contentResolver.openInputStream(uri)
+                                            ?.bufferedReader(Charsets.UTF_8)
+                                            ?.use { it.readText() }
+                                            ?: throw IOException("Не удалось открыть выбранный файл.")
+                                    }
+                                    viewModel.loadText(contents.removePrefix("\uFEFF"))
+                                } catch (error: IOException) {
+                                    viewModel.setError(error.message ?: "Не удалось прочитать файл.")
+                                } catch (error: SecurityException) {
+                                    viewModel.setError("Нет доступа к выбранному файлу.")
+                                }
+                            }
+                        }
+                    }
+                    ScheduleEditScreen(
+                        state = state,
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        onPickFile = { filePicker.launch("text/*") },
+                    )
+                }
+                composable(LessonlyRoutes.SCHEDULE_COPY) {
+                    val viewModel: ScheduleCopyViewModel = viewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    val context = LocalContext.current
+                    LaunchedEffect(Unit) { viewModel.load() }
+                    LaunchedEffect(state.copied) {
+                        if (state.copied) {
+                            val targetName = state.classes.getOrNull(state.target)?.name.orEmpty()
+                            Toast.makeText(
+                                context,
+                                "Расписание скопировано в $targetName.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                            navController.popBackStack()
+                        }
+                    }
+                    ScheduleCopyScreen(
+                        state = state,
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = LessonlyRoutes.DAILY_SCHEDULE,
+                    arguments = listOf(navArgument(LessonlyRoutes.ARG_CLASS_ID) {
+                        type = NavType.StringType
+                    }),
+                ) { entry ->
+                    val viewModel: DailyScheduleViewModel = viewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    val classId = requireNotNull(
+                        entry.arguments?.getString(LessonlyRoutes.ARG_CLASS_ID),
+                    )
+                    LaunchedEffect(classId) { viewModel.load(classId) }
+                    DailyScheduleScreen(
+                        state = state,
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        onOpenDay = { date ->
+                            navController.open(LessonlyRoutes.daySchedule(date.toString(), classId))
+                        },
+                    )
+                }
+                composable(
+                    route = LessonlyRoutes.DAY_SCHEDULE,
+                    arguments = listOf(
+                        navArgument(LessonlyRoutes.ARG_DATE) { type = NavType.StringType },
+                        navArgument(LessonlyRoutes.ARG_CLASS_ID) { type = NavType.StringType },
+                    ),
+                ) { entry ->
+                    val viewModel: DayScheduleViewModel = viewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    val classId = requireNotNull(
+                        entry.arguments?.getString(LessonlyRoutes.ARG_CLASS_ID),
+                    )
+                    val date = LocalDate.parse(
+                        requireNotNull(entry.arguments?.getString(LessonlyRoutes.ARG_DATE)),
+                    )
+                    LaunchedEffect(classId, date) { viewModel.load(classId, date) }
+                    DayScheduleScreen(
+                        state = state,
+                        onBack = { navController.popBackStack() },
+                        onDateChange = viewModel::selectDate,
+                        onEditDaily = {
+                            navController.open(LessonlyRoutes.dailySchedule(classId))
+                        },
+                    )
+                }
+            }
+
+            navigation(
+                startDestination = LessonlyRoutes.DIARY,
+                route = LessonlyRoutes.DIARY_GRAPH,
+            ) {
+                composable(LessonlyRoutes.DIARY) {
+                    DiaryRoute(
+                        onOpenNetSchoolAccount = {
+                            navController.open(LessonlyRoutes.NETSCHOOL)
+                        },
+                    )
+                }
+            }
+
+            navigation(
+                startDestination = LessonlyRoutes.MORE,
+                route = LessonlyRoutes.MORE_GRAPH,
+            ) {
+                composable(LessonlyRoutes.MORE) {
+                    val context = LocalContext.current
+                    MoreScreen(
+                        onOpenSettings = { navController.open(LessonlyRoutes.settings()) },
+                        onOpenScheduleChanges = {
+                            navController.open(
+                                LessonlyRoutes.dailySchedule(Store.selectedClassId(context)),
+                            )
+                        },
+                        onOpenEvents = { navController.open(LessonlyRoutes.EVENTS) },
+                    )
+                }
+                composable(
+                    route = LessonlyRoutes.SETTINGS,
+                    arguments = listOf(navArgument(LessonlyRoutes.ARG_CATEGORY) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }),
+                ) { entry ->
+                    SettingsRoute(
+                        category = entry.arguments?.getString(LessonlyRoutes.ARG_CATEGORY),
+                        navController = navController,
+                    )
+                }
+                composable(LessonlyRoutes.EVENTS) {
+                    EventsRoute(onBack = { navController.popBackStack() })
+                }
+                composable(LessonlyRoutes.NOTIFICATIONS) {
+                    NotificationsRoute(onBack = { navController.popBackStack() })
+                }
+                composable(LessonlyRoutes.NETSCHOOL) {
+                    NetSchoolAccountRoute(
+                        onBack = { navController.popBackStack() },
+                        onOpenDiary = { navController.navigateToSection(MainSection.DIARY) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventsRoute(onBack: () -> Unit) {
+    val viewModel: EventsViewModel = viewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.refresh() }
+    EventsScreen(
+        state = state,
+        onBack = onBack,
+        onTitleChange = viewModel::setTitle,
+        onDateClick = viewModel::showDatePicker,
+        onStartClick = viewModel::showStartPicker,
+        onEndClick = viewModel::showEndPicker,
+        onRepeatUntilClick = viewModel::showRepeatUntilPicker,
+        onFrequencyChange = viewModel::setFrequency,
+        onWeekdayToggle = viewModel::toggleWeekday,
+        onExcludedDatesChange = viewModel::setExcludedDates,
+        onToggleEditor = viewModel::toggleEditor,
+        onSave = viewModel::saveEvent,
+        onDismissMessage = viewModel::dismissMessage,
+        onEdit = viewModel::editEvent,
+        onDelete = viewModel::deleteEvent,
+        onConfirmDelete = viewModel::confirmDelete,
+        onCancelDelete = viewModel::cancelDelete,
+        onConfirmConflict = viewModel::confirmConflictSave,
+        onCancelConflict = viewModel::cancelConflictSave,
+        onDateSelected = viewModel::setDate,
+        onTimeSelected = viewModel::setTime,
+        onDismissPicker = viewModel::dismissPicker,
+    )
+}
+
+@Composable
+private fun NotificationsRoute(onBack: () -> Unit) {
+    val viewModel: NotificationsViewModel = viewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.refresh() }
+    NotificationsScreen(
+        state = state,
+        onBack = onBack,
+        onClearClick = viewModel::requestClear,
+        onConfirmClear = viewModel::confirmClear,
+        onCancelClear = viewModel::cancelClear,
+        onResetCorruptHistory = viewModel::resetCorruptHistory,
+    )
+}
+
+@Composable
+private fun SettingsRoute(
+    category: String?,
+    navController: NavHostController,
+) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val viewModel: SettingsViewModel = viewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val updateViewModel: UpdateViewModel = viewModel()
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(category) { viewModel.setCategory(category) }
+
+    val lessonlyExport = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri -> uri?.let { viewModel.exportBackup(it, lessonly = true) } }
+    val jsonExport = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri -> uri?.let { viewModel.exportBackup(it, lessonly = false) } }
+    val backupImport = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let(viewModel::previewBackup) }
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted -> viewModel.saveNotifications(permissionGranted = granted) }
+
+    SettingsScreen(
+        state = state.copy(
+            updateCheckState = updateState.checkState,
+            updateDownloadState = updateState.downloadState,
+            updateAutoCheck = updateState.autoCheckEnabled,
+            updateLastCheck = updateState.lastCheckTime,
+            updateCheckedApkReady = updateState.checkedApk != null,
+        ),
+        onStateChange = viewModel::updateState,
+        onBack = { navController.popBackStack() },
+        onOpenProfiles = { navController.open(LessonlyRoutes.SCHEDULE_PROFILES) },
+        onManageAccount = { navController.open(LessonlyRoutes.NETSCHOOL) },
+        onSaveAppearance = { viewModel.saveAppearance { changed -> if (changed) activity?.recreate() } },
+        onSaveWidgets = viewModel::saveWidgets,
+        onOpenWidgetPicker = {
+            val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(
+                ComponentName(context, LessonWidgetProvider::class.java),
+            )
+            viewModel.setWidgetPicker(ids.toList())
+        },
+        onChooseWidget = { appWidgetId ->
+            viewModel.closeWidgetPicker()
+            context.startActivity(
+                Intent(context, WidgetConfigActivity::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+            )
+        },
+        onSaveSchedule = viewModel::saveSchedule,
+        onSaveNotifications = {
+            val permissionMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                state.remindersEnabled &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (permissionMissing) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                viewModel.saveNotifications()
+            }
+        },
+        onExport = { lessonly ->
+            if (lessonly) lessonlyExport.launch("lessonly-backup.lessonly")
+            else jsonExport.launch("lessonwidget-backup.json")
+        },
+        onImport = {
+            backupImport.launch(
+                arrayOf(
+                    "application/vnd.lessonly.backup",
+                    "application/octet-stream",
+                    "application/json",
+                ),
+            )
+        },
+        onUndo = viewModel::undoLastChange,
+        onConfirmImport = viewModel::confirmImport,
+        onDismissImport = viewModel::dismissImport,
+        onSectionSelected = navController::navigateToSection,
+        onUpdateCheck = { updateViewModel.check(force = true) },
+        onUpdateDownload = updateViewModel::download,
+        onUpdateCancel = updateViewModel::cancelDownload,
+        onUpdateInstall = updateViewModel::install,
+        onUpdateAutoCheckChange = updateViewModel::setAutoCheckEnabled,
+        showBottomNavigation = false,
+    )
+}
+
+@Composable
+private fun NetSchoolAccountRoute(
+    onBack: () -> Unit,
+    onOpenDiary: () -> Unit,
+) {
+    val context = LocalContext.current
+    val viewModel: NetSchoolAccountViewModel = viewModel()
+    val loginLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val deviceCode = result.data?.getIntExtra(
+                ru.lessonwidget.EXTRA_NETSCHOOL_DEVICE_CODE,
+                0,
+            ) ?: 0
+            if (deviceCode > 0) viewModel.completeLogin(deviceCode)
+            else viewModel.showLoginError("Не удалось получить подтверждение от портала.")
+        } else {
+            viewModel.onLoginCancelled()
+        }
+    }
+    NetSchoolAccountRouteScreen(
+        onBack = onBack,
+        onStartLogin = {
+            loginLauncher.launch(Intent(context, NetSchoolLoginActivity::class.java))
+        },
+        onOpenDiary = onOpenDiary,
+        viewModel = viewModel,
+    )
+}
+
+private fun NavHostController.open(route: String) {
+    navigate(route) { launchSingleTop = true }
+}
+
+fun NavHostController.navigateToSection(section: MainSection) {
+    navigate(LessonlyRoutes.graph(section)) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

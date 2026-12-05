@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +25,167 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import ru.lessonwidget.R
+import java.util.Locale
+
+@Composable
+fun LessonlyAlertDialog(
+    onDismissRequest: () -> Unit,
+    title: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = title,
+        text = text,
+        confirmButton = confirmButton,
+        dismissButton = dismissButton,
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 8.dp,
+    )
+}
+
+@Composable
+fun SubjectIcon(
+    subjectName: String,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 24.dp,
+    tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+) {
+    val iconRes = subjectIconRes(subjectName)
+    val iconTint = if (tint == androidx.compose.ui.graphics.Color.Unspecified) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        tint
+    }
+    if (iconRes == 0) {
+        Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+            Text(
+                text = subjectName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "•",
+                color = iconTint,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        return
+    }
+    Icon(
+        painter = painterResource(iconRes),
+        contentDescription = null,
+        modifier = modifier.size(size),
+        tint = iconTint,
+    )
+}
+
+fun subjectIconRes(subjectName: String): Int {
+    val normalized = subjectName.lowercase(Locale.forLanguageTag("ru"))
+        .replace(Regex("[^а-яa-zё]+"), " ")
+    return when {
+        "геометр" in normalized -> R.drawable.ic_subject_geometry
+        "математ" in normalized || "алгебр" in normalized -> R.drawable.ic_subject_math
+        "вероят" in normalized || "статист" in normalized -> R.drawable.ic_subject_probability
+        "русск" in normalized || "родной язык" in normalized -> R.drawable.ic_subject_russian
+        "литератур" in normalized -> R.drawable.ic_subject_literature
+        "англий" in normalized || "немец" in normalized || "француз" in normalized ||
+            "иностран" in normalized -> R.drawable.ic_subject_foreign_language
+        "информат" in normalized || "программ" in normalized || "компьютер" in normalized ->
+            R.drawable.ic_subject_computer_science
+        "физкультур" in normalized || "физкульт" in normalized ->
+            R.drawable.ic_subject_physical_education
+        "физик" in normalized -> R.drawable.ic_subject_physics
+        "хими" in normalized -> R.drawable.ic_subject_chemistry
+        "биологи" in normalized || "биолог" in normalized -> R.drawable.ic_subject_biology
+        "географ" in normalized -> R.drawable.ic_subject_geography
+        "истори" in normalized || "общество" in normalized || "право" in normalized ->
+            R.drawable.ic_subject_history
+        "обществозн" in normalized || "социаль" in normalized -> R.drawable.ic_subject_social_studies
+        "технолог" in normalized || "труд" in normalized -> R.drawable.ic_subject_technology
+        "музык" in normalized -> R.drawable.ic_subject_music
+        "изобраз" in normalized || "рисован" in normalized || "черчени" in normalized ||
+            "мхк" in normalized || "искусств" in normalized -> R.drawable.ic_subject_art
+        "обзр" in normalized || "обж" in normalized || "безопас" in normalized || "жизн" in normalized ->
+            R.drawable.ic_subject_life_safety
+        "разговор" in normalized || "важн" in normalized || "разговорах о важном" in normalized ->
+            R.drawable.ic_subject_important_talks
+        "горизонт" in normalized ||
+            ("мир" in normalized && ("окружа" in normalized || "я в" in normalized)) ->
+            R.drawable.ic_subject_my_horizons
+        "классн" in normalized || "линейк" in normalized -> R.drawable.ic_subject_class_hour
+        else -> 0
+    }
+}
+
+@Composable
+fun ActionMarker(
+    marker: String,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 36.dp,
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant,
+                RoundedCornerShape(LessonlyCorners.medium),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = marker,
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+fun CenteredGlyph(
+    glyph: String,
+    modifier: Modifier = Modifier,
+) {
+    if (glyph == "‹") {
+        Icon(
+            painter = painterResource(R.drawable.ic_arrow_left),
+            contentDescription = null,
+            modifier = modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+    } else if (glyph == "›") {
+        Icon(
+            painter = painterResource(R.drawable.ic_arrow_right),
+            contentDescription = null,
+            modifier = modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+    } else {
+        Box(modifier = modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            Text(glyph, style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
+@Composable
+fun BackButton(onClick: () -> Unit, label: String = "Назад") {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { this.contentDescription = label },
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_arrow_left),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
 
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier) {
@@ -51,25 +215,11 @@ fun SettingsItem(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant,
-                        RoundedCornerShape(LessonlyCorners.small),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = marker,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-            Spacer(Modifier.width(10.dp))
+            ActionMarker(marker, size = 36.dp)
+            Spacer(Modifier.width(12.dp))
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -89,12 +239,7 @@ fun SettingsItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "›",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleLarge,
-            )
+            CenteredGlyph("›")
         }
     }
 }

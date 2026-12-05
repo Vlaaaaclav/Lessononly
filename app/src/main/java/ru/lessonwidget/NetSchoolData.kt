@@ -511,7 +511,7 @@ internal object NetSchoolPayloadParser {
                 subjectName = subjectName ?: "Предмет $subjectId",
                 termMarks = termMarks,
             )
-        }.sortedBy { it.subjectName.lowercase(Locale.forLanguageTag("ru")) }
+        }
         val currentTerm = terms.firstOrNull { it.current } ?: terms.firstOrNull()
         return NetSchoolDashboard(
             schoolYears = years,

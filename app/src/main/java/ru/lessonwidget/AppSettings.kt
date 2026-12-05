@@ -36,6 +36,10 @@ private val SETTINGS_KEYS = setOf(
     "compact_mode",
     "animations",
     "navigation_style",
+    "update_auto_check",
+    "update_last_check",
+    "update_available_version",
+    "update_dismissed_version",
 )
 private val INTEGER_SETTING_KEYS = setOf(
     "daily_schedule_retention_days",
@@ -58,6 +62,7 @@ private val BOOLEAN_SETTING_KEYS = setOf(
     "dark_mode",
     "compact_mode",
     "animations",
+    "update_auto_check",
 )
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
