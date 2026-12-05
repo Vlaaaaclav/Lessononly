@@ -24,7 +24,7 @@ jobs:
       ANDROID_RELEASE_CERT_SHA256: ${{ secrets.ANDROID_RELEASE_CERT_SHA256 }}
       NETSCHOOL_CLIENT_SECRET: ${{ secrets.NETSCHOOL_CLIENT_SECRET }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Resolve tag
         shell: bash
