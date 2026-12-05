@@ -67,23 +67,48 @@ jobs:
 
       - name: Set APK version name from release tag
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 - app/build.gradle.kts "$RELEASE_TAG" <<'PY'
-          import re, sys
-          path, tag = sys.argv[1:]
+          latest_tag=$(gh release view --json tagName --jq .tagName)
+          mkdir -p "$RUNNER_TEMP/current-release"
+          gh release download "$latest_tag" --pattern latest.json --dir "$RUNNER_TEMP/current-release"
+          python3 - app/build.gradle.kts "$RELEASE_TAG" "$RUNNER_TEMP/current-release/latest.json" <<'PY'
+          import json, re, sys
+          path, tag, manifest_path = sys.argv[1:]
           match = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
           if not match:
               raise SystemExit(f"Release tag '{tag}' must look like vMAJOR.MINOR.PATCH.")
+          with open(manifest_path, encoding="utf-8") as file:
+              latest_code = json.load(file).get("versionCode")
+          if type(latest_code) is not int or latest_code < 1:
+              raise SystemExit("Latest release manifest has an invalid versionCode.")
           with open(path, encoding="utf-8") as file:
               source = file.read()
-          updated, replacements = re.subn(
+          current_code = re.search(
+              r'(?m)^[ \t]*versionCode = (\d+)[ \t]*$',
+              source,
+          )
+          if current_code is None:
+              raise SystemExit("Could not read versionCode from app/build.gradle.kts.")
+          next_code = max(int(current_code.group(1)), latest_code + 1)
+          if next_code > 2_100_000_000:
+              raise SystemExit("Next release versionCode exceeds Android's maximum supported value.")
+          updated, name_replacements = re.subn(
               r'(?m)^([ \t]*versionName = ")[^"]*("[ \t]*)$',
               lambda item: f'{item.group(1)}Beta {match.group(1)}{item.group(2)}',
               source,
           )
-          if replacements != 1:
-              raise SystemExit("Expected exactly one versionName entry in app/build.gradle.kts.")
+          updated, code_replacements = re.subn(
+              r'(?m)^([ \t]*versionCode = )(\d+)([ \t]*)$',
+              lambda item: f'{item.group(1)}{next_code}{item.group(3)}',
+              updated,
+          )
+          if name_replacements != 1 or code_replacements != 1:
+              raise SystemExit(
+                  "Expected exactly one versionName and versionCode entry in app/build.gradle.kts."
+              )
           with open(path, "w", encoding="utf-8") as file:
               file.write(updated)
           PY
