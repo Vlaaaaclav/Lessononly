@@ -1,0 +1,27 @@
+name: Предложить улучшение
+description: Предложи новую возможность для Lessonly
+title: "[Предложение]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему решит предложение?
+      description: Опиши ситуацию, в которой не хватает этой возможности.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Как это должно работать?
+      description: Опиши желаемое поведение.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+      description: Расскажи, как решаешь эту задачу сейчас.
+    validations:
+      required: false

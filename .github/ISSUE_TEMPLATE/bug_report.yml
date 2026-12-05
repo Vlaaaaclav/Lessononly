@@ -1,0 +1,48 @@
+name: Сообщить об ошибке
+description: Опиши проблему в приложении
+title: "[Ошибка]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Перед отправкой проверь, что похожая ошибка ещё не описана.
+  - type: input
+    id: version
+    attributes:
+      label: Версия приложения
+      description: Например, Beta 0.1.2
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что произошло?
+      description: Опиши проблему и где она возникла.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить?
+      description: Перечисли шаги, после которых появляется проблема.
+      placeholder: |
+        1. Открыл...
+        2. Нажал...
+        3. Увидел...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Скриншоты или логи
+      description: Не добавляй пароли, токены или другие секреты.
+    validations:
+      required: false
