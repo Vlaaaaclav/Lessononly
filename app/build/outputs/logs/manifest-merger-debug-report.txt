@@ -75,6 +75,8 @@ MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gr
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/7d20281ec746a24638d8f8b8fef0a18f/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
 MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/51473ba7a5dfe4012ba428ca1aa9b8e2/transformed/tracing-1.2.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/3b5968f34e3094d9ead4aedc55d44118/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [cz.adaptech.tesseract4android:tesseract4android:4.9.0] /home/arseniy/.gradle/caches/8.14.8/transforms/f5c345c64be74173e4dc1c98efbcb21a/transformed/tesseract4android-4.9.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /home/arseniy/.gradle/caches/8.14.8/transforms/7f27b6981a9e920c3004089f6cb21f97/transformed/exifinterface-1.3.7/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/835a6c68aed3774f0c869e322d9fa050/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/8.14.8/transforms/9a2507e3f9f5cb98c8c7f97bf809e56b/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/74eebd6834753ecb6ba8b31bbc5c506f/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
@@ -383,6 +385,10 @@ MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/8.14.8
 MERGED from [androidx.tracing:tracing:1.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/51473ba7a5dfe4012ba428ca1aa9b8e2/transformed/tracing-1.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/3b5968f34e3094d9ead4aedc55d44118/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.tracing:tracing-ktx:1.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/3b5968f34e3094d9ead4aedc55d44118/transformed/tracing-ktx-1.2.0/AndroidManifest.xml:20:5-44
+MERGED from [cz.adaptech.tesseract4android:tesseract4android:4.9.0] /home/arseniy/.gradle/caches/8.14.8/transforms/f5c345c64be74173e4dc1c98efbcb21a/transformed/tesseract4android-4.9.0/AndroidManifest.xml:5:5-44
+MERGED from [cz.adaptech.tesseract4android:tesseract4android:4.9.0] /home/arseniy/.gradle/caches/8.14.8/transforms/f5c345c64be74173e4dc1c98efbcb21a/transformed/tesseract4android-4.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /home/arseniy/.gradle/caches/8.14.8/transforms/7f27b6981a9e920c3004089f6cb21f97/transformed/exifinterface-1.3.7/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /home/arseniy/.gradle/caches/8.14.8/transforms/7f27b6981a9e920c3004089f6cb21f97/transformed/exifinterface-1.3.7/AndroidManifest.xml:20:5-22:41
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/835a6c68aed3774f0c869e322d9fa050/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/arseniy/.gradle/caches/8.14.8/transforms/835a6c68aed3774f0c869e322d9fa050/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.interpolator:interpolator:1.0.0] /home/arseniy/.gradle/caches/8.14.8/transforms/9a2507e3f9f5cb98c8c7f97bf809e56b/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44

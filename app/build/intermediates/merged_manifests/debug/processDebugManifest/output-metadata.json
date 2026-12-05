@@ -11,8 +11,8 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 10,
-      "versionName": "Beta 0.2.0",
+      "versionCode": 12,
+      "versionName": "Beta 0.2.3",
       "outputFile": "AndroidManifest.xml"
     }
   ],
