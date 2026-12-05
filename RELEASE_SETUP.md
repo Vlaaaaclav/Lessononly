@@ -39,7 +39,7 @@ keytool -list -v -keystore lessonly-release.jks -alias lessonly
 
 Не меняй Keystore и alias после первого опубликованного релиза.
 
-## Автоматический релиз
+## Отправка изменений и опциональный релиз
 
 Запусти скрипт из корня репозитория на актуальной ветке `main`:
 
@@ -47,12 +47,19 @@ keytool -list -v -keystore lessonly-release.jks -alias lessonly
 ./scripts/release.sh
 ```
 
-Скрипт спросит версию (`0.1.2` или `v0.1.2`) и понятное сообщение коммита,
-покажет список изменений и попросит подтверждение (`Enter` — продолжить,
-`n` — отменить). Он увеличит `versionCode`, создаст ветку `release/<версия>`,
-отправит её по SSH и откроет Pull Request через GitHub CLI. После успешного CI
-слей PR на GitHub; скрипт дождётся слияния, вернётся на `main` и отправит тег.
-Тег запускает GitHub Actions, который собирает APK и публикует GitHub Release.
+Сначала скрипт спросит, выпускать ли новую версию. Если ответить `n` или просто
+нажать Enter, он отправит изменения без изменения версии и тега. Если ответить
+`y`, скрипт дополнительно спросит версию (`0.1.2` или `v0.1.2`) и увеличит
+`versionCode`.
+
+В обоих режимах скрипт попросит понятное сообщение коммита, покажет список
+изменений и запросит подтверждение. Затем он создаст ветку, отправит её по SSH
+и откроет Pull Request через GitHub CLI. После успешных проверок слей PR;
+скрипт дождётся слияния и вернётся на `main`. В режиме релиза он также отправит
+тег, запускающий сборку APK и публикацию GitHub Release.
+
+Автоматические заметки GitHub по PR попадают в `latest.json` и показываются
+пользователю в приложении.
 
 Проверь, что:
 
@@ -67,22 +74,28 @@ keytool -list -v -keystore lessonly-release.jks -alias lessonly
 
 ## Защита ветки `main`
 
-Файл workflow запускает CI, но сам не включает правила защиты — их нужно задать
-в настройках GitHub. Сначала отправь `.github/workflows/ci.yml` в `main` и дождись
-успешного запуска, чтобы проверка появилась в списке. Затем в репозитории открой
-**Settings → Branches → Add branch protection rule** и укажи:
+Для импорта подготовлен файл [protect-main.json](./protect-main.json). Перед
+импортом отправь workflows в `main` и проверь на PR, что появились проверки
+`CI / verify`, `CodeQL / analyze` и `Dependency Review / review`. Затем в репозитории
+открой **Settings → Rules → Rulesets → Import a ruleset** и выбери JSON.
 
-- Branch name pattern: `main`;
-- включи **Require a pull request before merging**; обязательные approvals не нужны;
-- включи **Require status checks to pass before merging** и выбери `CI / verify`;
-- рекомендуется включить **Block force pushes**.
+Ruleset применяется к `main`: требует PR и успешные три проверки, запрещает
+удалять ветку и force-push. Одобрения ревью не требуются; обход правила не разрешён.
+Если ruleset уже импортирован, обнови его, а не создавай второй.
 
-Теперь изменения в `main` попадут через PR после успешного CI. Скрипт релиза
-создаёт такой PR и ждёт, пока ты сольёшь его после проверки.
+CI запускает unit-тесты, Android Lint и debug-сборку. В Actions сохраняются APK
+и отчёты на 14 дней. CodeQL анализирует Kotlin/Java при push, PR и еженедельно;
+Dependency Review проверяет новые уязвимые зависимости в PR и блокирует уровень
+High и выше.
 
-Проверь, что в **Issues → Labels** существуют метки `bug`, `enhancement`,
-`breaking-change`, `dependencies`, `maintenance` и `skip-changelog`. Первые две
-используются формами Issues, остальные — для группировки release notes.
+Workflow меток создаёт нужные labels и автоматически ставит их по заголовку PR.
+Используй префиксы `[bug]`, `[enhancement]`, `[dependencies]`, `[maintenance]`
+или `[breaking-change]`; также работают Conventional Commit префиксы из
+[шаблона PR](./.github/pull_request_template.md). Это позволит release notes
+раскладывать изменения по категориям.
+
+Dependency Review использует граф зависимостей репозитория; если он выключен,
+включи его в **Settings → Code security and analysis → Dependency graph**.
 
 ## Ручной релиз
 

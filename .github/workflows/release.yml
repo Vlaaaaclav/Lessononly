@@ -96,6 +96,11 @@ jobs:
           url="https://github.com/Vlaaaaclav/Lessononly/releases/download/${RELEASE_TAG}/lessonly-release.apk"
           curl --fail --location --retry 8 --retry-delay 5 --range 0-1023 "$url" -o /dev/null
 
+      - name: Save generated release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$RELEASE_TAG" --json body --jq '.body' > "$RUNNER_TEMP/release-notes.md"
+
       - name: Generate latest.json
         shell: bash
         run: |
@@ -103,16 +108,49 @@ jobs:
           version_name=$(echo "$RELEASE_TAG" | sed 's/^v//')
           badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk)
           version_code=$(echo "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
-          python3 - "$version_name" "$version_code" "$APK_SHA256" "$RELEASE_TAG" <<'PY'
-          import json, os, sys
-          version_name, version_code, sha256, tag = sys.argv[1:]
+          python3 - "$version_name" "$version_code" "$APK_SHA256" "$RELEASE_TAG" "$RUNNER_TEMP/release-notes.md" <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          version_name, version_code, sha256, tag, notes_path = sys.argv[1:]
+          release_body = Path(notes_path).read_text(encoding="utf-8")
+          release_notes = []
+          in_changed_section = False
+          found_changed_section = False
+          for line in release_body.splitlines():
+              heading = re.match(r"^#{1,6}\s+(.+?)\s*$", line)
+              if heading:
+                  heading_text = heading.group(1).strip().casefold()
+                  if heading_text == "what's changed":
+                      in_changed_section = True
+                      found_changed_section = True
+                      continue
+                  if in_changed_section and heading_text in {"new contributors", "full changelog"}:
+                      break
+              if not in_changed_section:
+                  continue
+              line = line.strip()
+              if not line.startswith(("* ", "- ")):
+                  continue
+              note = line[2:].strip()
+              note = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", note)
+              note = re.sub(r"\s+by\s+@\S+.*$", "", note)
+              if note:
+                  release_notes.append(note)
+
+          if not found_changed_section:
+              raise SystemExit("GitHub Release body has no 'What's Changed' section.")
+
           manifest = {
               "versionName": version_name,
               "versionCode": int(version_code),
               "releaseDate": os.environ["RELEASE_DATE"],
               "apkUrl": f"https://github.com/Vlaaaaclav/Lessononly/releases/download/{tag}/lessonly-release.apk",
               "sha256": sha256,
-              "releaseNotes": ["Исправления и улучшения Lessonly"],
+              "releaseNotes": release_notes,
               "minSupportedVersionCode": 1,
               "mandatory": False,
           }
@@ -134,3 +172,4 @@ jobs:
           rm -f "$RUNNER_TEMP/lessonly-release.apk"
           rm -rf "$RUNNER_TEMP/release"
           rm -f "$RUNNER_TEMP/latest.json"
+          rm -f "$RUNNER_TEMP/release-notes.md"

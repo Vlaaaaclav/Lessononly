@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="LessonlyDialogAnimation">
         <item name="android:windowEnterAnimation">@anim/lessonly_dialog_enter</item>
         <item name="android:windowExitAnimation">@anim/lessonly_dialog_exit</item>
@@ -13,7 +13,7 @@
         <item name="android:statusBarColor">@color/lessonly_dark_background</item>
         <item name="android:navigationBarColor">@color/lessonly_dark_background</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
         <item name="android:windowBackground">@color/lessonly_dark_background</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
@@ -23,7 +23,7 @@
         <item name="android:statusBarColor">@color/lessonly_light_background</item>
         <item name="android:navigationBarColor">@color/lessonly_light_background</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:windowBackground">@color/lessonly_light_background</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>

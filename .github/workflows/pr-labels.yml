@@ -1,0 +1,103 @@
+name: PR labels
+
+on:
+  push:
+    branches:
+      - main
+  pull_request_target:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - edited
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const labels = [
+              { name: "bug", color: "d73a4a", description: "Исправление ошибки" },
+              { name: "enhancement", color: "a2eeef", description: "Новая возможность" },
+              { name: "dependencies", color: "0366d6", description: "Обновление зависимостей" },
+              { name: "maintenance", color: "fbca04", description: "Обслуживание и технические изменения" },
+              { name: "breaking-change", color: "b60205", description: "Несовместимое изменение" },
+              { name: "skip-changelog", color: "ededed", description: "Не включать в release notes" }
+            ];
+
+            for (const label of labels) {
+              try {
+                await github.rest.issues.getLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label.name,
+                });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                try {
+                  await github.rest.issues.createLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    ...label,
+                  });
+                } catch (createError) {
+                  if (createError.status !== 422) throw createError;
+                  await github.rest.issues.getLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    name: label.name,
+                  });
+                }
+              }
+            }
+
+            if (context.eventName !== "pull_request_target") {
+              core.info("Repository labels are ready.");
+              return;
+            }
+
+            const title = context.payload.pull_request.title.trim();
+            const matchedLabels = new Set();
+            const match = (pattern) => pattern.test(title);
+
+            if (match(/^\[(?:breaking-change|breaking)\]/i) || match(/^breaking(?:\([^)]*\))?:/i)) {
+              matchedLabels.add("breaking-change");
+            }
+            if (match(/^\[(?:bug|fix|ошибка)\]/i) || match(/^fix(?:\([^)]*\))?:/i)) {
+              matchedLabels.add("bug");
+            }
+            if (match(/^\[(?:enhancement|feature|функция)\]/i) || match(/^feat(?:\([^)]*\))?:/i)) {
+              matchedLabels.add("enhancement");
+            }
+            if (
+              context.payload.pull_request.user.login === "dependabot[bot]" ||
+              match(/^\[(?:dependencies|dependency|deps)\]/i) ||
+              match(/^(?:deps|chore\(deps\))(?:\([^)]*\))?:/i)
+            ) {
+              matchedLabels.add("dependencies");
+            }
+            if (
+              match(/^\[(?:maintenance|chore|release)\]/i) ||
+              match(/^(?:chore(?!\(deps\))|docs|refactor|ci|build)(?:\([^)]*\))?:/i)
+            ) {
+              matchedLabels.add("maintenance");
+            }
+
+            if (matchedLabels.size > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: [...matchedLabels],
+              });
+            } else {
+              core.info("No category prefix found in the PR title; no category label was added.");
+            }
