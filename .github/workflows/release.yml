@@ -113,16 +113,37 @@ jobs:
               )
           PY
 
+      - name: Generate release notes and updater metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="$RELEASE_TAG" \
+            -f target_commitish="$RELEASE_TAG" \
+            --jq .body > "$RUNNER_TEMP/generated-release-notes.md"
+
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk)
+          version_code=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$badging")
+          test -n "$version_code"
+          cat "$RUNNER_TEMP/generated-release-notes.md" > "$RUNNER_TEMP/release-body.md"
+          printf '\n\n<!-- lessonly-update versionCode=%s minSupportedVersionCode=1 mandatory=false sha256=%s -->\n' \
+            "$version_code" "$APK_SHA256" >> "$RUNNER_TEMP/release-body.md"
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" \
+              --title "Lessonly $RELEASE_TAG" \
+              --notes-file "$RUNNER_TEMP/release-body.md"
             gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/release/lessonly-release.apk" --clobber
           else
             gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release/lessonly-release.apk" \
               --title "Lessonly $RELEASE_TAG" \
-              --generate-notes
+              --notes-file "$RUNNER_TEMP/release-body.md"
           fi
 
       - name: Verify APK is published
@@ -141,15 +162,26 @@ jobs:
           badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk)
           version_code=$(echo "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
           python3 - "$version_name" "$version_code" "$APK_SHA256" "$RELEASE_TAG" <<'PY'
-          import json, os, sys
+          import json, os, re, sys
           version_name, version_code, sha256, tag = sys.argv[1:]
+          notes_path = os.path.join(os.environ["RUNNER_TEMP"], "generated-release-notes.md")
+          with open(notes_path, encoding="utf-8") as file:
+              generated_notes = file.read()
+          notes = []
+          for line in generated_notes.splitlines():
+              line = line.strip()
+              if not line or line.startswith("#") or line.startswith("**Full Changelog**"):
+                  continue
+              line = re.sub(r"^[-*+]\s+", "", line).strip()
+              if line:
+                  notes.append(line)
           manifest = {
               "versionName": version_name,
               "versionCode": int(version_code),
               "releaseDate": os.environ["RELEASE_DATE"],
               "apkUrl": f"https://github.com/Vlaaaaclav/Lessononly/releases/download/{tag}/lessonly-release.apk",
               "sha256": sha256,
-              "releaseNotes": ["Исправления и улучшения Lessonly"],
+              "releaseNotes": notes,
               "minSupportedVersionCode": 1,
               "mandatory": False,
           }
@@ -171,3 +203,5 @@ jobs:
           rm -f "$RUNNER_TEMP/lessonly-release.apk"
           rm -rf "$RUNNER_TEMP/release"
           rm -f "$RUNNER_TEMP/latest.json"
+          rm -f "$RUNNER_TEMP/generated-release-notes.md"
+          rm -f "$RUNNER_TEMP/release-body.md"
