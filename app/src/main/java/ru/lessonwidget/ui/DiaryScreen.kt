@@ -56,7 +56,6 @@ import ru.lessonwidget.NetSchoolDiaryLogic
 import ru.lessonwidget.NetSchoolHomeworkEntry
 import ru.lessonwidget.NetSchoolInvalidSessionException
 import ru.lessonwidget.NetSchoolNetworkException
-import ru.lessonwidget.ScheduleImportStrategy
 
 @Composable
 fun DiaryRoute(
@@ -76,7 +75,6 @@ fun DiaryRoute(
             state = state,
             onEvent = diaryViewModel::onEvent,
             onOpenNetSchoolAccount = onOpenNetSchoolAccount,
-            onImportSchedule = diaryViewModel::importScheduleFromNetSchool,
             modifier = modifier,
         )
     }
@@ -86,7 +84,6 @@ fun DiaryScreen(
     state: DiaryUiState,
     onEvent: (DiaryEvent) -> Unit,
     onOpenNetSchoolAccount: () -> Unit,
-    onImportSchedule: (ScheduleImportStrategy) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val result = state.result
@@ -103,21 +100,6 @@ fun DiaryScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(
-                onClick = { onImportSchedule(ScheduleImportStrategy.MERGE) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = LessonlySpacing.small),
-            ) {
-                Text("Импортировать расписание из NetSchool")
-            }
-            state.scheduleImportStatus?.let { status ->
-                Text(
-                    status,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

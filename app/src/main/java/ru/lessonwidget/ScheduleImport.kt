@@ -6,7 +6,6 @@ enum class ScheduleImportSource {
     OCR,
     TEXT,
     MANUAL,
-    NETSCHOOL,
 }
 
 enum class ScheduleImportStrategy {
@@ -47,30 +46,6 @@ object ScheduleImportEngine {
             "Импорт расписания с уроками в субботу или воскресенье не поддерживается."
         }
         return ScheduleImportCandidate(source, classId, parsed.week)
-    }
-
-    fun candidateFromNetSchool(
-        lessons: List<NetSchoolLesson>,
-        classId: String,
-        plan: LocalSchedulePlan,
-    ): ScheduleImportCandidate {
-        val week = DayOfWeek.entries.associateWith { mutableListOf<Lesson>() }.toMutableMap()
-        lessons.forEach { source ->
-            val date = runCatching { java.time.LocalDate.parse(source.date) }.getOrNull() ?: return@forEach
-            val start = java.time.LocalTime.parse(source.startTime)
-            val end = java.time.LocalTime.parse(source.endTime)
-            week.getOrPut(date.dayOfWeek) { mutableListOf() }.add(
-                Lesson(
-                    subject = source.subjectName,
-                    start = start,
-                    end = end,
-                    lessonNumber = source.number,
-                    room = source.room.takeIf(String::isNotBlank),
-                ),
-            )
-        }
-        require(week.values.any { it.isNotEmpty() }) { "NetSchool не содержит импортируемых уроков." }
-        return ScheduleImportCandidate(ScheduleImportSource.NETSCHOOL, classId, week)
     }
 
     fun preview(
