@@ -165,8 +165,10 @@ fun ScheduleEditScreen(
     viewModel: ScheduleEditViewModel,
     onBack: () -> Unit,
     onPickFile: () -> Unit,
+    onPickImage: () -> Unit,
 ) {
     var copyDaySource by remember { mutableStateOf<DayOfWeek?>(null) }
+    var showOcrConsent by remember { mutableStateOf(false) }
     if (state.saved) {
         androidx.compose.runtime.LaunchedEffect(Unit) { onBack() }
     }
@@ -185,7 +187,25 @@ fun ScheduleEditScreen(
                 SupportCard {
                     Text("Формат: заголовок дня, затем строки «8:00-8:40 — Предмет».")
                     SupportInput(state.text, viewModel::changeText, "Текст расписания", multiline = true)
+                    SupportChoice(
+                        "Стратегия импорта",
+                        listOf("Замена", "Объединение", "Добавить отсутствующие"),
+                        state.importStrategy.ordinal,
+                    ) { selected ->
+                        viewModel.setImportStrategy(ScheduleImportStrategy.entries[selected])
+                    }
+                    if (state.importPreview.isNotBlank()) {
+                        Text(
+                            state.importPreview,
+                            color = if (state.importPreview.contains("Предварительная проверка пройдена")) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                        )
+                    }
                     SupportButton("Загрузить из файла (.txt)", onPickFile)
+                    SupportButton("Распознать с фото или скриншота") { showOcrConsent = true }
                 }
             } else {
                 SupportCard {
@@ -284,6 +304,27 @@ fun ScheduleEditScreen(
         } else Text("Загрузка расписания…")
     }
     state.confirmation?.let { SupportConfirm(it, viewModel::confirmSave, viewModel::dismissConfirmation) }
+    if (showOcrConsent) {
+        LessonlyAlertDialog(
+            onDismissRequest = { showOcrConsent = false },
+            title = { Text("Локальное распознавание текста") },
+            text = {
+                Text(
+                    "Фото останется на устройстве. При первом запуске Lessonly может загрузить " +
+                        "русский OCR-модуль с сервера, затем распознавание будет локальным.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showOcrConsent = false
+                    onPickImage()
+                }) { Text("Выбрать фото") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOcrConsent = false }) { Text("Отмена") }
+            },
+        )
+    }
 }
 
 @Composable

@@ -624,6 +624,18 @@ object DatabaseStore {
         }
     }
 
+    fun saveClassSchedules(context: Context, schedules: List<ClassScheduleData>) {
+        schedules.forEach { data ->
+            require(data.validationError() == null) {
+                data.validationError() ?: "Расписание некорректно."
+            }
+        }
+        write(context) { dao ->
+            dao.putSchoolClasses(schedules.map { it.schoolClass.toEntity() })
+            dao.putClassSchedules(schedules.map { it.toEntity() })
+        }
+    }
+
     fun addSchoolClass(context: Context, schoolClass: SchoolClass) {
         require(schoolClass.id.isNotBlank() && schoolClass.name.isNotBlank() && schoolClass.grade > 0) {
             "У класса должны быть идентификатор, название и корректная параллель."
