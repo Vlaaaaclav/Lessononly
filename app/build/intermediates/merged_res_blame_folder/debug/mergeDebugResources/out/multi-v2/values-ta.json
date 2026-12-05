@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-64:/values-ta/values-ta.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-61:/values-ta/values-ta.xml",
             "map": [
                 {
                     "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/d93589fa15b352c24762a1f3bab59215/transformed/core-1.15.0/res/values-ta/values-ta.xml",
