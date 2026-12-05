@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "ru.lessonwidget.app-mergeDebugResources-58:/values-v30/values-v30.xml",
+            "outputFile": "ru.lessonwidget.app-mergeDebugResources-64:/values-v30/values-v30.xml",
             "map": [
                 {
-                    "source": "/home/arseniy/.gradle/caches/8.9/transforms/d96e8864181ff29583df1391b0ce80d0/transformed/material3-release/res/values-v30/values-v30.xml",
+                    "source": "/home/arseniy/.gradle/caches/8.14.8/transforms/099f1b613c70d4f3ed92641b60385e61/transformed/material3-release/res/values-v30/values-v30.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

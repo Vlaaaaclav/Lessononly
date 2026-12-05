@@ -8,6 +8,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.UUID
+import java.util.Locale
 
 data class Lesson(
     val subject: String,
@@ -368,7 +369,11 @@ data class LocalSchedulePlan(
                 room = detail?.room,
                 status = detail?.status ?: LessonStatus.SCHEDULED,
             )
-        }.filter { it.subject.isNotBlank() || it.status == LessonStatus.CANCELLED }
+        }.filter {
+            it.subject.isNotBlank() ||
+                it.status == LessonStatus.CANCELLED ||
+                it.isNumberedLesson
+        }
     }
 
     fun weekLessons(day: DayOfWeek): List<Lesson> =
@@ -473,6 +478,72 @@ fun LocalSchedulePlan.independentCopyForClass(classId: String): LocalSchedulePla
     },
     classId = classId,
 )
+
+fun LocalSchedulePlan.withStandardZeroLessons(classId: String): LocalSchedulePlan {
+    val newSubjects = subjectsByDay.toMutableMap()
+    val newDetails = lessonDetailsByDay.toMutableMap()
+    val newSchedules = schedules.map { it.copy(bells = it.bells.toList()) }.toMutableList()
+    val mondayId = weekdayScheduleIds[DayOfWeek.MONDAY]
+    val tuesdayId = weekdayScheduleIds[DayOfWeek.TUESDAY]
+
+    fun ensureDay(
+        day: DayOfWeek,
+        subjectsToAdd: List<String>,
+        bellsToAdd: List<LessonBell>,
+    ) {
+        val scheduleId = if (day == DayOfWeek.MONDAY) mondayId else tuesdayId
+        val schedule = newSchedules.firstOrNull { it.id == scheduleId } ?: return
+        val oldSubjects = newSubjects[day].orEmpty()
+        val subjectNames = subjectsToAdd.map { it.lowercase(Locale.forLanguageTag("ru")).replace(Regex("[0.]\\s*"), "") }
+        val removeIndexes = oldSubjects.indices.filter { index ->
+            val subject = oldSubjects[index].lowercase(Locale.forLanguageTag("ru"))
+                .replace(Regex("""^0\.\s*"""), "")
+            subjectNames.any { subject.contains(it) }
+        }.toSet()
+        val subjects = subjectsToAdd + oldSubjects.filterIndexed { index, _ -> index !in removeIndexes }
+
+        val removeBellIndexes = if (removeIndexes.isNotEmpty()) removeIndexes.take(schedule.bells.size).toSet() else emptySet()
+        val bells = bellsToAdd + schedule.bells.filterIndexed { index, _ -> index !in removeBellIndexes }
+
+        val oldDetails = newDetails[day].orEmpty()
+        val detailsToAdd = subjectsToAdd.indices.map { index ->
+            LessonDetails(
+                id = UUID.nameUUIDFromBytes("$classId:${day.name}:zero:$index".toByteArray()).toString(),
+                lessonNumber = null,
+                status = LessonStatus.SCHEDULED,
+            )
+        }
+        val details = detailsToAdd + oldDetails.filterIndexed { index, _ -> index !in removeBellIndexes }
+
+        newSubjects[day] = subjects
+        newDetails[day] = details
+        val scheduleIndex = newSchedules.indexOfFirst { it.id == schedule.id }
+        if (scheduleIndex >= 0) {
+            newSchedules[scheduleIndex] = schedule.copy(bells = bells)
+        }
+    }
+
+    ensureDay(
+        DayOfWeek.MONDAY,
+        listOf("Линейка", "0. Разговоры о важном"),
+        listOf(
+            LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 10), false),
+            LessonBell(LocalTime.of(8, 15), LocalTime.of(8, 45), false),
+        ),
+    )
+    ensureDay(
+        DayOfWeek.TUESDAY,
+        listOf("0. Россия - мои горизонты"),
+        listOf(LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 30), false)),
+    )
+
+    return copy(
+        schedules = newSchedules,
+        subjectsByDay = newSubjects,
+        lessonDetailsByDay = newDetails,
+        classId = classId,
+    )
+}
 
 fun reorderSubjects(subjects: List<String>, fromIndex: Int, toIndex: Int): List<String> {
     require(fromIndex in subjects.indices && toIndex in subjects.indices) {
@@ -681,6 +752,7 @@ object ClassScheduleConflictValidator {
             )
         }
         val conflicts = mutableListOf<ClassroomConflict>()
+        val uniquePairs = mutableSetOf<String>()
         dates.forEach { date ->
             val entries = schedules.flatMap { data ->
                 planners.getValue(data.schoolClass.id).lessonsOn(date)
@@ -705,7 +777,7 @@ object ClassScheduleConflictValidator {
                     val end = minOf(firstLesson.end, secondLesson.end)
                     if (start >= end) continue
                     firstRooms.keys.intersect(secondRooms.keys).forEach { roomKey ->
-                        conflicts += ClassroomConflict(
+                        val conflict = ClassroomConflict(
                             room = firstRooms.getValue(roomKey),
                             firstClass = firstClass.name,
                             firstLesson = firstLesson.displayName,
@@ -715,6 +787,16 @@ object ClassScheduleConflictValidator {
                             start = start,
                             end = end,
                         )
+                        val pairKey = listOf(
+                            conflict.room.uppercase(java.util.Locale.ROOT),
+                            conflict.firstClass,
+                            conflict.secondClass,
+                            conflict.firstLesson,
+                            conflict.secondLesson,
+                            conflict.start.toString(),
+                            conflict.end.toString(),
+                        ).joinToString("|")
+                        if (uniquePairs.add(pairKey)) conflicts += conflict
                     }
                 }
             }
@@ -852,7 +934,7 @@ class Planner(
             }
         }
         val extra = events.filter { it.occursOn(date) }.map { it.toLesson() }
-        return (lessons + extra).sortedBy { it.start }
+        return (lessons.filter { it.status != LessonStatus.CANCELLED } + extra).sortedBy { it.start }
     }
 
     fun compute(now: LocalDateTime): ScheduleState {
@@ -869,6 +951,28 @@ class Planner(
             regularLessonsToday.isEmpty() -> TodayReason.NO_LESSONS
             !time.isBefore(regularLessonsToday.maxOf { it.end }) -> TodayReason.LESSONS_FINISHED
             else -> null
+        }
+
+        val chronologicalNext = activeToday
+            .filter { it.start > time }
+            .minByOrNull { it.start }
+        if (chronologicalNext?.isEvent == true) {
+            return ScheduleState(
+                chronologicalNext,
+                false,
+                "Сегодня",
+                activeToday
+                    .dropWhile { it != chronologicalNext }
+                    .drop(1)
+                    .take(2),
+                isBreak = activeToday
+                    .filter { !it.isEvent && it.end <= chronologicalNext.start }
+                    .isNotEmpty(),
+                remainingMinutes = minutesRemaining(now, today.atTime(chronologicalNext.start)),
+                phaseEnd = today.atTime(chronologicalNext.start),
+                todayReason = todayReason,
+                todayHolidayName = todayHoliday?.name,
+            )
         }
 
         val current = activeToday.firstOrNull { time >= it.start && time < it.end }
@@ -1048,7 +1152,7 @@ class Planner(
                     it.start == now.toLocalTime() || it.end == now.toLocalTime()
                 }
         val minuteBoundary = when {
-            state.primaryIsCurrent || state.isBreak -> now.withSecond(0).withNano(0).plusMinutes(1)
+            state.primaryIsCurrent -> now.withSecond(0).withNano(0).plusMinutes(1)
             boundaryHit -> now.plusMinutes(1)
             else -> null
         }
@@ -1257,6 +1361,16 @@ object Schedule {
         BellTime(LocalTime.of(12, 45), LocalTime.of(13, 25)),
         BellTime(LocalTime.of(13, 35), LocalTime.of(14, 15)),
     )
+    private val tuesdayZeroLesson = BellTime(LocalTime.of(8, 0), LocalTime.of(8, 30))
+    private val tuesdayBellTimes = listOf(
+        BellTime(LocalTime.of(8, 45), LocalTime.of(9, 25)),
+        BellTime(LocalTime.of(9, 45), LocalTime.of(10, 25)),
+        BellTime(LocalTime.of(10, 45), LocalTime.of(11, 25)),
+        BellTime(LocalTime.of(11, 40), LocalTime.of(12, 20)),
+        BellTime(LocalTime.of(12, 35), LocalTime.of(13, 15)),
+        BellTime(LocalTime.of(13, 25), LocalTime.of(14, 5)),
+        BellTime(LocalTime.of(14, 15), LocalTime.of(14, 55)),
+    )
     private val thursdayZeroLesson = BellTime(LocalTime.of(8, 0), LocalTime.of(8, 30))
     private val thursdayBellTimes = listOf(
         BellTime(LocalTime.of(8, 45), LocalTime.of(9, 25)),
@@ -1327,6 +1441,30 @@ object Schedule {
                         regular.mapIndexedNotNull { index, lesson ->
                             mondayBellTimes.getOrNull(index)?.let(lesson::at)
                         }
+                }
+
+                DayOfWeek.TUESDAY -> {
+                    val zeroIndex = lessons.indexOfFirst {
+                        isNamedAs(it.subject, "Россия - мои горизонты") ||
+                            isNamedAs(it.subject, "Россия — мои горизонты")
+                    }
+                    val zeroLesson = lessons.getOrNull(zeroIndex)
+                        ?.copy(subject = "0. Россия - мои горизонты", isNumberedLesson = false)
+                        ?.at(tuesdayZeroLesson)
+                        ?: Lesson(
+                            "0. Россия - мои горизонты",
+                            tuesdayZeroLesson.start,
+                            tuesdayZeroLesson.end,
+                            isNumberedLesson = false,
+                        )
+                    val regular = lessons.filterIndexed { index, lesson ->
+                        index != zeroIndex &&
+                            !isNamedAs(lesson.subject, "Россия - мои горизонты") &&
+                            !isNamedAs(lesson.subject, "Россия — мои горизонты")
+                    }
+                    listOf(zeroLesson) + regular.mapIndexedNotNull { index, lesson ->
+                        tuesdayBellTimes.getOrNull(index)?.let(lesson::at)
+                    }
                 }
 
                 DayOfWeek.THURSDAY -> {
@@ -1400,13 +1538,14 @@ object Schedule {
         12:45-13:25 — География
         13:35-14:15 — Физкультура
         Вторник
-        8:00-8:40 — Биология
-        8:55-9:35 — Физика
-        9:55-10:35 — Труд
-        10:55-11:35 — История
-        11:50-12:30 — Химия
-        12:40-13:20 — Геометрия
-        13:30-14:10 — Русский язык
+        8:00-8:30 — 0. Россия - мои горизонты
+        8:45-9:25 — Биология
+        9:45-10:25 — Физика
+        10:45-11:25 — Труд
+        11:40-12:20 — История
+        12:35-13:15 — Химия
+        13:25-14:05 — Геометрия
+        14:15-14:55 — Русский язык
         Среда
         8:00-8:40 — Алгебра
         8:55-9:35 — Физика

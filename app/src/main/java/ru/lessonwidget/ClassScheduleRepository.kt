@@ -88,8 +88,12 @@ object ClassScheduleRepository {
         synchronized(this) {
             schedulesCache[classId]?.let { return it }
             DatabaseStore.classSchedule(context, classId)?.let {
-                schedulesCache[classId] = it
-                return it
+                val normalized = it.copy(
+                    plan = it.plan.withStandardZeroLessons(classId).withStableDetails(classId),
+                )
+                schedulesCache[classId] = normalized
+                if (normalized != it) save(context, normalized)
+                return normalized
             }
             val schoolClass = DatabaseStore.schoolClasses(context)
                 .firstOrNull { it.id == classId }
@@ -130,7 +134,9 @@ object ClassScheduleRepository {
     fun addClass(context: Context, schoolClass: SchoolClass) {
         ensureInitialized(context)
         val source = schedule(context, Store.selectedClassId(context))
-        val plan = source.plan.copy(subjectsByDay = emptyMap(), lessonDetailsByDay = emptyMap())
+        val plan = source.plan
+            .copy(subjectsByDay = emptyMap(), lessonDetailsByDay = emptyMap())
+            .withStandardZeroLessons(schoolClass.id)
             .withStableDetails(schoolClass.id)
         DatabaseStore.addSchoolClass(context, schoolClass)
         val data = ClassScheduleData(schoolClass, plan, emptyList(), emptyList())

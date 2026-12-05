@@ -1,4 +1,7 @@
-#Wed Dec 02 15:03:50 MSK 2026
-base.0=/home/arseniy/Documents/LessonWidget/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
+#Sat Dec 05 14:24:53 MSK 2026
+base.0=/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
+base.1=/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/dex/release/mergeDexRelease/classes2.dex
 path.0=classes.dex
+path.1=classes2.dex
 renamed.0=classes.dex
+renamed.1=classes2.dex

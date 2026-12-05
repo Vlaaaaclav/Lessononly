@@ -6,7 +6,7 @@
     mergedManifest="build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
     proguardFiles="build/intermediates/default_proguard_files/global/proguard-android.txt-8.7.3"
     partialResultsDir="build/intermediates/lint_vital_partial_results/release/lintVitalAnalyzeRelease/out"
-    desugaredMethodsFiles="/home/arseniy/.gradle/caches/9.6.0/transforms/6c230715861344ff10fd85cf0042c65e/transformed/D8BackportedDesugaredMethods.txt">
+    desugaredMethodsFiles="/home/arseniy/.gradle/caches/8.14.8/transforms/362f72110d79271f99043586626a9115/transformed/D8BackportedDesugaredMethods.txt">
   <buildFeatures
       namespacing="REQUIRED"/>
   <sourceProviders>
@@ -26,6 +26,6 @@
       applicationId="ru.lessonwidget"
       generatedSourceFolders="build/generated/ksp/release/java:build/generated/ksp/release/kotlin:build/generated/ap_generated_sources/release/out:build/generated/source/buildConfig/release"
       generatedResourceFolders="build/generated/res/resValues/release"
-      desugaredMethodsFiles="/home/arseniy/.gradle/caches/9.6.0/transforms/6c230715861344ff10fd85cf0042c65e/transformed/D8BackportedDesugaredMethods.txt">
+      desugaredMethodsFiles="/home/arseniy/.gradle/caches/8.14.8/transforms/362f72110d79271f99043586626a9115/transformed/D8BackportedDesugaredMethods.txt">
   </artifact>
 </variant>

@@ -1,6 +1,6 @@
 <lint-module
     format="1"
-    dir="/home/arseniy/Documents/LessonWidget/app"
+    dir="/home/arseniy/Documents/Code/LessonWidget/app"
     name=":app"
     type="APP"
     maven="LessonWidget:app:unspecified"

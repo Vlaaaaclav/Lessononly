@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="ru.lessonwidget.ScheduleParserTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-03T15:56:44.654Z" hostname="fedora" time="0.154">
+<testsuite name="ru.lessonwidget.ScheduleParserTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-05T11:23:11.956Z" hostname="fedora" time="0.038">
   <properties/>
-  <testcase name="reportsLessonBeforeDayHeader" classname="ru.lessonwidget.ScheduleParserTest" time="0.065"/>
-  <testcase name="parsesOneDayMessageAndUsesWeekdayLessonTimes" classname="ru.lessonwidget.ScheduleParserTest" time="0.029"/>
-  <testcase name="oneOffNumberedChangesSkipZeroLessonsAndLineup" classname="ru.lessonwidget.ScheduleParserTest" time="0.005"/>
-  <testcase name="dropsExcessLessonsAndRemovesDuplicateZeroLessons" classname="ru.lessonwidget.ScheduleParserTest" time="0.016"/>
+  <testcase name="reportsLessonBeforeDayHeader" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="parsesOneDayMessageAndUsesWeekdayLessonTimes" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="oneOffNumberedChangesSkipZeroLessonsAndLineup" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="dropsExcessLessonsAndRemovesDuplicateZeroLessons" classname="ru.lessonwidget.ScheduleParserTest" time="0.013"/>
   <testcase name="emptyOrGarbageTextGivesNoLessons" classname="ru.lessonwidget.ScheduleParserTest" time="0.0"/>
-  <testcase name="oneDayParserRejectsWrongWeekdayAndDuplicateLessonNumbers" classname="ru.lessonwidget.ScheduleParserTest" time="0.009"/>
+  <testcase name="oneDayParserRejectsWrongWeekdayAndDuplicateLessonNumbers" classname="ru.lessonwidget.ScheduleParserTest" time="0.007"/>
   <testcase name="stripsBomAndWindowsLineEndings" classname="ru.lessonwidget.ScheduleParserTest" time="0.0"/>
-  <testcase name="rejectsInvalidTimes" classname="ru.lessonwidget.ScheduleParserTest" time="0.0"/>
-  <testcase name="acceptsDifferentDashesAndShortDayNames" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="parsesCancelledLessonWithoutInventingSubject" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="rejectsInvalidTimes" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="acceptsDifferentDashesAndShortDayNames" classname="ru.lessonwidget.ScheduleParserTest" time="0.0"/>
   <testcase name="sortsLessonsByStartTime" classname="ru.lessonwidget.ScheduleParserTest" time="0.0"/>
-  <testcase name="defaultScheduleUsesSeparateZeroLessonsAndMondayLineup" classname="ru.lessonwidget.ScheduleParserTest" time="0.004"/>
+  <testcase name="defaultScheduleUsesSeparateZeroLessonsAndMondayLineup" classname="ru.lessonwidget.ScheduleParserTest" time="0.002"/>
+  <testcase name="oneOffChangesResolveExplicitLessonNumbers" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
+  <testcase name="parsesRoomStatusAndExplicitLessonNumber" classname="ru.lessonwidget.ScheduleParserTest" time="0.0"/>
   <testcase name="defaultTextParsesWithoutErrors" classname="ru.lessonwidget.ScheduleParserTest" time="0.002"/>
-  <testcase name="synchronizesSavedTimetableTimesAndPreservesSubjects" classname="ru.lessonwidget.ScheduleParserTest" time="0.003"/>
+  <testcase name="synchronizesSavedTimetableTimesAndPreservesSubjects" classname="ru.lessonwidget.ScheduleParserTest" time="0.002"/>
+  <testcase name="parsesRoomForOneOffChanges" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
   <testcase name="parsesOriginalFormat" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
   <testcase name="reportsUnrecognizedLineWithNumber" classname="ru.lessonwidget.ScheduleParserTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

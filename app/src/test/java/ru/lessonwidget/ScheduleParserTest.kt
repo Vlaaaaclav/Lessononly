@@ -1,6 +1,7 @@
 package ru.lessonwidget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
@@ -98,7 +99,7 @@ class ScheduleParserTest {
     fun defaultTextParsesWithoutErrors() {
         val r = ScheduleParser.parse(Schedule.DEFAULT_TEXT)
         assertTrue(r.errors.toString(), r.errors.isEmpty())
-        assertEquals(36, r.lessonCount)
+        assertEquals(37, r.lessonCount)
     }
 
     @Test
@@ -106,6 +107,7 @@ class ScheduleParserTest {
         val week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
         val monday = week.getValue(DayOfWeek.MONDAY)
         val thursday = week.getValue(DayOfWeek.THURSDAY)
+        val tuesday = week.getValue(DayOfWeek.TUESDAY)
 
         assertEquals(
             listOf(
@@ -124,6 +126,12 @@ class ScheduleParserTest {
         )
         assertEquals(6, monday.count { it.isNumberedLesson })
         assertEquals(6, thursday.count { it.isNumberedLesson })
+        assertEquals(
+            "0. Россия - мои горизонты",
+            tuesday.first().subject,
+        )
+        assertEquals(LocalTime.of(8, 0), tuesday.first().start)
+        assertFalse(tuesday.first().isNumberedLesson)
     }
 
     @Test
@@ -171,8 +179,13 @@ class ScheduleParserTest {
             ),
             monday.map { it.subject to it.start },
         )
-        assertEquals(LocalTime.of(8, 0), tuesday.single().start)
-        assertEquals("Биология", tuesday.single().subject)
+        assertEquals(
+            listOf(
+                "0. Россия - мои горизонты" to LocalTime.of(8, 0),
+                "Биология" to LocalTime.of(8, 45),
+            ),
+            tuesday.take(2).map { it.subject to it.start },
+        )
         assertEquals(
             listOf(
                 "0. Россия - мои горизонты" to LocalTime.of(8, 0),

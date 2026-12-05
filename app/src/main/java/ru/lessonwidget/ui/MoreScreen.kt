@@ -1,12 +1,12 @@
 package ru.lessonwidget.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 
 @Composable
 fun MoreScreen(
@@ -14,39 +14,50 @@ fun MoreScreen(
     onOpenScheduleChanges: () -> Unit,
     onOpenEvents: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
+    LazyColumn(
+        contentPadding = PaddingValues(
+            horizontal = LessonlySpacing.medium,
+            vertical = LessonlySpacing.medium,
+        ),
         verticalArrangement = Arrangement.spacedBy(LessonlySpacing.regular),
     ) {
-        Column {
-            Text("Ещё", style = MaterialTheme.typography.titleLarge)
-            Text(
-                "Инструменты и настройки",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        item {
+            Column {
+                Text("Ещё", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "Инструменты и настройки",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item { SectionHeader("Настройки") }
+        item {
+            SettingsItem(
+                marker = "⚙",
+                title = "Настройки приложения",
+                subtitle = "Внешний вид, виджеты, расписание, уведомления, данные и NetSchool",
+                onClick = onOpenSettings,
             )
         }
 
-        SectionHeader("Настройки")
-        SettingsItem(
-            marker = "⚙",
-            title = "Настройки приложения",
-            subtitle = "Внешний вид, виджеты, расписание, уведомления, данные и NetSchool",
-            onClick = onOpenSettings,
-        )
-
-        SectionHeader("Расписание")
-        SettingsItem(
-            marker = "↻",
-            title = "Изменения расписания",
-            subtitle = "Замены и отмены на отдельные даты",
-            onClick = onOpenScheduleChanges,
-        )
-        SettingsItem(
-            marker = "●",
-            title = "События",
-            subtitle = "Дополнительные занятия и консультации",
-            onClick = onOpenEvents,
-        )
+        item { SectionHeader("Расписание") }
+        item {
+            SettingsItem(
+                marker = "↻",
+                title = "Изменения расписания",
+                subtitle = "Замены и отмены на отдельные даты",
+                onClick = onOpenScheduleChanges,
+            )
+        }
+        item {
+            SettingsItem(
+                marker = "●",
+                title = "События",
+                subtitle = "Дополнительные занятия и консультации",
+                onClick = onOpenEvents,
+            )
+        }
     }
 }

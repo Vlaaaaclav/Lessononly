@@ -20,18 +20,18 @@ class ScheduleTest {
     @Test
     fun beforeFirstLesson_showsFirstLessonToday() {
         val st = planner.compute(at(1, 7, 30))
-        assertEquals("Биология", st.primary?.subject)
+        assertEquals("0. Россия - мои горизонты", st.primary?.subject)
         assertFalse(st.primaryIsCurrent)
         assertEquals("Сегодня", st.dayLabel)
-        assertEquals(listOf("Физика", "Труд"), st.later.map { it.subject })
+        assertEquals(listOf("Биология", "Физика"), st.later.map { it.subject })
     }
 
     @Test
     fun duringLesson_showsCurrent() {
         val st = planner.compute(at(1, 8, 20))
-        assertEquals("Биология", st.primary?.subject)
+        assertEquals("0. Россия - мои горизонты", st.primary?.subject)
         assertTrue(st.primaryIsCurrent)
-        assertEquals(20L, st.remainingMinutes)
+        assertEquals(10L, st.remainingMinutes)
     }
 
     @Test
@@ -51,15 +51,15 @@ class ScheduleTest {
     @Test
     fun lessonStartBoundaryIsInclusive_endIsExclusive() {
         assertTrue(planner.compute(at(1, 8, 0)).primaryIsCurrent)
-        val atEnd = planner.compute(at(1, 8, 40))
+        val atEnd = planner.compute(at(1, 8, 30))
         assertFalse(atEnd.primaryIsCurrent)
-        assertEquals("Физика", atEnd.primary?.subject)
+        assertEquals("Биология", atEnd.primary?.subject)
     }
 
     @Test
     fun duringBreak_showsNextLesson() {
-        val st = planner.compute(at(1, 8, 45))
-        assertEquals("Физика", st.primary?.subject)
+        val st = planner.compute(at(1, 8, 35))
+        assertEquals("Биология", st.primary?.subject)
         assertFalse(st.primaryIsCurrent)
         assertTrue(st.isBreak)
         assertFalse(st.isLunchBreak)
@@ -69,7 +69,7 @@ class ScheduleTest {
 
     @Test
     fun lunchBreakIsAfterFourthLessonOnTuesday() {
-        val state = planner.compute(at(8, 11, 40))
+        val state = planner.compute(at(8, 12, 20))
 
         assertTrue(state.isBreak)
         assertTrue(state.isLunchBreak)
@@ -171,12 +171,12 @@ class ScheduleTest {
     fun nextRefresh_isNextBoundary() {
         assertEquals(at(1, 8, 0), planner.nextRefresh(at(1, 7, 0)))
         assertEquals(at(1, 8, 1), planner.nextRefresh(at(1, 8, 0)))
-        assertEquals(at(1, 8, 41), planner.nextRefresh(at(1, 8, 40)))
+        assertEquals(at(1, 8, 31), planner.nextRefresh(at(1, 8, 30)))
     }
 
     @Test
     fun nextRefresh_doesNotScheduleMinuteUpdatesDuringBreak() {
-        assertEquals(at(1, 8, 55), planner.nextRefresh(at(1, 8, 45)))
+        assertEquals(at(1, 8, 45), planner.nextRefresh(at(1, 8, 35)))
     }
 
     @Test
@@ -238,6 +238,10 @@ class ScheduleTest {
     @Test
     fun oneTimeEvent_appearsOnlyOnItsDate() {
         val p = withEvents(oneTime("Консультация", 1, LocalTime.of(15, 0), LocalTime.of(15, 40)))
+        assertEquals(
+            listOf("★ Консультация"),
+            p.lessonsOn(LocalDate.of(2026, 12, 1)).filter { it.isEvent }.map { it.displayName },
+        )
         val tuesday = p.compute(at(1, 14, 30))
         assertEquals("★ Консультация", tuesday.primary?.displayName)
         assertEquals("Сегодня", tuesday.dayLabel)
@@ -367,7 +371,7 @@ class ScheduleTest {
     fun eventsAreSortedAmongLessons() {
         val p = withEvents(oneTime("Ранний", 1, LocalTime.of(8, 45), LocalTime.of(8, 50)))
         val names = p.lessonsOn(LocalDate.of(2026, 12, 1)).map { it.subject }
-        assertEquals(listOf("Биология", "Ранний", "Физика"), names.take(3))
+        assertEquals(listOf("0. Россия - мои горизонты", "Биология", "Ранний"), names.take(3))
     }
 
     @Test
@@ -494,7 +498,7 @@ class ScheduleTest {
     fun conflictValidatorUsesHalfOpenIntervalsAndWeeklyOccurrences() {
         val week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
         val overlap = weekly("Консультация", DayOfWeek.TUESDAY, LocalTime.of(8, 20), LocalTime.of(8, 30))
-        val adjacent = weekly("Консультация", DayOfWeek.TUESDAY, LocalTime.of(8, 40), LocalTime.of(8, 50))
+        val adjacent = weekly("Консультация", DayOfWeek.TUESDAY, LocalTime.of(8, 30), LocalTime.of(8, 40))
 
         assertTrue(ScheduleConflictValidator.findConflicts(week, listOf(overlap), emptyList()).isNotEmpty())
         assertTrue(ScheduleConflictValidator.findConflicts(week, listOf(adjacent), emptyList()).isEmpty())
@@ -526,7 +530,7 @@ class ScheduleTest {
     @Test
     fun conflictValidatorAppliesOneDayChangesBeforeCheckingEvents() {
         val week = ScheduleParser.parse(Schedule.DEFAULT_TEXT).week
-        val date = LocalDate.of(2026, 2, 3)
+        val date = LocalDate.of(2026, 2, 4)
         val event = CustomEvent(
             "one-off",
             "Консультация",

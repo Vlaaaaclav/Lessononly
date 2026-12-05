@@ -618,6 +618,7 @@ class LessonWidgetProvider : AppWidgetProvider() {
 
             val launchIntent = Intent(context, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_CLASS_ID, classId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val launchPendingIntent = PendingIntent.getActivity(
                 context,
                 appWidgetId,
@@ -625,9 +626,12 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_root, launchPendingIntent)
-            val dayIntent = Intent(context, DayScheduleActivity::class.java)
-                .putExtra(DayScheduleActivity.EXTRA_DATE, (lessonDate ?: now.toLocalDate()).toString())
-                .putExtra(DayScheduleActivity.EXTRA_CLASS_ID, classId)
+            val dayIntent = Intent(context, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_SECTION, MainSection.SCHEDULE.ordinal)
+                .putExtra(MainActivity.EXTRA_DESTINATION, MainActivity.DESTINATION_DAY_SCHEDULE)
+                .putExtra(MainActivity.EXTRA_DATE, (lessonDate ?: now.toLocalDate()).toString())
+                .putExtra(MainActivity.EXTRA_CLASS_ID, classId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val dayPendingIntent = PendingIntent.getActivity(
                 context,
                 appWidgetId + 10_000,
@@ -635,8 +639,12 @@ class LessonWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_content, dayPendingIntent)
-            val todayIntent = Intent(context, DayScheduleActivity::class.java)
-                .putExtra(DayScheduleActivity.EXTRA_DATE, now.toLocalDate().toString())
+            val todayIntent = Intent(context, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_SECTION, MainSection.SCHEDULE.ordinal)
+                .putExtra(MainActivity.EXTRA_DESTINATION, MainActivity.DESTINATION_DAY_SCHEDULE)
+                .putExtra(MainActivity.EXTRA_DATE, now.toLocalDate().toString())
+                .putExtra(MainActivity.EXTRA_CLASS_ID, Store.selectedClassId(context))
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val todayPendingIntent = PendingIntent.getActivity(
                 context,
                 appWidgetId + 30_000,
