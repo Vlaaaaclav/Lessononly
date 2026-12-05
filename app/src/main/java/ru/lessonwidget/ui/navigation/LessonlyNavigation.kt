@@ -51,6 +51,7 @@ import ru.lessonwidget.NetSchoolLoginActivity
 import ru.lessonwidget.NotificationsViewModel
 import ru.lessonwidget.ScheduleCopyViewModel
 import ru.lessonwidget.ScheduleEditViewModel
+import ru.lessonwidget.ScheduleOcr
 import ru.lessonwidget.ScheduleProfilesViewModel
 import ru.lessonwidget.SettingsViewModel
 import ru.lessonwidget.Store
@@ -198,11 +199,28 @@ fun LessonlyNavigation(
                             }
                         }
                     }
+                    val imagePicker = rememberLauncherForActivityResult(
+                        ActivityResultContracts.GetContent(),
+                    ) { uri: Uri? ->
+                        if (uri != null) {
+                            scope.launch {
+                                try {
+                                    val text = withContext(Dispatchers.IO) {
+                                        ScheduleOcr.recognize(context, uri)
+                                    }
+                                    viewModel.loadText(text)
+                                } catch (error: Exception) {
+                                    viewModel.setError(error.message ?: "Не удалось распознать фото.")
+                                }
+                            }
+                        }
+                    }
                     ScheduleEditScreen(
                         state = state,
                         viewModel = viewModel,
                         onBack = { navController.popBackStack() },
                         onPickFile = { filePicker.launch("text/*") },
+                        onPickImage = { imagePicker.launch("image/*") },
                     )
                 }
                 composable(LessonlyRoutes.SCHEDULE_COPY) {
@@ -454,10 +472,7 @@ private fun SettingsRoute(
 
     val lessonlyExport = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
-    ) { uri -> uri?.let { viewModel.exportBackup(it, lessonly = true) } }
-    val jsonExport = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json"),
-    ) { uri -> uri?.let { viewModel.exportBackup(it, lessonly = false) } }
+    ) { uri -> uri?.let(viewModel::exportBackup) }
     val backupImport = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::previewBackup) }
@@ -506,10 +521,7 @@ private fun SettingsRoute(
                 viewModel.saveNotifications()
             }
         },
-        onExport = { lessonly ->
-            if (lessonly) lessonlyExport.launch("lessonly-backup.lessonly")
-            else jsonExport.launch("lessonwidget-backup.json")
-        },
+        onExport = { lessonlyExport.launch("lessonly-backup.lessonly") },
         onImport = {
             backupImport.launch(
                 arrayOf(

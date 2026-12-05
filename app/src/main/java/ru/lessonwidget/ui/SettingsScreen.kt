@@ -96,7 +96,7 @@ fun SettingsScreen(
     onChooseWidget: (Int) -> Unit,
     onSaveSchedule: () -> Unit,
     onSaveNotifications: () -> Unit,
-    onExport: (lessonly: Boolean) -> Unit,
+    onExport: () -> Unit,
     onImport: () -> Unit,
     onUndo: () -> Unit,
     onConfirmImport: () -> Unit,
@@ -115,7 +115,6 @@ fun SettingsScreen(
     }
 
     var showExportOptions by rememberSaveable { mutableStateOf(false) }
-    var showJsonWarning by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -232,43 +231,12 @@ fun SettingsScreen(
                     "Полный бинарный архив",
                     onClick = {
                         showExportOptions = false
-                        onExport(true)
-                    },
-                )
-                SettingsItem(
-                    "{ }",
-                    "Совместимый JSON (.json)",
-                    "Без изображений фона виджетов и бинарных расширений",
-                    onClick = {
-                        showExportOptions = false
-                        showJsonWarning = true
+                        onExport()
                     },
                 )
                 Spacer(Modifier.height(LessonlySpacing.medium))
             }
         }
-    }
-
-    if (showJsonWarning) {
-        LessonlyAlertDialog(
-            onDismissRequest = { showJsonWarning = false },
-            title = { Text("Экспорт в старый формат") },
-            text = {
-                Text(
-                    "JSON совместим со старыми версиями Lessonly, но не сохраняет изображения " +
-                        "фона виджетов и бинарные расширения нового формата.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showJsonWarning = false
-                    onExport(false)
-                }) { Text("Экспортировать JSON") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showJsonWarning = false }) { Text("Отмена") }
-            },
-        )
     }
 
     state.importPreview?.let { preview ->
@@ -560,7 +528,7 @@ private fun DataSettings(
 ) {
     SectionHeader("Данные и резервные копии")
     SettingsGroup {
-        SettingsActionRow("⇧", "Экспортировать в файл", "Lessonly или совместимый JSON", onExportClick)
+        SettingsActionRow("⇧", "Экспортировать в файл", "Полная резервная копия .lessonly", onExportClick)
         SettingsDivider()
         SettingsActionRow("⇩", "Импортировать из файла", "Восстановить данные из копии", onImport)
         SettingsDivider()
