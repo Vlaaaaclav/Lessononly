@@ -144,7 +144,6 @@ jobs:
           set -euo pipefail
           gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
             -f tag_name="$RELEASE_TAG" \
-            -f target_commitish="$RELEASE_TAG" \
             --jq .body > "$RUNNER_TEMP/generated-release-notes.md"
 
           badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk)
