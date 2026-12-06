@@ -2,11 +2,16 @@ package ru.lessonwidget.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
@@ -37,6 +42,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import java.time.LocalTime
+import java.time.DayOfWeek
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun ScheduleScreen(
@@ -64,7 +75,9 @@ fun ScheduleScreen(
     val weekStart = selectedDate.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
     val monthLabel = selectedDate.format(DateTimeFormatter.ofPattern("LLLL yyyy", russian))
         .replaceFirstChar { it.titlecase(russian) }
-    val fullDate = selectedDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", russian))
+    val dayName = selectedDate.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, russian)
+        .replaceFirstChar { it.titlecase(russian) }
+    val fullDate = selectedDate.format(DateTimeFormatter.ofPattern("d MMMM", russian))
         .replaceFirstChar { it.titlecase(russian) }
     val classId = state.schoolClass?.id.orEmpty()
     val numberedCount = state.lessons.count {
@@ -73,49 +86,82 @@ fun ScheduleScreen(
 
     LazyColumn(
         modifier = modifier,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = LessonlySpacing.medium,
-            vertical = LessonlySpacing.medium,
+        contentPadding = PaddingValues(
+            start = LessonlySpacing.medium,
+            top = LessonlySpacing.small,
+            end = LessonlySpacing.medium,
+            bottom = 96.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(LessonlySpacing.regular),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Расписание", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "Выбери день и посмотри занятия",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 2.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        dayName,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    )
+                    Text(
+                        "$fullDate · Класс ${state.schoolClass?.name ?: "…"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = onOpenClassPicker) {
+                    Text("Класс", style = MaterialTheme.typography.bodySmall)
+                }
             }
-        }
-
-        item {
-            ScreenActionCard(
-                marker = "▦",
-                title = "Класс ${state.schoolClass?.name ?: "…"}",
-                subtitle = "Нажми, чтобы выбрать другой класс",
-                onClick = onOpenClassPicker,
-            )
         }
 
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 IconButton(
                     onClick = viewModel::showPreviousDay,
-                    modifier = Modifier.semantics { contentDescription = "Предыдущий день" },
+                    modifier = Modifier
+                        .size(36.dp)
+                        .semantics { contentDescription = "Предыдущий день" },
                 ) {
                     CenteredGlyph("‹")
                 }
-                Text(monthLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = viewModel::showToday) { Text("Сегодня") }
+                Text(
+                    monthLabel,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
+                if (selectedDate != LocalDate.now()) {
+                    TextButton(
+                        onClick = viewModel::showToday,
+                        modifier = Modifier.height(36.dp),
+                    ) {
+                        Text("Сегодня", style = MaterialTheme.typography.bodySmall)
+                    }
+                } else {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    ) {
+                        Text(
+                            "Сегодня",
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 IconButton(
                     onClick = viewModel::showNextDay,
-                    modifier = Modifier.semantics { contentDescription = "Следующий день" },
+                    modifier = Modifier
+                        .size(36.dp)
+                        .semantics { contentDescription = "Следующий день" },
                 ) {
                     CenteredGlyph("›")
                 }
@@ -143,7 +189,7 @@ fun ScheduleScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 7.dp),
+                                .padding(vertical = 5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
@@ -181,7 +227,7 @@ fun ScheduleScreen(
 
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(fullDate, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text("Занятия", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
                 Text(
                     "${numberedCount} ${lessonCountNoun(numberedCount)}",
                     style = MaterialTheme.typography.bodySmall,
@@ -198,94 +244,194 @@ fun ScheduleScreen(
                 )
             }
         } else {
-            itemsIndexed(state.lessons, key = { index, lesson -> "${lesson.id}-$index" }) { _, lesson ->
-                val isCurrent = selectedDate == state.now.toLocalDate() &&
-                    lesson.status != LessonStatus.CANCELLED &&
-                    state.now.toLocalTime() >= lesson.start && state.now.toLocalTime() < lesson.end
-                ScheduleLessonRow(lesson, isCurrent)
+            val entries = buildScheduleEntries(state.lessons, selectedDate)
+            itemsIndexed(entries, key = { index, entry -> "${entry.key}-$index" }) { _, entry ->
+                if (entry.isBreak) {
+                    ScheduleBreakRow(entry)
+                } else {
+                    val isCurrent = selectedDate == state.now.toLocalDate() &&
+                        entry.status != LessonStatus.CANCELLED &&
+                        state.now.toLocalTime() >= entry.start && state.now.toLocalTime() < entry.end
+                    ScheduleLessonRow(entry.lesson!!, isCurrent, entry.remainingMinutes(state.now.toLocalTime()))
+                }
             }
         }
 
         item {
-            Text("Управление расписанием", style = MaterialTheme.typography.titleMedium)
-        }
-        item {
-            ScreenActionCard(
-                marker = "◷",
-                title = "Звонки и предметы",
-                subtitle = "Профили, уроки и предметы по дням",
-                onClick = { if (classId.isNotBlank()) onOpenProfileBellEditor(classId) },
-            )
-        }
-        item {
-            ScreenActionCard(
-                marker = "↻",
-                title = "Изменить расписание",
-                subtitle = "Шаблон и разовые изменения",
-                onClick = { if (classId.isNotBlank()) onOpenWeeklyEditor(classId) },
-            )
-        }
-        item {
-            ScreenActionCard(
-                marker = "⇄",
-                title = "Копировать между классами",
-                subtitle = "Создать независимую копию недельного расписания",
-                onClick = onCopyWeeklySchedule,
-            )
-        }
-        item {
-            ScreenActionCard(
-                marker = "＋",
-                title = "Разовые изменения",
-                subtitle = "Замены и отмены на выбранную дату",
-                onClick = { if (classId.isNotBlank()) onOpenDailyOverrides(classId, selectedDate) },
-            )
-        }
-        item {
-            ScreenActionCard(
-                marker = "▦",
-                title = "Подробно за день",
-                subtitle = "Перерывы и изменения расписания",
-                onClick = { if (classId.isNotBlank()) onOpenDayDetail(classId, selectedDate) },
-            )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = { if (classId.isNotBlank()) onOpenDailyOverrides(classId, selectedDate) }) {
+                            Text("✎  Разовое расписание", style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = { if (classId.isNotBlank()) onOpenDayDetail(classId, selectedDate) }) {
+                            Text("Подробнее", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = { if (classId.isNotBlank()) onOpenWeeklyEditor(classId) }) {
+                            Text("Неделя", style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = { if (classId.isNotBlank()) onOpenProfileBellEditor(classId) }) {
+                            Text("Звонки", style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = onCopyWeeklySchedule) {
+                            Text("Копировать", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
+private data class ScheduleEntry(
+    val start: LocalTime,
+    val end: LocalTime,
+    val title: String,
+    val isBreak: Boolean = false,
+    val lesson: Lesson? = null,
+    val status: LessonStatus = LessonStatus.SCHEDULED,
+) {
+    val key: String get() = if (lesson != null) lesson.id else "$title-$start"
+
+    fun remainingMinutes(now: LocalTime): Long? =
+        if (!isBreak && lesson != null && now >= start && now < end) {
+            java.time.Duration.between(now, end).toMinutes().coerceAtLeast(0)
+        } else null
+}
+
+private fun buildScheduleEntries(lessons: List<Lesson>, date: LocalDate): List<ScheduleEntry> {
+    val sorted = lessons.sortedBy { it.start }
+    val result = mutableListOf<ScheduleEntry>()
+    var previousEnd: LocalTime? = null
+    var numberedPassed = 0
+    var lastNumberedEnd: LocalTime? = null
+    val lunchAfter = if (date.dayOfWeek == DayOfWeek.MONDAY || date.dayOfWeek == DayOfWeek.THURSDAY) 3 else 4
+
+    sorted.forEach { lesson ->
+        previousEnd?.takeIf { it.isBefore(lesson.start) }?.let { breakEnd ->
+            val isLunch = numberedPassed == lunchAfter && lastNumberedEnd == breakEnd
+            result += ScheduleEntry(
+                start = breakEnd,
+                end = lesson.start,
+                title = if (isLunch) "Столовая · перемена" else "Перемена",
+                isBreak = true,
+            )
+        }
+        result += ScheduleEntry(
+            start = lesson.start,
+            end = lesson.end,
+            title = lesson.displayName.removePrefix("★ "),
+            lesson = lesson,
+            status = lesson.status,
+        )
+        if (lesson.isNumberedLesson && lesson.status != LessonStatus.CANCELLED) {
+            numberedPassed++
+            lastNumberedEnd = lesson.end
+        }
+        previousEnd = maxOf(previousEnd ?: lesson.end, lesson.end)
+    }
+    return result
+}
+
 @Composable
-private fun ScheduleLessonRow(lesson: Lesson, isCurrent: Boolean) {
+private fun ScheduleBreakRow(entry: ScheduleEntry) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            entry.start.toString().removeSuffix(":00"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(48.dp),
+        )
+        Box(
+            modifier = Modifier
+                .width(28.dp)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            entry.title,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            entry.end.toString().removeSuffix(":00"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ScheduleLessonRow(lesson: Lesson, isCurrent: Boolean, remainingMinutes: Long? = null) {
+    val cancelled = lesson.status == LessonStatus.CANCELLED
+    val event = lesson.isEvent
+    val nonNumbered = !lesson.isNumberedLesson
+    val accent = if (isCurrent) MaterialTheme.colorScheme.primary
+        else if (cancelled) MaterialTheme.colorScheme.error
+        else MaterialTheme.colorScheme.outline
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (isCurrent) MaterialTheme.colorScheme.primaryContainer
+            containerColor = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+            else if (cancelled) MaterialTheme.colorScheme.error.copy(alpha = 0.06f)
+            else if (event || nonNumbered) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f)
             else MaterialTheme.colorScheme.surface,
         ),
         border = BorderStroke(
-            if (isCurrent) 2.dp else 1.dp,
-            if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+            if (isCurrent) 1.dp else 0.5.dp,
+            accent.copy(alpha = if (isCurrent) 0.72f else 0.42f),
         ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Surface(
-                modifier = Modifier.size(30.dp),
-                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.size(28.dp),
+                shape = CircleShape,
                 color = if (isCurrent) MaterialTheme.colorScheme.primary
+                else if (cancelled) MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
                 else MaterialTheme.colorScheme.surfaceVariant,
             ) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                Box(contentAlignment = Alignment.Center) {
                     Text(
-                        lesson.lessonNumber?.toString() ?: if (lesson.isEvent) "•" else "—",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        lesson.lessonNumber?.toString()
+                            ?: if (lesson.isEvent || nonNumbered) "•" else "—",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = if (isCurrent) MaterialTheme.colorScheme.onPrimary
+                        else if (cancelled) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
-            SubjectIcon(lesson.displayName.removePrefix("★ "), size = 20.dp)
+            SubjectIcon(
+                lesson.displayName.removePrefix("★ "),
+                size = 22.dp,
+                tint = if (cancelled) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.onSurface,
+            )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     lesson.displayName.removePrefix("★ "),
@@ -294,6 +440,8 @@ private fun ScheduleLessonRow(lesson: Lesson, isCurrent: Boolean) {
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                     ),
+                    color = if (cancelled) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     lesson.timeRange,
@@ -318,11 +466,20 @@ private fun ScheduleLessonRow(lesson: Lesson, isCurrent: Boolean) {
                 }
             }
             if (isCurrent) {
-                Text(
-                    "Сейчас",
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        "Сейчас",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    remainingMinutes?.let {
+                        Text(
+                            "ещё ${it} мин",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
     }

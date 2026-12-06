@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +78,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.lessonwidget.update.UpdateCheckState
 import ru.lessonwidget.update.UpdateViewModel
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun LessonlyNavigation(
@@ -85,10 +89,11 @@ fun LessonlyNavigation(
     updateViewModel: UpdateViewModel,
 ) {
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    val hazeState = rememberHazeState()
     Scaffold(
         bottomBar = {
             Column {
-                LessonlyBottomNavigation(navController)
+                LessonlyBottomNavigation(navController, hazeState)
                 UpdateActionBar(
                     state = updateState,
                     onDownload = updateViewModel::download,
@@ -100,7 +105,9 @@ fun LessonlyNavigation(
         NavHost(
             navController = navController,
             startDestination = startGraph,
-            modifier = Modifier.padding(contentPadding),
+            modifier = Modifier
+                .padding(contentPadding)
+                .hazeSource(hazeState),
         ) {
             navigation(
                 startDestination = LessonlyRoutes.HOME,

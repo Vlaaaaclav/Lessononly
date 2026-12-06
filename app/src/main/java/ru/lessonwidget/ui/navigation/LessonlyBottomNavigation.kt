@@ -19,6 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -38,7 +43,7 @@ private val mainTabs = listOf(
 )
 
 @Composable
-fun LessonlyBottomNavigation(navController: NavHostController) {
+fun LessonlyBottomNavigation(navController: NavHostController, hazeState: HazeState) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
@@ -48,11 +53,20 @@ fun LessonlyBottomNavigation(navController: NavHostController) {
             .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Surface(
+            modifier = Modifier.hazeEffect(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = Color.Transparent,
+                    tint = HazeDefaults.tint(MaterialTheme.colorScheme.surface.copy(alpha = 0.58f)),
+                    blurRadius = 18.dp,
+                    noiseFactor = 0f,
+                ),
+            ),
             shape = RoundedCornerShape(22.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
-            tonalElevation = 8.dp,
-            shadowElevation = 8.dp,
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.38f)),
+            tonalElevation = 0.dp,
+            shadowElevation = 4.dp,
         ) {
             NavigationBar(
                 modifier = Modifier.height(64.dp),
