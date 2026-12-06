@@ -104,6 +104,32 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
+      name="androidx.glance:glance:1.1.1@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/6c95adb459438b2fc6a91f6fd6eb5193/transformed/glance-1.1.1/jars/classes.jar"
+      resolved="androidx.glance:glance:1.1.1"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/6c95adb459438b2fc6a91f6fd6eb5193/transformed/glance-1.1.1"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.glance:glance-appwidget:1.1.1@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/jars/classes.jar"
+      resolved="androidx.glance:glance-appwidget:1.1.1"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
       name="androidx.compose.material3:material3-android:1.3.1@aar"
       jars="/home/arseniy/.gradle/caches/8.14.8/transforms/099f1b613c70d4f3ed92641b60385e61/transformed/material3-release/jars/classes.jar"
       resolved="androidx.compose.material3:material3-android:1.3.1"
@@ -117,10 +143,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.foundation:foundation-layout-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/d5904b70eb021770396928a251ac1f43/transformed/foundation-layout-release/jars/classes.jar"
-      resolved="androidx.compose.foundation:foundation-layout-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/d5904b70eb021770396928a251ac1f43/transformed/foundation-layout-release"
+      name="androidx.compose.foundation:foundation-layout-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/8c64a987327e25c8f54dcfc2b319bb04/transformed/foundation-layout-release/jars/classes.jar"
+      resolved="androidx.compose.foundation:foundation-layout-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/8c64a987327e25c8f54dcfc2b319bb04/transformed/foundation-layout-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -143,10 +169,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.foundation:foundation-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/19936b851a6a00033245a178e3b4456e/transformed/foundation-release/jars/classes.jar"
-      resolved="androidx.compose.foundation:foundation-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/19936b851a6a00033245a178e3b4456e/transformed/foundation-release"
+      name="androidx.compose.foundation:foundation-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/5e4ee95361e8467a9ae5fe0744fe400f/transformed/foundation-release/jars/classes.jar"
+      resolved="androidx.compose.foundation:foundation-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/5e4ee95361e8467a9ae5fe0744fe400f/transformed/foundation-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -156,10 +182,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.animation:animation-core-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/9e4b3a8c177da9d9785dbb96152bbb79/transformed/animation-core-release/jars/classes.jar"
-      resolved="androidx.compose.animation:animation-core-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/9e4b3a8c177da9d9785dbb96152bbb79/transformed/animation-core-release"
+      name="androidx.compose.animation:animation-core-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/b4825cb1d9713d78ec817c70e043b6e4/transformed/animation-core-release/jars/classes.jar"
+      resolved="androidx.compose.animation:animation-core-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/b4825cb1d9713d78ec817c70e043b6e4/transformed/animation-core-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -169,10 +195,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.animation:animation-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/153b5ff49ae2934728e0dbbf58d852d8/transformed/animation-release/jars/classes.jar"
-      resolved="androidx.compose.animation:animation-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/153b5ff49ae2934728e0dbbf58d852d8/transformed/animation-release"
+      name="androidx.compose.animation:animation-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/517976e610df6d25bb8ea2d3bda31ca8/transformed/animation/jars/classes.jar"
+      resolved="androidx.compose.animation:animation-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/517976e610df6d25bb8ea2d3bda31ca8/transformed/animation"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -182,10 +208,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-util-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/ba038b60d317c4b903a73ad59cc28ee5/transformed/ui-util-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-util-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/ba038b60d317c4b903a73ad59cc28ee5/transformed/ui-util-release"
+      name="dev.chrisbanes.haze:haze-android:1.6.10@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/b94314a9f00ea94d0f3d350a07437606/transformed/haze-release/jars/classes.jar"
+      resolved="dev.chrisbanes.haze:haze-android:1.6.10"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/b94314a9f00ea94d0f3d350a07437606/transformed/haze-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -195,10 +221,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-unit-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/cdfdd15877e3d058826f5b013625975d/transformed/ui-unit-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-unit-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/cdfdd15877e3d058826f5b013625975d/transformed/ui-unit-release"
+      name="androidx.compose.ui:ui-util-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/a3d4aede43d8a3ba18cdb8dfbaf90c30/transformed/ui-util-release/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-util-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/a3d4aede43d8a3ba18cdb8dfbaf90c30/transformed/ui-util-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -208,10 +234,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-text-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/a1c2fc30d4b0ea2c8af61cfbc7b36004/transformed/ui-text-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-text-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/a1c2fc30d4b0ea2c8af61cfbc7b36004/transformed/ui-text-release"
+      name="androidx.compose.ui:ui-text-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/9fd1a8ee445678b2f6202bfebf8a6d07/transformed/ui-text-release/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-text-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/9fd1a8ee445678b2f6202bfebf8a6d07/transformed/ui-text-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -221,10 +247,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-graphics-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/cc141eb0111e13f99aeec0c0f29fbd94/transformed/ui-graphics-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-graphics-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/cc141eb0111e13f99aeec0c0f29fbd94/transformed/ui-graphics-release"
+      name="androidx.compose.ui:ui-geometry-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/d346548a52e6e5ccb52aff5c03a403b4/transformed/ui-geometry/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-geometry-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/d346548a52e6e5ccb52aff5c03a403b4/transformed/ui-geometry"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -234,10 +260,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-geometry-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/20085bff4675badb17f798f5e262b164/transformed/ui-geometry-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-geometry-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/20085bff4675badb17f798f5e262b164/transformed/ui-geometry-release"
+      name="androidx.compose.ui:ui-unit-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/8cd0e621c1fd2881a64993a7463c4b1b/transformed/ui-unit-release/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-unit-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/8cd0e621c1fd2881a64993a7463c4b1b/transformed/ui-unit-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -247,10 +273,23 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-tooling-preview-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/84d04b67b741e66fa61fbf4ea692ac79/transformed/ui-tooling-preview-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-tooling-preview-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/84d04b67b741e66fa61fbf4ea692ac79/transformed/ui-tooling-preview-release"
+      name="androidx.compose.ui:ui-graphics-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/9f61488fc5bc7fb85c384cb040f34cba/transformed/ui-graphics-release/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-graphics-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/9f61488fc5bc7fb85c384cb040f34cba/transformed/ui-graphics-release"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.compose.ui:ui-tooling-preview-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/3999b5dee230b4765e6025c2b6320952/transformed/ui-tooling-preview/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-tooling-preview-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/3999b5dee230b4765e6025c2b6320952/transformed/ui-tooling-preview"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -407,10 +446,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.ui:ui-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/3a1aa1d54fead49aab47f66e748f97d9/transformed/ui-release/jars/classes.jar"
-      resolved="androidx.compose.ui:ui-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/3a1aa1d54fead49aab47f66e748f97d9/transformed/ui-release"
+      name="androidx.compose.ui:ui-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/0aa3aa0220dfa96068625a1167133d15/transformed/ui-release/jars/classes.jar"
+      resolved="androidx.compose.ui:ui-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/0aa3aa0220dfa96068625a1167133d15/transformed/ui-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -472,14 +511,14 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.room:room-common:2.6.1@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.room/room-common/2.6.1/ff1b9580850a9b7eef56554e356628d225785265/room-common-2.6.1.jar"
-      resolved="androidx.room:room-common:2.6.1"/>
+      name="androidx.room:room-common-jvm:2.8.5@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.room/room-common-jvm/2.8.5/3aeefef6615720bec8c860dd0786b48552ef3300/room-common-jvm-2.8.5.jar"
+      resolved="androidx.room:room-common-jvm:2.8.5"/>
   <library
-      name="androidx.room:room-runtime:2.6.1@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/64ed0b1117d89b279f104c0cb700a60e/transformed/room-runtime-2.6.1/jars/classes.jar"
-      resolved="androidx.room:room-runtime:2.6.1"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/64ed0b1117d89b279f104c0cb700a60e/transformed/room-runtime-2.6.1"
+      name="androidx.room:room-runtime-android:2.8.5@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/jars/classes.jar"
+      resolved="androidx.room:room-runtime-android:2.8.5"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -489,10 +528,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.room:room-ktx:2.6.1@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/b21fb589d3668b73f7a30df46ce1d8ce/transformed/room-ktx-2.6.1/jars/classes.jar"
-      resolved="androidx.room:room-ktx:2.6.1"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/b21fb589d3668b73f7a30df46ce1d8ce/transformed/room-ktx-2.6.1"
+      name="androidx.room:room-ktx:2.8.5@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/27affdbd9278e7d2d0fa2b7774f38839/transformed/room-ktx-2.8.5/jars/classes.jar"
+      resolved="androidx.room:room-ktx:2.8.5"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/27affdbd9278e7d2d0fa2b7774f38839/transformed/room-ktx-2.8.5"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -506,10 +545,10 @@
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.datastore/datastore-core-okio-jvm/1.1.1/cba5887aaa9316d650b3ebc667243ed3a05f4407/datastore-core-okio-jvm-1.1.1.jar"
       resolved="androidx.datastore:datastore-core-okio-jvm:1.1.1"/>
   <library
-      name="androidx.datastore:datastore-core-android:1.1.1@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/c2eca1f3d2869ea7d1e07b1b97497a77/transformed/datastore-core-release/jars/classes.jar"
-      resolved="androidx.datastore:datastore-core-android:1.1.1"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/c2eca1f3d2869ea7d1e07b1b97497a77/transformed/datastore-core-release"
+      name="androidx.datastore:datastore-android:1.1.1@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/ca2a83c97557050397fe8efb810e2ad0/transformed/datastore-release/jars/classes.jar"
+      resolved="androidx.datastore:datastore-android:1.1.1"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/ca2a83c97557050397fe8efb810e2ad0/transformed/datastore-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -523,10 +562,10 @@
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.datastore/datastore-preferences-core-jvm/1.1.1/e562d4a944240c0e67317f0b862da24aca3aabc/datastore-preferences-core-jvm-1.1.1.jar"
       resolved="androidx.datastore:datastore-preferences-core-jvm:1.1.1"/>
   <library
-      name="androidx.datastore:datastore-android:1.1.1@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/ca2a83c97557050397fe8efb810e2ad0/transformed/datastore-release/jars/classes.jar"
-      resolved="androidx.datastore:datastore-android:1.1.1"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/ca2a83c97557050397fe8efb810e2ad0/transformed/datastore-release"
+      name="androidx.datastore:datastore-core-android:1.1.1@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/c2eca1f3d2869ea7d1e07b1b97497a77/transformed/datastore-core-release/jars/classes.jar"
+      resolved="androidx.datastore:datastore-core-android:1.1.1"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/c2eca1f3d2869ea7d1e07b1b97497a77/transformed/datastore-core-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -549,10 +588,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.runtime:runtime-saveable-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/b185295e730520aa66a69b85be8e278c/transformed/runtime-saveable-release/jars/classes.jar"
-      resolved="androidx.compose.runtime:runtime-saveable-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/b185295e730520aa66a69b85be8e278c/transformed/runtime-saveable-release"
+      name="androidx.compose.runtime:runtime-saveable-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/13423e99fa9ee8f81c46fb8ed9c445e8/transformed/runtime-saveable-release/jars/classes.jar"
+      resolved="androidx.compose.runtime:runtime-saveable-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/13423e99fa9ee8f81c46fb8ed9c445e8/transformed/runtime-saveable-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -562,10 +601,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.compose.runtime:runtime-android:1.7.6@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/d3a9766c211ce807f7b991075e70d829/transformed/runtime-release/jars/classes.jar"
-      resolved="androidx.compose.runtime:runtime-android:1.7.6"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/d3a9766c211ce807f7b991075e70d829/transformed/runtime-release"
+      name="androidx.compose.runtime:runtime-android:1.8.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/a54a3ad887260a21a3080906991224f1/transformed/runtime-release/jars/classes.jar"
+      resolved="androidx.compose.runtime:runtime-android:1.8.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/a54a3ad887260a21a3080906991224f1/transformed/runtime-release"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -622,36 +661,40 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.sqlite:sqlite-framework:2.4.0@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/d13cce3ea1cb1bf8b4727546d0160f37/transformed/sqlite-framework-2.4.0/jars/classes.jar"
-      resolved="androidx.sqlite:sqlite-framework:2.4.0"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/d13cce3ea1cb1bf8b4727546d0160f37/transformed/sqlite-framework-2.4.0"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
-      name="androidx.sqlite:sqlite:2.4.0@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/2c242de107fbad0796c664d7572d8785/transformed/sqlite-2.4.0/jars/classes.jar"
-      resolved="androidx.sqlite:sqlite:2.4.0"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/2c242de107fbad0796c664d7572d8785/transformed/sqlite-2.4.0"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
       name="androidx.versionedparcelable:versionedparcelable:1.1.1@aar"
       jars="/home/arseniy/.gradle/caches/8.14.8/transforms/74eebd6834753ecb6ba8b31bbc5c506f/transformed/versionedparcelable-1.1.1/jars/classes.jar"
       resolved="androidx.versionedparcelable:versionedparcelable:1.1.1"
       folder="/home/arseniy/.gradle/caches/8.14.8/transforms/74eebd6834753ecb6ba8b31bbc5c506f/transformed/versionedparcelable-1.1.1"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.collection:collection-jvm:1.5.0@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.5.0/7ba2c69414d46ebc2dd76598bdd0a75c54281a57/collection-jvm-1.5.0.jar"
+      resolved="androidx.collection:collection-jvm:1.5.0"/>
+  <library
+      name="androidx.sqlite:sqlite-framework-android:2.6.2@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/3cd0355c52e96faa4ee8faa7192c8ebc/transformed/sqlite-framework/jars/classes.jar"
+      resolved="androidx.sqlite:sqlite-framework-android:2.6.2"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/3cd0355c52e96faa4ee8faa7192c8ebc/transformed/sqlite-framework"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.sqlite:sqlite-android:2.6.2@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/324fb42dbdc2a1963e852aac79d30697/transformed/sqlite/jars/classes.jar"
+      resolved="androidx.sqlite:sqlite-android:2.6.2"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/324fb42dbdc2a1963e852aac79d30697/transformed/sqlite"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -678,18 +721,14 @@
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/5e1b8b81dfd5f52c56a8d53b18ca759c19a301f3/core-common-2.2.0.jar"
       resolved="androidx.arch.core:core-common:2.2.0"/>
   <library
-      name="androidx.collection:collection-jvm:1.4.4@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.4.4/da13a7e557c430276b8cb490420effebc1398c0d/collection-jvm-1.4.4.jar"
-      resolved="androidx.collection:collection-jvm:1.4.4"/>
+      name="androidx.annotation:annotation-jvm:1.9.1@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar"
+      resolved="androidx.annotation:annotation-jvm:1.9.1"/>
   <library
-      name="androidx.annotation:annotation-jvm:1.8.1@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/b8a16fe526014b7941c1debaccaf9c5153692dbb/annotation-jvm-1.8.1.jar"
-      resolved="androidx.annotation:annotation-jvm:1.8.1"/>
-  <library
-      name="androidx.annotation:annotation-experimental:1.4.1@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/d16a717865b2b04ef4b87d17ac4ea999/transformed/annotation-experimental-1.4.1/jars/classes.jar"
-      resolved="androidx.annotation:annotation-experimental:1.4.1"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/d16a717865b2b04ef4b87d17ac4ea999/transformed/annotation-experimental-1.4.1"
+      name="androidx.annotation:annotation-experimental:1.5.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/077513c908be753b429d155119d30ad1/transformed/annotation-experimental-1.5.0/jars/classes.jar"
+      resolved="androidx.annotation:annotation-experimental:1.5.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/077513c908be753b429d155119d30ad1/transformed/annotation-experimental-1.5.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -703,17 +742,43 @@
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/com.squareup.okio/okio-jvm/3.4.0/4e8bd78a52ab935ce383d0092646922154295e54/okio-jvm-3.4.0.jar"
       resolved="com.squareup.okio:okio-jvm:3.4.0"/>
   <library
-      name="org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk8/1.8.22/b25c86d47d6b962b9cf0f8c3f320c8a10eea3dd1/kotlin-stdlib-jdk8-1.8.22.jar"
-      resolved="org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22"/>
+      name="org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk8/1.8.0/ed04f49e186a116753ad70d34f0ac2925d1d8020/kotlin-stdlib-jdk8-1.8.0.jar"
+      resolved="org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0"/>
   <library
-      name="org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk7/1.8.22/4dabb8248310d833bb6a8b516024a91fd3d275c/kotlin-stdlib-jdk7-1.8.22.jar"
-      resolved="org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22"/>
+      name="org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib-jdk7/1.8.0/3c91271347f678c239607abb676d4032a7898427/kotlin-stdlib-jdk7-1.8.0.jar"
+      resolved="org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0"/>
   <library
-      name="org.jetbrains.kotlin:kotlin-stdlib:2.0.21@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.0.21/618b539767b4899b4660a83006e052b63f1db551/kotlin-stdlib-2.0.21.jar"
-      resolved="org.jetbrains.kotlin:kotlin-stdlib:2.0.21"/>
+      name="org.jetbrains.kotlin:kotlin-stdlib:2.1.20@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar"
+      resolved="org.jetbrains.kotlin:kotlin-stdlib:2.1.20"/>
+  <library
+      name="cz.adaptech.tesseract4android:tesseract4android:4.9.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/f5c345c64be74173e4dc1c98efbcb21a/transformed/tesseract4android-4.9.0/jars/classes.jar"
+      resolved="cz.adaptech.tesseract4android:tesseract4android:4.9.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/f5c345c64be74173e4dc1c98efbcb21a/transformed/tesseract4android-4.9.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.exifinterface:exifinterface:1.3.7@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/7f27b6981a9e920c3004089f6cb21f97/transformed/exifinterface-1.3.7/jars/classes.jar"
+      resolved="androidx.exifinterface:exifinterface:1.3.7"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/7f27b6981a9e920c3004089f6cb21f97/transformed/exifinterface-1.3.7"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
   <library
       name="org.jetbrains:annotations:23.0.0@jar"
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar"
@@ -736,10 +801,35 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
+      name="org.jspecify:jspecify:1.0.0@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar"
+      resolved="org.jspecify:jspecify:1.0.0"/>
+  <library
+      name="androidx.glance:glance-appwidget-external-protobuf:1.1.1@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.glance/glance-appwidget-external-protobuf/1.1.1/6d2bcb8fb2d00a5513cf681bb2756be459d21b78/glance-appwidget-external-protobuf-1.1.1.jar"
+      resolved="androidx.glance:glance-appwidget-external-protobuf:1.1.1"/>
+  <library
+      name="androidx.glance:glance-appwidget-proto:1.1.1@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.glance/glance-appwidget-proto/1.1.1/a509ef84a63e2584c5afae6e1d5a757e1bae4418/glance-appwidget-proto-1.1.1.jar"
+      resolved="androidx.glance:glance-appwidget-proto:1.1.1"/>
+  <library
       name="androidx.customview:customview-poolingcontainer:1.0.0@aar"
       jars="/home/arseniy/.gradle/caches/8.14.8/transforms/d927716d81bf5f5faaaab7739907604f/transformed/customview-poolingcontainer-1.0.0/jars/classes.jar"
       resolved="androidx.customview:customview-poolingcontainer:1.0.0"
       folder="/home/arseniy/.gradle/caches/8.14.8/transforms/d927716d81bf5f5faaaab7739907604f/transformed/customview-poolingcontainer-1.0.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.core:core-remoteviews:1.1.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/da13500ba376a8a1c76b51e7dfb896f1/transformed/core-remoteviews-1.1.0/jars/classes.jar"
+      resolved="androidx.core:core-remoteviews:1.1.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/da13500ba376a8a1c76b51e7dfb896f1/transformed/core-remoteviews-1.1.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -762,10 +852,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.emoji2:emoji2:1.3.0@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/962d280dd4adab943ac529b2fa8c981f/transformed/emoji2-1.3.0/jars/classes.jar:/home/arseniy/.gradle/caches/8.14.8/transforms/962d280dd4adab943ac529b2fa8c981f/transformed/emoji2-1.3.0/jars/libs/repackaged.jar"
-      resolved="androidx.emoji2:emoji2:1.3.0"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/962d280dd4adab943ac529b2fa8c981f/transformed/emoji2-1.3.0"
+      name="androidx.graphics:graphics-path:1.0.1@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/7869a6ec6b26a711b2a0ed4f788fc330/transformed/graphics-path-1.0.1/jars/classes.jar"
+      resolved="androidx.graphics:graphics-path:1.0.1"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/7869a6ec6b26a711b2a0ed4f788fc330/transformed/graphics-path-1.0.1"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -775,10 +865,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.graphics:graphics-path:1.0.1@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/7869a6ec6b26a711b2a0ed4f788fc330/transformed/graphics-path-1.0.1/jars/classes.jar"
-      resolved="androidx.graphics:graphics-path:1.0.1"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/7869a6ec6b26a711b2a0ed4f788fc330/transformed/graphics-path-1.0.1"
+      name="androidx.emoji2:emoji2:1.4.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/6c609c2502b286e7e78ac7543164ac33/transformed/emoji2-1.4.0/jars/classes.jar:/home/arseniy/.gradle/caches/8.14.8/transforms/6c609c2502b286e7e78ac7543164ac33/transformed/emoji2-1.4.0/jars/libs/repackaged.jar"
+      resolved="androidx.emoji2:emoji2:1.4.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/6c609c2502b286e7e78ac7543164ac33/transformed/emoji2-1.4.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -822,36 +912,14 @@
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx/1.1.0/b4c245baf36d1a9e7defaf3be84f7a2ad4e1c797/concurrent-futures-ktx-1.1.0.jar"
       resolved="androidx.concurrent:concurrent-futures-ktx:1.1.0"/>
   <library
+      name="org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.6.3@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.6.3/6b6c17d0312ba7192893adea9d52959941d0119b/kotlinx-serialization-core-jvm-1.6.3.jar"
+      resolved="org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.6.3"/>
+  <library
       name="androidx.profileinstaller:profileinstaller:1.4.0@aar"
       jars="/home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/jars/classes.jar"
       resolved="androidx.profileinstaller:profileinstaller:1.4.0"
       folder="/home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
-      name="androidx.tracing:tracing-ktx:1.2.0@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/3b5968f34e3094d9ead4aedc55d44118/transformed/tracing-ktx-1.2.0/jars/classes.jar"
-      resolved="androidx.tracing:tracing-ktx:1.2.0"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/3b5968f34e3094d9ead4aedc55d44118/transformed/tracing-ktx-1.2.0"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
-      name="androidx.tracing:tracing:1.2.0@aar"
-      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/51473ba7a5dfe4012ba428ca1aa9b8e2/transformed/tracing-1.2.0/jars/classes.jar"
-      resolved="androidx.tracing:tracing:1.2.0"
-      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/51473ba7a5dfe4012ba428ca1aa9b8e2/transformed/tracing-1.2.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -878,13 +946,35 @@
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures/1.1.0/50b7fb98350d5f42a4e49704b03278542293ba48/concurrent-futures-1.1.0.jar"
       resolved="androidx.concurrent:concurrent-futures:1.1.0"/>
   <library
-      name="androidx.collection:collection-ktx:1.4.4@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-ktx/1.4.4/2ad14aed781c4a73ed4dbb421966d408a0a06686/collection-ktx-1.4.4.jar"
-      resolved="androidx.collection:collection-ktx:1.4.4"/>
+      name="androidx.collection:collection-ktx:1.5.0@jar"
+      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-ktx/1.5.0/27c78a926a16a1bf792b2285cf2834e8caae4a07/collection-ktx-1.5.0.jar"
+      resolved="androidx.collection:collection-ktx:1.5.0"/>
   <library
-      name="org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.6.3@jar"
-      jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.6.3/6b6c17d0312ba7192893adea9d52959941d0119b/kotlinx-serialization-core-jvm-1.6.3.jar"
-      resolved="org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.6.3"/>
+      name="androidx.tracing:tracing-ktx:1.3.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/2fbd81414ff7d43d3f62d160f8009900/transformed/tracing-ktx-1.3.0/jars/classes.jar"
+      resolved="androidx.tracing:tracing-ktx:1.3.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/2fbd81414ff7d43d3f62d160f8009900/transformed/tracing-ktx-1.3.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.tracing:tracing-android:1.3.0@aar"
+      jars="/home/arseniy/.gradle/caches/8.14.8/transforms/94d6c152cba3f5f1f325d7ddddc23f67/transformed/tracing/jars/classes.jar"
+      resolved="androidx.tracing:tracing-android:1.3.0"
+      folder="/home/arseniy/.gradle/caches/8.14.8/transforms/94d6c152cba3f5f1f325d7ddddc23f67/transformed/tracing"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
   <library
       name="org.jetbrains.kotlin:kotlin-parcelize-runtime:1.9.22@jar"
       jars="/home/arseniy/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-parcelize-runtime/1.9.22/de4a21d6560cadd035c69ba3af3ad1afecc95299/kotlin-parcelize-runtime-1.9.22.jar"

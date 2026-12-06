@@ -1131,8 +1131,8 @@ class Planner(
     }
 
     /**
-     * Ближайший момент обновления виджета: минутный тик во время урока или перемены,
-     * граница записи сегодня либо полночь.
+     * Ближайший момент обновления виджета: минутный тик при ожидании или занятии сегодня,
+     * граница записи расписания либо полночь.
      */
     fun nextRefresh(now: LocalDateTime): LocalDateTime {
         val today = now.toLocalDate()
@@ -1152,7 +1152,9 @@ class Planner(
                     it.start == now.toLocalTime() || it.end == now.toLocalTime()
                 }
         val minuteBoundary = when {
-            state.primaryIsCurrent -> now.withSecond(0).withNano(0).plusMinutes(1)
+            state.primaryIsCurrent || state.isBreak ||
+                (state.primary != null && state.dayLabel == "Сегодня") ->
+                now.withSecond(0).withNano(0).plusMinutes(1)
             boundaryHit -> now.plusMinutes(1)
             else -> null
         }

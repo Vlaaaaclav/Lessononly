@@ -3,7 +3,6 @@ package ru.lessonwidget.ui.navigation
 import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -22,11 +21,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,7 +48,6 @@ import ru.lessonwidget.ClassPickerViewModel
 import ru.lessonwidget.DayScheduleViewModel
 import ru.lessonwidget.DailyScheduleViewModel
 import ru.lessonwidget.EventsViewModel
-import ru.lessonwidget.LessonWidgetProvider
 import ru.lessonwidget.MainSection
 import ru.lessonwidget.NetSchoolAccountViewModel
 import ru.lessonwidget.NetSchoolLoginActivity
@@ -57,6 +59,8 @@ import ru.lessonwidget.ScheduleProfilesViewModel
 import ru.lessonwidget.SettingsViewModel
 import ru.lessonwidget.Store
 import ru.lessonwidget.WidgetConfigActivity
+import ru.lessonwidget.WidgetCatalogViewModel
+import ru.lessonwidget.WidgetRegistry
 import ru.lessonwidget.ScheduleCopyScreen
 import ru.lessonwidget.ScheduleEditScreen
 import ru.lessonwidget.ScheduleProfilesScreen
@@ -71,6 +75,7 @@ import ru.lessonwidget.ui.SettingsScreen
 import ru.lessonwidget.ui.NetSchoolAccountRoute as NetSchoolAccountRouteScreen
 import ru.lessonwidget.ui.EventsScreen
 import ru.lessonwidget.ui.NotificationsScreen
+import ru.lessonwidget.ui.WidgetCatalogScreen
 import java.io.IOException
 import java.time.LocalDate
 import androidx.compose.ui.text.style.TextAlign
@@ -321,12 +326,59 @@ fun LessonlyNavigation(
                     val context = LocalContext.current
                     MoreScreen(
                         onOpenSettings = { navController.open(LessonlyRoutes.settings()) },
+                        onOpenWidgetCatalog = {
+                            navController.open(LessonlyRoutes.WIDGET_CATALOG)
+                        },
                         onOpenScheduleChanges = {
                             navController.open(
                                 LessonlyRoutes.dailySchedule(Store.selectedClassId(context)),
                             )
                         },
                         onOpenEvents = { navController.open(LessonlyRoutes.EVENTS) },
+                    )
+                }
+                composable(LessonlyRoutes.WIDGET_CATALOG) {
+                    val viewModel: WidgetCatalogViewModel = viewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    val context = LocalContext.current
+                    val lifecycleOwner = LocalLifecycleOwner.current
+                    DisposableEffect(lifecycleOwner) {
+                        val observer = LifecycleEventObserver { _, event ->
+                            if (event == Lifecycle.Event.ON_RESUME) viewModel.load()
+                        }
+                        lifecycleOwner.lifecycle.addObserver(observer)
+                        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                    }
+                    WidgetCatalogScreen(
+                        state = state,
+                        onBack = { navController.popBackStack() },
+                        onAddWidget = { type ->
+                            val manager = AppWidgetManager.getInstance(context)
+                            if (!manager.isRequestPinAppWidgetSupported) {
+                                Toast.makeText(
+                                    context,
+                                    "Лаунчер не поддерживает прямое добавление виджетов. Добавь его через системный список.",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            } else if (!manager.requestPinAppWidget(
+                                    WidgetRegistry.providerComponent(context, type),
+                                    null,
+                                    null,
+                                )
+                            ) {
+                                Toast.makeText(
+                                    context,
+                                    "Не удалось запросить добавление виджета.",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                        onConfigureWidget = { appWidgetId ->
+                            context.startActivity(
+                                Intent(context, WidgetConfigActivity::class.java)
+                                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+                            )
+                        },
                     )
                 }
                 composable(
@@ -502,10 +554,9 @@ private fun SettingsRoute(
         onSaveAppearance = { viewModel.saveAppearance { changed -> if (changed) activity?.recreate() } },
         onSaveWidgets = viewModel::saveWidgets,
         onOpenWidgetPicker = {
-            val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(
-                ComponentName(context, LessonWidgetProvider::class.java),
+            viewModel.setWidgetPicker(
+                WidgetRegistry.installedWidgets(context).map { it.first },
             )
-            viewModel.setWidgetPicker(ids.toList())
         },
         onChooseWidget = { appWidgetId ->
             viewModel.closeWidgetPicker()

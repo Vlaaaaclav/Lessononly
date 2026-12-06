@@ -315,10 +315,10 @@ private fun TimelineEventRow(
 @Composable
 private fun ManagedEventRow(
     event: CustomEvent,
-    eventDate: LocalDate? = null,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    eventDate: LocalDate? = null,
 ) {
     var menuExpanded by remember(event.id) { mutableStateOf(false) }
     Surface(

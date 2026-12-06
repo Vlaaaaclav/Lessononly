@@ -13,6 +13,7 @@ fun MoreScreen(
     onOpenSettings: () -> Unit,
     onOpenScheduleChanges: () -> Unit,
     onOpenEvents: () -> Unit,
+    onOpenWidgetCatalog: () -> Unit,
 ) {
     LazyColumn(
         contentPadding = PaddingValues(
@@ -39,6 +40,14 @@ fun MoreScreen(
                 title = "Настройки приложения",
                 subtitle = "Внешний вид, виджеты, расписание, уведомления, данные и NetSchool",
                 onClick = onOpenSettings,
+            )
+        }
+        item {
+            SettingsItem(
+                marker = "▦",
+                title = "Виджеты",
+                subtitle = "Каталог, предпросмотр и настройки установленных экземпляров",
+                onClick = onOpenWidgetCatalog,
             )
         }
 

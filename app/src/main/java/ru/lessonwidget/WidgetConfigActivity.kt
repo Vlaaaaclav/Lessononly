@@ -58,6 +58,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 WidgetConfigScreen(
                     state = state,
                     onBack = ::finish,
+                    onNameChange = viewModel::updateName,
                     onSelectClass = viewModel::selectClass,
                     onSelectType = viewModel::selectType,
                     onSelectDirection = viewModel::selectDirection,

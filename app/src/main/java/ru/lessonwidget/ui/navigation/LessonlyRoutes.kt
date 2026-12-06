@@ -21,6 +21,7 @@ object LessonlyRoutes {
     const val DAILY_SCHEDULE = "daily_schedule/{classId}"
     const val DAY_SCHEDULE = "day_schedule/{date}/{classId}"
     const val EVENTS = "events"
+    const val WIDGET_CATALOG = "widget_catalog"
     const val NOTIFICATIONS = "notifications"
     const val NETSCHOOL = "netschool"
 

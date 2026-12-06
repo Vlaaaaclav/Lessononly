@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="ru.lessonwidget"
-4    android:versionCode="12"
-5    android:versionName="Beta 0.2.3" >
+4    android:versionCode="13"
+5    android:versionName="Beta 0.2.5" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="26"
@@ -45,7 +45,7 @@
 24-->[androidx.core:core:1.15.0] /home/arseniy/.gradle/caches/8.14.8/transforms/d93589fa15b352c24762a1f3bab59215/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
 25
 26    <application
-26-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:10:5-89:19
+26-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:10:5-188:19
 27        android:allowBackup="true"
 27-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:11:9-35
 28        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
@@ -144,327 +144,642 @@
 77-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:59:13-55
 78
 79        <receiver
-79-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:61:9-74:20
+79-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:61:9-76:20
 80            android:name="ru.lessonwidget.LessonWidgetProvider"
 80-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:62:13-49
-81            android:exported="true" >
-81-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:63:13-36
-82            <intent-filter>
-82-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:64:13-70:29
-83                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-83-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:65:17-84
-83-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:65:25-81
-84                <action android:name="android.intent.action.BOOT_COMPLETED" />
-84-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-79
-84-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-76
-85                <action android:name="android.intent.action.TIME_SET" />
-85-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-73
-85-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-70
-86                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-86-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-81
-86-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-78
-87                <action android:name="android.intent.action.DATE_CHANGED" />
-87-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-77
-87-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-74
-88            </intent-filter>
-89
-90            <meta-data
-90-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:71:13-73:62
-91                android:name="android.appwidget.provider"
-91-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:72:17-58
-92                android:resource="@xml/lesson_widget_info" />
-92-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:17-59
-93        </receiver>
-94        <receiver
-94-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:76:9-78:40
-95            android:name="ru.lessonwidget.LessonReminderReceiver"
-95-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:77:13-51
-96            android:exported="false" />
-96-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:78:13-37
-97
-98        <provider
-99            android:name="androidx.core.content.FileProvider"
-99-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:81:13-62
-100            android:authorities="ru.lessonwidget.fileprovider"
-100-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-64
-101            android:exported="false"
-101-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:83:13-37
-102            android:grantUriPermissions="true" >
-102-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:84:13-47
-103            <meta-data
-103-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:85:13-87:54
-104                android:name="android.support.FILE_PROVIDER_PATHS"
-104-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:86:17-67
-105                android:resource="@xml/file_paths" />
-105-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:87:17-51
-106        </provider>
-107        <provider
-107-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:29:9-37:20
-108            android:name="androidx.startup.InitializationProvider"
-108-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:30:13-67
-109            android:authorities="ru.lessonwidget.androidx-startup"
-109-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:31:13-68
-110            android:exported="false" >
-110-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:32:13-37
-111            <meta-data
-111-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:34:13-36:52
-112                android:name="androidx.work.WorkManagerInitializer"
-112-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:35:17-68
-113                android:value="androidx.startup" />
-113-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:36:17-49
-114            <meta-data
-114-->[androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.14.8/transforms/962d280dd4adab943ac529b2fa8c981f/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
-115                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-115-->[androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.14.8/transforms/962d280dd4adab943ac529b2fa8c981f/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
-116                android:value="androidx.startup" />
-116-->[androidx.emoji2:emoji2:1.3.0] /home/arseniy/.gradle/caches/8.14.8/transforms/962d280dd4adab943ac529b2fa8c981f/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
-117            <meta-data
-117-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.14.8/transforms/bcb10a605bf3089e9cf78a8abb87e2cf/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
-118                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-118-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.14.8/transforms/bcb10a605bf3089e9cf78a8abb87e2cf/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
-119                android:value="androidx.startup" />
-119-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.14.8/transforms/bcb10a605bf3089e9cf78a8abb87e2cf/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
-120            <meta-data
-120-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
-121                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-121-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
-122                android:value="androidx.startup" />
-122-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
-123        </provider>
-124
-125        <service
-125-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:39:9-45:35
-126            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
-126-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:40:13-88
-127            android:directBootAware="false"
-127-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:41:13-44
-128            android:enabled="@bool/enable_system_alarm_service_default"
-128-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:42:13-72
-129            android:exported="false" />
-129-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:43:13-37
-130        <service
-130-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:46:9-52:35
-131            android:name="androidx.work.impl.background.systemjob.SystemJobService"
-131-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:47:13-84
-132            android:directBootAware="false"
-132-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:48:13-44
-133            android:enabled="@bool/enable_system_job_service_default"
-133-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:49:13-70
-134            android:exported="true"
-134-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:50:13-36
-135            android:permission="android.permission.BIND_JOB_SERVICE" />
-135-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:51:13-69
-136        <service
-136-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:53:9-59:35
-137            android:name="androidx.work.impl.foreground.SystemForegroundService"
-137-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:54:13-81
-138            android:directBootAware="false"
-138-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:55:13-44
-139            android:enabled="@bool/enable_system_foreground_service_default"
-139-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:56:13-77
-140            android:exported="false" />
-140-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:57:13-37
-141
-142        <receiver
-142-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:61:9-66:35
-143            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
-143-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:62:13-88
-144            android:directBootAware="false"
-144-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:63:13-44
-145            android:enabled="true"
-145-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:64:13-35
-146            android:exported="false" />
-146-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:65:13-37
-147        <receiver
-147-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:67:9-77:20
-148            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
-148-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:68:13-106
-149            android:directBootAware="false"
-149-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:69:13-44
-150            android:enabled="false"
-150-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:70:13-36
-151            android:exported="false" >
-151-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:71:13-37
-152            <intent-filter>
-152-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:73:13-76:29
-153                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-153-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:17-87
-153-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:25-84
-154                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-154-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:17-90
-154-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:25-87
-155            </intent-filter>
-156        </receiver>
-157        <receiver
-157-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:78:9-88:20
-158            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
-158-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:79:13-104
-159            android:directBootAware="false"
-159-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:80:13-44
-160            android:enabled="false"
-160-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:81:13-36
-161            android:exported="false" >
-161-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:82:13-37
-162            <intent-filter>
-162-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:84:13-87:29
-163                <action android:name="android.intent.action.BATTERY_OKAY" />
-163-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:17-77
-163-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:25-74
-164                <action android:name="android.intent.action.BATTERY_LOW" />
-164-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:17-76
-164-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:25-73
-165            </intent-filter>
-166        </receiver>
-167        <receiver
-167-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:89:9-99:20
-168            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
-168-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:90:13-104
-169            android:directBootAware="false"
-169-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:91:13-44
-170            android:enabled="false"
-170-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:92:13-36
-171            android:exported="false" >
-171-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:93:13-37
-172            <intent-filter>
-172-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:95:13-98:29
-173                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
-173-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:17-83
-173-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:25-80
-174                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
-174-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:17-82
-174-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:25-79
-175            </intent-filter>
-176        </receiver>
-177        <receiver
-177-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:100:9-109:20
-178            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
-178-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:101:13-103
-179            android:directBootAware="false"
-179-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:102:13-44
-180            android:enabled="false"
-180-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:103:13-36
-181            android:exported="false" >
-181-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:104:13-37
-182            <intent-filter>
-182-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:106:13-108:29
-183                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-183-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:17-79
-183-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:25-76
-184            </intent-filter>
-185        </receiver>
-186        <receiver
-186-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:110:9-121:20
-187            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
-187-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:111:13-88
-188            android:directBootAware="false"
-188-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:112:13-44
-189            android:enabled="false"
-189-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:113:13-36
-190            android:exported="false" >
-190-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:114:13-37
-191            <intent-filter>
-191-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:116:13-120:29
-192                <action android:name="android.intent.action.BOOT_COMPLETED" />
-192-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-79
-192-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-76
-193                <action android:name="android.intent.action.TIME_SET" />
-193-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-73
-193-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-70
-194                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-194-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-81
-194-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-78
-195            </intent-filter>
-196        </receiver>
-197        <receiver
-197-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:122:9-131:20
-198            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
-198-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:123:13-99
-199            android:directBootAware="false"
-199-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:124:13-44
-200            android:enabled="@bool/enable_system_alarm_service_default"
-200-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:125:13-72
-201            android:exported="false" >
-201-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:126:13-37
-202            <intent-filter>
-202-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:128:13-130:29
-203                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
-203-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:17-98
-203-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:25-95
-204            </intent-filter>
-205        </receiver>
-206        <receiver
-206-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:132:9-142:20
-207            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
-207-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:133:13-78
-208            android:directBootAware="false"
-208-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:134:13-44
-209            android:enabled="true"
-209-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:135:13-35
-210            android:exported="true"
-210-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:136:13-36
-211            android:permission="android.permission.DUMP" >
-211-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:137:13-57
-212            <intent-filter>
-212-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:139:13-141:29
-213                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
-213-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:17-88
-213-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:25-85
-214            </intent-filter>
-215        </receiver>
-216
-217        <activity
-217-->[androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.14.8/transforms/2a5085f3c7320049ea86cde077d36faa/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
-218            android:name="androidx.compose.ui.tooling.PreviewActivity"
-218-->[androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.14.8/transforms/2a5085f3c7320049ea86cde077d36faa/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
-219            android:exported="true" />
-219-->[androidx.compose.ui:ui-tooling-android:1.7.6] /home/arseniy/.gradle/caches/8.14.8/transforms/2a5085f3c7320049ea86cde077d36faa/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
-220
-221        <service
-221-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:24:9-28:63
-222            android:name="androidx.room.MultiInstanceInvalidationService"
-222-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:25:13-74
-223            android:directBootAware="true"
-223-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:26:13-43
-224            android:exported="false" />
-224-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:27:13-37
-225
-226        <receiver
-226-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
-227            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-227-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
-228            android:directBootAware="false"
-228-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
-229            android:enabled="true"
-229-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
-230            android:exported="true"
-230-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
-231            android:permission="android.permission.DUMP" >
-231-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
-232            <intent-filter>
-232-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
-233                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-233-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
-233-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
-234            </intent-filter>
-235            <intent-filter>
-235-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
-236                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-236-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
-236-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
-237            </intent-filter>
-238            <intent-filter>
-238-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
-239                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-239-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
-239-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
-240            </intent-filter>
-241            <intent-filter>
-241-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
-242                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-242-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
-242-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
-243            </intent-filter>
-244        </receiver>
-245    </application>
-246
-247</manifest>
+81            android:exported="true"
+81-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:64:13-36
+82            android:label="@string/widget_type_schedule" >
+82-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:63:13-57
+83            <intent-filter>
+83-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:65:13-72:29
+84                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+84-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+84-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+85                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+85-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+85-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+86                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+86-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+86-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+87                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+87-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+87-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+88                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+88-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+88-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+89                <action android:name="android.intent.action.LOCALE_CHANGED" />
+89-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:71:17-79
+89-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:71:25-76
+90            </intent-filter>
+91
+92            <meta-data
+92-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+93                android:name="android.appwidget.provider"
+93-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+94                android:resource="@xml/lesson_widget_info" />
+94-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+95        </receiver>
+96        <receiver
+96-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:78:9-90:20
+97            android:name="ru.lessonwidget.CurrentLessonWidgetProvider"
+97-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:79:13-56
+98            android:exported="true"
+98-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:81:13-36
+99            android:label="@string/widget_type_current_lesson" >
+99-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:80:13-63
+100            <intent-filter>
+100-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-88:29
+101                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+101-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+101-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+102                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+102-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+102-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+103                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+103-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+103-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+104                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+104-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+104-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+105                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+105-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+105-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+106            </intent-filter>
+107
+108            <meta-data
+108-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+109                android:name="android.appwidget.provider"
+109-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+110                android:resource="@xml/widget_current_lesson_info" />
+110-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+111        </receiver>
+112        <receiver
+112-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:92:9-104:20
+113            android:name="ru.lessonwidget.NextLessonWidgetProvider"
+113-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:93:13-53
+114            android:exported="true"
+114-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:95:13-36
+115            android:label="@string/widget_type_next_lesson" >
+115-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:94:13-60
+116            <intent-filter>
+116-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-88:29
+117                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+117-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+117-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+118                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+118-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+118-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+119                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+119-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+119-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+120                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+120-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+120-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+121                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+121-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+121-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+122            </intent-filter>
+123
+124            <meta-data
+124-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+125                android:name="android.appwidget.provider"
+125-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+126                android:resource="@xml/widget_next_lesson_info" />
+126-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+127        </receiver>
+128        <receiver
+128-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:106:9-118:20
+129            android:name="ru.lessonwidget.DayAgendaWidgetProvider"
+129-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:107:13-52
+130            android:exported="true"
+130-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:109:13-36
+131            android:label="@string/widget_type_day_agenda" >
+131-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:108:13-59
+132            <intent-filter>
+132-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-88:29
+133                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+133-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+133-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+134                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+134-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+134-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+135                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+135-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+135-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+136                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+136-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+136-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+137                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+137-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+137-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+138            </intent-filter>
+139
+140            <meta-data
+140-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+141                android:name="android.appwidget.provider"
+141-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+142                android:resource="@xml/widget_day_agenda_info" />
+142-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+143        </receiver>
+144        <receiver
+144-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:120:9-132:20
+145            android:name="ru.lessonwidget.WeekOverviewWidgetProvider"
+145-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:121:13-55
+146            android:exported="true"
+146-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:123:13-36
+147            android:label="@string/widget_type_week_overview" >
+147-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:122:13-62
+148            <intent-filter>
+148-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-88:29
+149                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+149-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+149-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+150                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+150-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+150-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+151                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+151-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+151-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+152                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+152-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+152-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+153                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+153-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+153-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+154            </intent-filter>
+155
+156            <meta-data
+156-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+157                android:name="android.appwidget.provider"
+157-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+158                android:resource="@xml/widget_week_overview_info" />
+158-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+159        </receiver>
+160        <receiver
+160-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:134:9-146:20
+161            android:name="ru.lessonwidget.WeekScheduleWidgetProvider"
+161-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:135:13-55
+162            android:exported="true"
+162-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:137:13-36
+163            android:label="@string/widget_type_week_schedule" >
+163-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:136:13-62
+164            <intent-filter>
+164-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-88:29
+165                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+165-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+165-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+166                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+166-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+166-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+167                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+167-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+167-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+168                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+168-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+168-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+169                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+169-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+169-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+170            </intent-filter>
+171
+172            <meta-data
+172-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+173                android:name="android.appwidget.provider"
+173-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+174                android:resource="@xml/widget_week_schedule_info" />
+174-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+175        </receiver>
+176        <receiver
+176-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:148:9-160:20
+177            android:name="ru.lessonwidget.EventsWidgetProvider"
+177-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:149:13-49
+178            android:exported="true"
+178-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:151:13-36
+179            android:label="@string/widget_type_events" >
+179-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:150:13-55
+180            <intent-filter>
+180-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:82:13-88:29
+181                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+181-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:17-84
+181-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:66:25-81
+182                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+182-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:17-85
+182-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:67:25-82
+183                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+183-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:17-92
+183-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:68:25-89
+184                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+184-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:17-85
+184-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:69:25-82
+185                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+185-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:17-86
+185-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:70:25-83
+186            </intent-filter>
+187
+188            <meta-data
+188-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:73:13-75:62
+189                android:name="android.appwidget.provider"
+189-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:74:17-58
+190                android:resource="@xml/widget_events_info" />
+190-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:75:17-59
+191        </receiver>
+192        <receiver
+192-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:162:9-173:20
+193            android:name="ru.lessonwidget.WidgetRefreshReceiver"
+193-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:163:13-50
+194            android:exported="false" >
+194-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:164:13-37
+195            <intent-filter>
+195-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:165:13-172:29
+196                <action android:name="ru.lessonwidget.ACTION_REFRESH" />
+196-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:166:17-73
+196-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:166:25-70
+197                <action android:name="android.intent.action.BOOT_COMPLETED" />
+197-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:167:17-79
+197-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:167:25-76
+198                <action android:name="android.intent.action.LOCALE_CHANGED" />
+198-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:71:17-79
+198-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:71:25-76
+199                <action android:name="android.intent.action.TIME_SET" />
+199-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:169:17-73
+199-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:169:25-70
+200                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+200-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:170:17-81
+200-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:170:25-78
+201                <action android:name="android.intent.action.DATE_CHANGED" />
+201-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:171:17-77
+201-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:171:25-74
+202            </intent-filter>
+203        </receiver>
+204        <receiver
+204-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:175:9-177:40
+205            android:name="ru.lessonwidget.LessonReminderReceiver"
+205-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:176:13-51
+206            android:exported="false" />
+206-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:177:13-37
+207
+208        <provider
+209            android:name="androidx.core.content.FileProvider"
+209-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:180:13-62
+210            android:authorities="ru.lessonwidget.fileprovider"
+210-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:181:13-64
+211            android:exported="false"
+211-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:182:13-37
+212            android:grantUriPermissions="true" >
+212-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:183:13-47
+213            <meta-data
+213-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:184:13-186:54
+214                android:name="android.support.FILE_PROVIDER_PATHS"
+214-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:185:17-67
+215                android:resource="@xml/file_paths" />
+215-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:186:17-51
+216        </provider>
+217
+218        <activity
+218-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:23:9-28:62
+219            android:name="androidx.glance.appwidget.action.ActionTrampolineActivity"
+219-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:24:13-85
+220            android:enabled="true"
+220-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:25:13-35
+221            android:excludeFromRecents="true"
+221-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:26:13-46
+222            android:exported="false"
+222-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:27:13-37
+223            android:theme="@android:style/Theme.NoDisplay" />
+223-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:28:13-59
+224        <activity
+224-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:29:9-36:81
+225            android:name="androidx.glance.appwidget.action.InvisibleActionTrampolineActivity"
+225-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:30:13-94
+226            android:enabled="true"
+226-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:31:13-35
+227            android:exported="false"
+227-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:32:13-37
+228            android:launchMode="singleInstance"
+228-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:33:13-48
+229            android:noHistory="true"
+229-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:34:13-37
+230            android:taskAffinity="androidx.glance.appwidget.ListAdapterCallbackTrampoline"
+230-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:35:13-91
+231            android:theme="@style/Widget.Glance.AppWidget.CallbackTrampoline" />
+231-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:36:13-78
+232
+233        <receiver
+233-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:38:9-41:40
+234            android:name="androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver"
+234-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:39:13-92
+235            android:enabled="true"
+235-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:40:13-35
+236            android:exported="false" />
+236-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:41:13-37
+237        <receiver
+237-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:42:9-45:40
+238            android:name="androidx.glance.appwidget.UnmanagedSessionReceiver"
+238-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:43:13-78
+239            android:enabled="true"
+239-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:44:13-35
+240            android:exported="false" />
+240-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:45:13-37
+241        <receiver
+241-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:46:9-53:20
+242            android:name="androidx.glance.appwidget.MyPackageReplacedReceiver"
+242-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:47:13-79
+243            android:enabled="true"
+243-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:48:13-35
+244            android:exported="false" >
+244-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:49:13-37
+245            <intent-filter>
+245-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:50:13-52:29
+246                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+246-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:51:17-84
+246-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:51:25-81
+247            </intent-filter>
+248        </receiver>
+249
+250        <service
+250-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:55:9-58:72
+251            android:name="androidx.glance.appwidget.GlanceRemoteViewsService"
+251-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:56:13-78
+252            android:exported="true"
+252-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:57:13-36
+253            android:permission="android.permission.BIND_REMOTEVIEWS" />
+253-->[androidx.glance:glance-appwidget:1.1.1] /home/arseniy/.gradle/caches/8.14.8/transforms/b632f4c9396dd65f1853955e7ebeadbd/transformed/glance-appwidget-1.1.1/AndroidManifest.xml:58:13-69
+254
+255        <provider
+255-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:29:9-37:20
+256            android:name="androidx.startup.InitializationProvider"
+256-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:30:13-67
+257            android:authorities="ru.lessonwidget.androidx-startup"
+257-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:31:13-68
+258            android:exported="false" >
+258-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:32:13-37
+259            <meta-data
+259-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:34:13-36:52
+260                android:name="androidx.work.WorkManagerInitializer"
+260-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:35:17-68
+261                android:value="androidx.startup" />
+261-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:36:17-49
+262            <meta-data
+262-->[androidx.emoji2:emoji2:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/6c609c2502b286e7e78ac7543164ac33/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+263                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+263-->[androidx.emoji2:emoji2:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/6c609c2502b286e7e78ac7543164ac33/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+264                android:value="androidx.startup" />
+264-->[androidx.emoji2:emoji2:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/6c609c2502b286e7e78ac7543164ac33/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+265            <meta-data
+265-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.14.8/transforms/bcb10a605bf3089e9cf78a8abb87e2cf/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
+266                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+266-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.14.8/transforms/bcb10a605bf3089e9cf78a8abb87e2cf/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
+267                android:value="androidx.startup" />
+267-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/arseniy/.gradle/caches/8.14.8/transforms/bcb10a605bf3089e9cf78a8abb87e2cf/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
+268            <meta-data
+268-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+269                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+269-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+270                android:value="androidx.startup" />
+270-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+271        </provider>
+272
+273        <service
+273-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:39:9-45:35
+274            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+274-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:40:13-88
+275            android:directBootAware="false"
+275-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:41:13-44
+276            android:enabled="@bool/enable_system_alarm_service_default"
+276-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:42:13-72
+277            android:exported="false" />
+277-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:43:13-37
+278        <service
+278-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:46:9-52:35
+279            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+279-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:47:13-84
+280            android:directBootAware="false"
+280-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:48:13-44
+281            android:enabled="@bool/enable_system_job_service_default"
+281-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:49:13-70
+282            android:exported="true"
+282-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:50:13-36
+283            android:permission="android.permission.BIND_JOB_SERVICE" />
+283-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:51:13-69
+284        <service
+284-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:53:9-59:35
+285            android:name="androidx.work.impl.foreground.SystemForegroundService"
+285-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:54:13-81
+286            android:directBootAware="false"
+286-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:55:13-44
+287            android:enabled="@bool/enable_system_foreground_service_default"
+287-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:56:13-77
+288            android:exported="false" />
+288-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:57:13-37
+289
+290        <receiver
+290-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:61:9-66:35
+291            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+291-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:62:13-88
+292            android:directBootAware="false"
+292-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:63:13-44
+293            android:enabled="true"
+293-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:64:13-35
+294            android:exported="false" />
+294-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:65:13-37
+295        <receiver
+295-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:67:9-77:20
+296            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+296-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:68:13-106
+297            android:directBootAware="false"
+297-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:69:13-44
+298            android:enabled="false"
+298-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:70:13-36
+299            android:exported="false" >
+299-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:71:13-37
+300            <intent-filter>
+300-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:73:13-76:29
+301                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+301-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:17-87
+301-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:74:25-84
+302                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+302-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:17-90
+302-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:75:25-87
+303            </intent-filter>
+304        </receiver>
+305        <receiver
+305-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:78:9-88:20
+306            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+306-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:79:13-104
+307            android:directBootAware="false"
+307-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:80:13-44
+308            android:enabled="false"
+308-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:81:13-36
+309            android:exported="false" >
+309-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:82:13-37
+310            <intent-filter>
+310-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:84:13-87:29
+311                <action android:name="android.intent.action.BATTERY_OKAY" />
+311-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:17-77
+311-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:85:25-74
+312                <action android:name="android.intent.action.BATTERY_LOW" />
+312-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:17-76
+312-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:86:25-73
+313            </intent-filter>
+314        </receiver>
+315        <receiver
+315-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:89:9-99:20
+316            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+316-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:90:13-104
+317            android:directBootAware="false"
+317-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:91:13-44
+318            android:enabled="false"
+318-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:92:13-36
+319            android:exported="false" >
+319-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:93:13-37
+320            <intent-filter>
+320-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:95:13-98:29
+321                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+321-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:17-83
+321-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:96:25-80
+322                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+322-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:17-82
+322-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:97:25-79
+323            </intent-filter>
+324        </receiver>
+325        <receiver
+325-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:100:9-109:20
+326            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+326-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:101:13-103
+327            android:directBootAware="false"
+327-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:102:13-44
+328            android:enabled="false"
+328-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:103:13-36
+329            android:exported="false" >
+329-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:104:13-37
+330            <intent-filter>
+330-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:106:13-108:29
+331                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+331-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:17-79
+331-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:107:25-76
+332            </intent-filter>
+333        </receiver>
+334        <receiver
+334-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:110:9-121:20
+335            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+335-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:111:13-88
+336            android:directBootAware="false"
+336-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:112:13-44
+337            android:enabled="false"
+337-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:113:13-36
+338            android:exported="false" >
+338-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:114:13-37
+339            <intent-filter>
+339-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:116:13-120:29
+340                <action android:name="android.intent.action.BOOT_COMPLETED" />
+340-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:167:17-79
+340-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:167:25-76
+341                <action android:name="android.intent.action.TIME_SET" />
+341-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:169:17-73
+341-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:169:25-70
+342                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+342-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:170:17-81
+342-->/home/arseniy/Documents/Code/LessonWidget/app/src/main/AndroidManifest.xml:170:25-78
+343            </intent-filter>
+344        </receiver>
+345        <receiver
+345-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:122:9-131:20
+346            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+346-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:123:13-99
+347            android:directBootAware="false"
+347-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:124:13-44
+348            android:enabled="@bool/enable_system_alarm_service_default"
+348-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:125:13-72
+349            android:exported="false" >
+349-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:126:13-37
+350            <intent-filter>
+350-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:128:13-130:29
+351                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+351-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:17-98
+351-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:129:25-95
+352            </intent-filter>
+353        </receiver>
+354        <receiver
+354-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:132:9-142:20
+355            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+355-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:133:13-78
+356            android:directBootAware="false"
+356-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:134:13-44
+357            android:enabled="true"
+357-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:135:13-35
+358            android:exported="true"
+358-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:136:13-36
+359            android:permission="android.permission.DUMP" >
+359-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:137:13-57
+360            <intent-filter>
+360-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:139:13-141:29
+361                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+361-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:17-88
+361-->[androidx.work:work-runtime:2.10.0] /home/arseniy/.gradle/caches/8.14.8/transforms/7ea0245360acbab697011a8b60a2d9bf/transformed/work-runtime-2.10.0/AndroidManifest.xml:140:25-85
+362            </intent-filter>
+363        </receiver>
+364
+365        <service
+365-->[androidx.core:core-remoteviews:1.1.0] /home/arseniy/.gradle/caches/8.14.8/transforms/da13500ba376a8a1c76b51e7dfb896f1/transformed/core-remoteviews-1.1.0/AndroidManifest.xml:24:9-27:63
+366            android:name="androidx.core.widget.RemoteViewsCompatService"
+366-->[androidx.core:core-remoteviews:1.1.0] /home/arseniy/.gradle/caches/8.14.8/transforms/da13500ba376a8a1c76b51e7dfb896f1/transformed/core-remoteviews-1.1.0/AndroidManifest.xml:25:13-73
+367            android:permission="android.permission.BIND_REMOTEVIEWS" />
+367-->[androidx.core:core-remoteviews:1.1.0] /home/arseniy/.gradle/caches/8.14.8/transforms/da13500ba376a8a1c76b51e7dfb896f1/transformed/core-remoteviews-1.1.0/AndroidManifest.xml:26:13-69
+368
+369        <activity
+369-->[androidx.compose.ui:ui-tooling-android:1.8.0] /home/arseniy/.gradle/caches/8.14.8/transforms/02cf8f568aa5820d7227d43a3af2f5fa/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+370            android:name="androidx.compose.ui.tooling.PreviewActivity"
+370-->[androidx.compose.ui:ui-tooling-android:1.8.0] /home/arseniy/.gradle/caches/8.14.8/transforms/02cf8f568aa5820d7227d43a3af2f5fa/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+371            android:exported="true" />
+371-->[androidx.compose.ui:ui-tooling-android:1.8.0] /home/arseniy/.gradle/caches/8.14.8/transforms/02cf8f568aa5820d7227d43a3af2f5fa/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+372
+373        <service
+373-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:24:9-28:63
+374            android:name="androidx.room.MultiInstanceInvalidationService"
+374-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:25:13-74
+375            android:directBootAware="true"
+375-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:26:13-43
+376            android:exported="false" />
+376-->[androidx.room:room-runtime-android:2.8.5] /home/arseniy/.gradle/caches/8.14.8/transforms/9c14ff1063b8bf3e9f16d07b54451601/transformed/room-runtime/AndroidManifest.xml:27:13-37
+377
+378        <receiver
+378-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+379            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+379-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+380            android:directBootAware="false"
+380-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+381            android:enabled="true"
+381-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+382            android:exported="true"
+382-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+383            android:permission="android.permission.DUMP" >
+383-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+384            <intent-filter>
+384-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+385                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+385-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+385-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+386            </intent-filter>
+387            <intent-filter>
+387-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+388                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+388-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+388-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+389            </intent-filter>
+390            <intent-filter>
+390-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+391                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+391-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+391-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+392            </intent-filter>
+393            <intent-filter>
+393-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+394                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+394-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+394-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/arseniy/.gradle/caches/8.14.8/transforms/126526fb9338888f5734e226b06cc066/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+395            </intent-filter>
+396        </receiver>
+397    </application>
+398
+399</manifest>

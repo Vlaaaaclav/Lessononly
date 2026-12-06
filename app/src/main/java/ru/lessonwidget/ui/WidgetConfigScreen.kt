@@ -43,11 +43,13 @@ import ru.lessonwidget.GradientDirection
 import ru.lessonwidget.WidgetBackground
 import ru.lessonwidget.WidgetBackgroundType
 import ru.lessonwidget.WidgetConfigUiState
+import ru.lessonwidget.WidgetRegistry
 
 @Composable
-fun WidgetConfigScreen(
+internal fun WidgetConfigScreen(
     state: WidgetConfigUiState,
     onBack: () -> Unit,
+    onNameChange: (String) -> Unit,
     onSelectClass: (String) -> Unit,
     onSelectType: (WidgetBackgroundType) -> Unit,
     onSelectDirection: (GradientDirection) -> Unit,
@@ -101,12 +103,41 @@ fun WidgetConfigScreen(
                 verticalArrangement = Arrangement.spacedBy(LessonlySpacing.regular),
             ) {
                 ConfigGroup {
+                    val type = WidgetRegistry.definition(state.widgetType)
+                    Text(
+                        type.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        type.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = state.name,
+                        onValueChange = onNameChange,
+                        label = { Text("Название экземпляра") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = lessonlyOutlinedTextFieldColors(),
+                    )
                     ConfigSelection(
                         title = "Класс расписания",
                         selected = selectedClassName,
                         options = state.classes.map { it.name },
                         onSelect = { index -> state.classes.getOrNull(index)?.let { onSelectClass(it.id) } },
                     )
+                    state.preview?.let { preview ->
+                        Column(verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small)) {
+                            Text(
+                                "Предпросмотр",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            WidgetTypePreview(state.widgetType, preview, height = 152.dp)
+                        }
+                    }
                 }
                 ConfigGroup {
                     ConfigSelection(

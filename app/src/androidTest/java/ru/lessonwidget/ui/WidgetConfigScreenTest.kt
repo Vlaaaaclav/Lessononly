@@ -23,6 +23,7 @@ class WidgetConfigScreenTest {
                 WidgetConfigScreen(
                     state = WidgetConfigUiState(isLoading = false),
                     onBack = {},
+                    onNameChange = {},
                     onSelectClass = {},
                     onSelectType = { selectedType = it },
                     onSelectDirection = {},

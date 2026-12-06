@@ -169,14 +169,14 @@ class ScheduleTest {
 
     @Test
     fun nextRefresh_isNextBoundary() {
-        assertEquals(at(1, 8, 0), planner.nextRefresh(at(1, 7, 0)))
+        assertEquals(at(1, 7, 1), planner.nextRefresh(at(1, 7, 0)))
         assertEquals(at(1, 8, 1), planner.nextRefresh(at(1, 8, 0)))
         assertEquals(at(1, 8, 31), planner.nextRefresh(at(1, 8, 30)))
     }
 
     @Test
-    fun nextRefresh_doesNotScheduleMinuteUpdatesDuringBreak() {
-        assertEquals(at(1, 8, 45), planner.nextRefresh(at(1, 8, 35)))
+    fun nextRefresh_ticksCountdownDuringBreak() {
+        assertEquals(at(1, 8, 36), planner.nextRefresh(at(1, 8, 35)))
     }
 
     @Test
@@ -379,7 +379,7 @@ class ScheduleTest {
         val p = withEvents(oneTime("Олимпиада", 5, LocalTime.of(10, 0), LocalTime.of(12, 0)))
         val st = p.compute(at(5, 9, 0))
         assertEquals("Олимпиада", st.primary?.subject)
-        assertEquals(at(5, 10, 0), p.nextRefresh(at(5, 9, 0)))
+        assertEquals(at(5, 9, 1), p.nextRefresh(at(5, 9, 0)))
     }
 
     @Test
@@ -432,7 +432,7 @@ class ScheduleTest {
         val planner = Planner(ScheduleParser.parse(Schedule.DEFAULT_TEXT).week, emptyList(), listOf(parsed))
 
         assertEquals(
-            LocalDateTime.of(2026, 12, 2, 8, 0),
+            LocalDateTime.of(2026, 12, 2, 7, 31),
             planner.nextRefresh(LocalDateTime.of(2026, 12, 2, 7, 30)),
         )
     }

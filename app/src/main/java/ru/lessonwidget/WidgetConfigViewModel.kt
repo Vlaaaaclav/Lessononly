@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -21,13 +23,16 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-data class WidgetConfigUiState(
+internal data class WidgetConfigUiState(
     val appWidgetId: Int = android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID,
+    val widgetType: WidgetType = WidgetType.SCHEDULE,
+    val name: String = "",
     val background: WidgetBackground = WidgetBackground(),
+    val preview: LessonWidgetRenderModel? = null,
     val classes: List<SchoolClass> = emptyList(),
     val selectedClassId: String? = null,
-    val firstColorInput: String = "#172438",
-    val secondColorInput: String = "#0B111C",
+    val firstColorInput: String = "#111827",
+    val secondColorInput: String = "#0B101B",
     val imageStatus: String = "Изображение не выбрано",
     val imagePreview: ImageBitmap? = null,
     val isLoading: Boolean = true,
@@ -37,13 +42,14 @@ data class WidgetConfigUiState(
     val error: String? = null,
 )
 
-class WidgetConfigViewModel(application: Application) : AndroidViewModel(application) {
+internal class WidgetConfigViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     private val _uiState = MutableStateFlow(WidgetConfigUiState())
     val uiState = _uiState.asStateFlow()
     private val stagedImageFiles = mutableListOf<File>()
     private var savedSuccessfully = false
     private var initializedWidgetId: Int? = null
+    private var previewJob: Job? = null
 
     fun initialize(appWidgetId: Int) {
         if (initializedWidgetId == appWidgetId) return
@@ -53,16 +59,26 @@ class WidgetConfigViewModel(application: Application) : AndroidViewModel(applica
             try {
                 val loaded = withContext(Dispatchers.IO) {
                     val classes = Store.schoolClasses(appContext)
-                    val background = Store.widgetBackground(appContext, appWidgetId)
+                    val configuration = WidgetConfigurationRepository.load(appContext, appWidgetId)
+                    val background = configuration.background
                     val imageFile = background.imageFileName?.let {
                         File(appContext.filesDir, "widget-backgrounds/$it")
                     }?.takeIf(File::isFile)
                     val image = imageFile?.let(::decodePreview)
+                    val preview = WidgetDataRepository.preview(
+                        appContext,
+                        configuration.type,
+                        configuration.classId,
+                        background,
+                    )
                     WidgetConfigUiState(
                         appWidgetId = appWidgetId,
+                        widgetType = configuration.type,
+                        name = configuration.name,
                         background = background,
+                        preview = preview,
                         classes = classes,
-                        selectedClassId = Store.widgetClassId(appContext, appWidgetId),
+                        selectedClassId = configuration.classId,
                         firstColorInput = formatColor(background.colorStart),
                         secondColorInput = formatColor(background.colorEnd),
                         imageStatus = when {
@@ -88,28 +104,38 @@ class WidgetConfigViewModel(application: Application) : AndroidViewModel(applica
     fun selectClass(classId: String) {
         if (_uiState.value.classes.none { it.id == classId }) return
         _uiState.update { it.copy(selectedClassId = classId, error = null) }
+        refreshPreview()
+    }
+
+    fun updateName(name: String) {
+        _uiState.update { it.copy(name = name.take(40), error = null) }
     }
 
     fun selectType(type: WidgetBackgroundType) {
         _uiState.update { it.copy(background = it.background.copy(type = type), error = null) }
+        refreshPreview()
     }
 
     fun selectDirection(direction: GradientDirection) {
         _uiState.update { it.copy(background = it.background.copy(direction = direction), error = null) }
+        refreshPreview()
     }
 
     fun updateFirstColor(value: String) {
         _uiState.update { it.copy(firstColorInput = value, error = null) }
+        if (parseColor(value) != null) refreshPreview()
     }
 
     fun updateSecondColor(value: String) {
         _uiState.update { it.copy(secondColorInput = value, error = null) }
+        if (parseColor(value) != null) refreshPreview()
     }
 
     fun updateAlpha(alpha: Int) {
         _uiState.update {
             it.copy(background = it.background.copy(alpha = alpha.coerceIn(0, 255)))
         }
+        refreshPreview()
     }
 
     fun importImage(uri: Uri) {
@@ -133,6 +159,7 @@ class WidgetConfigViewModel(application: Application) : AndroidViewModel(applica
                         isImportingImage = false,
                     )
                 }
+                refreshPreview()
                 stagedImageFiles += imported.file
                 stagedImageFiles.filter { it.name == previousName && it != imported.file }
                     .forEach { old -> old.delete(); stagedImageFiles.remove(old) }
@@ -181,8 +208,17 @@ class WidgetConfigViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    Store.saveWidgetBackground(appContext, state.appWidgetId, background)
-                    Store.saveWidgetClassId(appContext, state.appWidgetId, selectedClass.id)
+                    WidgetConfigurationRepository.save(
+                        appContext,
+                        WidgetConfiguration(
+                            appWidgetId = state.appWidgetId,
+                            type = state.widgetType,
+                            name = state.name,
+                            classId = selectedClass.id,
+                            className = selectedClass.name,
+                            background = background,
+                        ),
+                    )
                 }
                 savedSuccessfully = true
                 stagedImageFiles.filter { it.name != background.imageFileName }.forEach(File::delete)
@@ -216,8 +252,50 @@ class WidgetConfigViewModel(application: Application) : AndroidViewModel(applica
     }
 
     override fun onCleared() {
+        previewJob?.cancel()
         if (!savedSuccessfully) stagedImageFiles.forEach(File::delete)
         super.onCleared()
+    }
+
+    private fun refreshPreview() {
+        val state = _uiState.value
+        val classId = state.selectedClassId ?: return
+        val background = state.background.copy(
+            colorStart = parseColor(state.firstColorInput) ?: state.background.colorStart,
+            colorEnd = parseColor(state.secondColorInput) ?: state.background.colorEnd,
+        )
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch {
+            try {
+                delay(100)
+                val model = withContext(Dispatchers.IO) {
+                    WidgetDataRepository.preview(
+                        appContext,
+                        state.widgetType,
+                        classId,
+                        background,
+                    )
+                }
+                _uiState.update { current ->
+                    if (current.appWidgetId == state.appWidgetId &&
+                        current.selectedClassId == classId &&
+                        current.background == state.background &&
+                        current.firstColorInput == state.firstColorInput &&
+                        current.secondColorInput == state.secondColorInput
+                    ) {
+                        current.copy(preview = model)
+                    } else {
+                        current
+                    }
+                }
+            } catch (error: SQLException) {
+                showError(error.message ?: "Не удалось обновить предпросмотр виджета.")
+            } catch (error: IllegalStateException) {
+                showError(error.message ?: "Не удалось обновить предпросмотр виджета.")
+            } catch (error: IllegalArgumentException) {
+                showError(error.message ?: "Не удалось обновить предпросмотр виджета.")
+            }
+        }
     }
 
     private fun importImageFile(uri: Uri, appWidgetId: Int): ImportedImage {

@@ -5,7 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
@@ -43,14 +43,12 @@ class UpdateWorker(
     private fun showNotification(info: UpdateInfo) {
         val channelId = "lessonly_updates"
         val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(
-                channelId,
-                "Обновления Lessonly",
-                NotificationManager.IMPORTANCE_DEFAULT,
-            )
-            manager.createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(
+            channelId,
+            "Обновления Lessonly",
+            NotificationManager.IMPORTANCE_DEFAULT,
+        )
+        manager.createNotificationChannel(channel)
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -69,7 +67,8 @@ class UpdateWorker(
             .build()
         try {
             NotificationManagerCompat.from(applicationContext).notify(7001, notification)
-        } catch (_: SecurityException) {
+        } catch (error: SecurityException) {
+            Log.w("UpdateWorker", "Notification permission is unavailable.", error)
         }
     }
 }

@@ -3,24 +3,24 @@
 3    package="ru.lessonwidget.test" >
 4
 5    <uses-sdk
-5-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:5:5-74
+5-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:5:5-74
 6        android:minSdkVersion="26"
-6-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:5:15-41
+6-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:5:15-41
 7        android:targetSdkVersion="35" />
-7-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:5:42-71
+7-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:5:42-71
 8
 9    <instrumentation
-9-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:11:5-15:65
+9-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:11:5-15:65
 10        android:name="androidx.test.runner.AndroidJUnitRunner"
-10-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:11:22-76
+10-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:11:22-76
 11        android:functionalTest="false"
-11-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:14:22-52
+11-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:14:22-52
 12        android:handleProfiling="false"
-12-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:13:22-53
+12-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:13:22-53
 13        android:label="Tests for ru.lessonwidget"
-13-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:15:22-63
+13-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:15:22-63
 14        android:targetPackage="ru.lessonwidget" />
-14-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:12:22-61
+14-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:12:22-61
 15
 16    <queries>
 16-->[androidx.test:runner:1.6.2] /home/arseniy/.gradle/caches/8.14.8/transforms/fa7629e983530081e56c23806850a906/transformed/runner-1.6.2/AndroidManifest.xml:24:5-28:15
@@ -40,12 +40,12 @@
 22-->[androidx.test:core:1.6.1] /home/arseniy/.gradle/caches/8.14.8/transforms/13a6dae49ba1c778342785c6eeb295dd/transformed/core-1.6.1/AndroidManifest.xml:24:22-69
 23
 24    <application
-24-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:7:5-9:19
+24-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:7:5-9:19
 25        android:debuggable="true"
 26        android:extractNativeLibs="false" >
 27        <uses-library android:name="android.test.runner" />
-27-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:8:9-60
-27-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest14157263704127440269.xml:8:23-57
+27-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:8:9-60
+27-->/home/arseniy/Documents/Code/LessonWidget/app/build/intermediates/tmp/manifest/androidTest/debug/tempFile1ProcessTestManifest16775952547685404412.xml:8:23-57
 28
 29        <activity
 29-->[androidx.test:core:1.6.1] /home/arseniy/.gradle/caches/8.14.8/transforms/13a6dae49ba1c778342785c6eeb295dd/transformed/core-1.6.1/AndroidManifest.xml:27:9-34:20

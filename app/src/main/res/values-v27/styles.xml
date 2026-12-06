@@ -1,0 +1,22 @@
+<resources>
+    <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/lessonly_dark_primary</item>
+        <item name="android:statusBarColor">@color/lessonly_dark_background</item>
+        <item name="android:navigationBarColor">@color/lessonly_dark_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/lessonly_dark_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/lessonly_light_primary</item>
+        <item name="android:statusBarColor">@color/lessonly_light_background</item>
+        <item name="android:navigationBarColor">@color/lessonly_light_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/lessonly_light_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

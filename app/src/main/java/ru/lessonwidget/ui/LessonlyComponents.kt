@@ -93,7 +93,7 @@ fun subjectIconRes(subjectName: String): Int {
         "математ" in normalized || "алгебр" in normalized -> R.drawable.ic_subject_math
         "вероят" in normalized || "статист" in normalized -> R.drawable.ic_subject_probability
         "русск" in normalized || "родной язык" in normalized -> R.drawable.ic_subject_russian
-        "литератур" in normalized -> R.drawable.ic_subject_literature
+        "литератур" in normalized -> R.drawable.ic_nav_diary_asset
         "англий" in normalized || "немец" in normalized || "француз" in normalized ||
             "иностран" in normalized -> R.drawable.ic_subject_foreign_language
         "информат" in normalized || "программ" in normalized || "компьютер" in normalized ->

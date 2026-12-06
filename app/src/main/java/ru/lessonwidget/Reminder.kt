@@ -137,12 +137,6 @@ object ReminderScheduler {
                 )
                 .setContentIntent(openApp)
                 .setAutoCancel(true)
-                .setSound(if (sound && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                } else null)
-                .setVibrate(if (vibration && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                    longArrayOf(0, 180, 90, 180)
-                } else null)
                 .build(),
         )
         try {

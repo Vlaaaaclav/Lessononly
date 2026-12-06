@@ -33,6 +33,7 @@ object Store {
     private const val KEY_WIDGET_THEME = "widget_theme"
     private const val KEY_WIDGET_BACKGROUND_PREFIX = "widget_background_"
     private const val KEY_WIDGET_CLASS_PREFIX = "widget_class_"
+    private const val KEY_WIDGET_NAME_PREFIX = "widget_name_"
     private const val KEY_WIDGET_TEXT_SCALE = "widget_text_scale"
     private const val KEY_WIDGET_SHOW_LATER = "widget_show_later"
     private const val KEY_WIDGET_LATER_COUNT = "widget_later_count"
@@ -341,8 +342,8 @@ object Store {
                 val json = JSONObject(raw)
                 WidgetBackground(
                     type = WidgetBackgroundType.valueOf(json.optString("type", "DEFAULT")),
-                    colorStart = json.optInt("colorStart", 0xFF263D59.toInt()),
-                    colorEnd = json.optInt("colorEnd", 0xFF17283B.toInt()),
+                    colorStart = json.optInt("colorStart", 0xFF111827.toInt()),
+                    colorEnd = json.optInt("colorEnd", 0xFF0B101B.toInt()),
                     direction = GradientDirection.valueOf(json.optString("direction", "DIAGONAL")),
                     alpha = json.optInt("alpha", 255).coerceIn(0, 255),
                     imageFileName = json.optString("imageFileName")
@@ -384,6 +385,7 @@ object Store {
         val previous = widgetBackground(context, appWidgetId)
         AppSettings.remove(context, "$KEY_WIDGET_BACKGROUND_PREFIX$appWidgetId")
         AppSettings.remove(context, "$KEY_WIDGET_CLASS_PREFIX$appWidgetId")
+        AppSettings.remove(context, "$KEY_WIDGET_NAME_PREFIX$appWidgetId")
         previous.imageFileName?.let {
             java.io.File(context.filesDir, "widget-backgrounds/$it").delete()
         }
@@ -401,6 +403,18 @@ object Store {
         require(Store.schoolClasses(context).any { it.id == classId }) { "Выбранный класс не найден." }
         AppSettings.put(context, "$KEY_WIDGET_CLASS_PREFIX$appWidgetId", classId)
         requestWidgetRefresh(context, appWidgetId)
+    }
+
+    fun widgetName(context: Context, appWidgetId: Int): String =
+        AppSettings.string(context, "$KEY_WIDGET_NAME_PREFIX$appWidgetId", "")
+
+    fun saveWidgetName(context: Context, appWidgetId: Int, name: String) {
+        require(appWidgetId >= 0) { "Invalid app widget ID." }
+        val normalizedName = name.trim()
+        require(normalizedName.length in 1..40) {
+            "Название виджета должно содержать от 1 до 40 символов."
+        }
+        AppSettings.put(context, "$KEY_WIDGET_NAME_PREFIX$appWidgetId", normalizedName)
     }
 
     fun remindersEnabled(context: Context): Boolean =
@@ -1131,16 +1145,17 @@ enum class GradientDirection {
 
 data class WidgetBackground(
     val type: WidgetBackgroundType = WidgetBackgroundType.DEFAULT,
-    val colorStart: Int = 0xFF172438.toInt(),
-    val colorEnd: Int = 0xFF0B111C.toInt(),
+    val colorStart: Int = 0xFF111827.toInt(),
+    val colorEnd: Int = 0xFF0B101B.toInt(),
     val direction: GradientDirection = GradientDirection.DIAGONAL,
     val alpha: Int = 255,
     val imageFileName: String? = null,
 )
 
 data class WidgetStyle(
-    val backgroundStart: Int = 0xFF172438.toInt(),
-    val backgroundEnd: Int = 0xFF0B111C.toInt(),
+    val backgroundStart: Int = 0xFF111827.toInt(),
+    val backgroundEnd: Int = 0xFF0B101B.toInt(),
+    val accentColor: Int = 0xFF378BFA.toInt(),
     val textScale: Float = 1.0f,
     val showLater: Boolean = true,
     val laterCount: Int = 2,
@@ -1157,11 +1172,11 @@ data class WidgetStyle(
     companion object {
         val palettes = listOf(
             WidgetStyle(),
-            WidgetStyle(0xFF523A8C.toInt(), 0xFF241846.toInt()),
-            WidgetStyle(0xFF26735E.toInt(), 0xFF123D3D.toInt()),
-            WidgetStyle(0xFFAD5A3A.toInt(), 0xFF572E4A.toInt()),
+            WidgetStyle(0xFF14243A.toInt(), 0xFF0A1423.toInt(), 0xFF5AA2FF.toInt()),
+            WidgetStyle(0xFF182333.toInt(), 0xFF0B111C.toInt(), 0xFF78B4FF.toInt()),
+            WidgetStyle(0xFF172239.toInt(), 0xFF0A101D.toInt(), 0xFF4F83E8.toInt()),
         )
 
-        val paletteNames = listOf("Океан", "Аметист", "Лес", "Закат")
+        val paletteNames = listOf("Графит", "Океан", "Сталь", "Индиго")
     }
 }
