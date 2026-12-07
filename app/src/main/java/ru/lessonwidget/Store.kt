@@ -218,6 +218,35 @@ object Store {
         requestWidgetRefresh(context)
     }
 
+    fun syncNetSchoolSchedule(
+        context: Context,
+        lessons: List<NetSchoolLesson>,
+        profileId: Int,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        syncedAtMillis: Long,
+        classId: String = selectedClassId(context),
+    ): NetSchoolScheduleSync.Result {
+        val current = ClassScheduleRepository.schedule(context, classId)
+        val result = NetSchoolScheduleSync.merge(
+            existing = current.events,
+            incoming = lessons,
+            profileId = profileId,
+            startDate = startDate,
+            endDate = endDate,
+            syncedAtMillis = syncedAtMillis,
+        )
+        ClassScheduleRepository.save(context, current.copy(events = result.events))
+        ReminderScheduler.scheduleNext(context)
+        requestWidgetRefresh(context)
+        AppSettings.put(context, "netschool_last_sync_$profileId", syncedAtMillis.toString())
+        return result
+    }
+
+    fun netSchoolLastSyncMillis(context: Context, profileId: Int): Long? =
+        AppSettings.string(context, "netschool_last_sync_$profileId", "")
+            .toLongOrNull()
+
     /** Текущее расписание с событиями. Если сохранённый текст вдруг не разбирается — берётся исходное. */
     fun scheduleWeek(context: Context, classId: String = selectedClassId(context)): Map<DayOfWeek, List<Lesson>> {
         val plan = localSchedulePlan(context, classId)
@@ -274,6 +303,16 @@ object Store {
         e.repeatFrom?.let { put("repeatFrom", it.toString()) }
         e.repeatUntil?.let { put("repeatUntil", it.toString()) }
         put("excludedDates", JSONArray(e.excludedDates.sorted().map(LocalDate::toString)))
+        put("source", e.source.name)
+        e.externalId?.let { put("externalId", it) }
+        e.profileId?.let { put("profileId", it) }
+        e.syncedAtMillis?.let { put("syncedAtMillis", it) }
+        put("teacherNames", JSONArray(e.teacherNames))
+        put("lessonTheme", e.lessonTheme)
+        e.subjectId?.let { put("subjectId", it) }
+        put("assignmentIds", JSONArray(e.assignmentIds))
+        e.lessonNumber?.let { put("lessonNumber", it) }
+        put("userModified", e.userModified)
     }
 
     private fun fromJson(o: JSONObject) = CustomEvent(
@@ -299,6 +338,22 @@ object Store {
         excludedDates = o.optJSONArray("excludedDates")?.let { array ->
             (0 until array.length()).map { LocalDate.parse(array.getString(it)) }.toSet()
         }.orEmpty(),
+        source = o.optString("source", "MANUAL").let {
+            EventSource.entries.firstOrNull { source -> source.name == it } ?: EventSource.MANUAL
+        },
+        externalId = o.optString("externalId").takeIf(String::isNotBlank),
+        profileId = o.optInt("profileId").takeIf { it > 0 },
+        syncedAtMillis = o.optLong("syncedAtMillis").takeIf { it > 0 },
+        teacherNames = o.optJSONArray("teacherNames")?.let { array ->
+            (0 until array.length()).map { array.getString(it) }
+        }.orEmpty(),
+        lessonTheme = o.optString("lessonTheme"),
+        subjectId = o.optInt("subjectId").takeIf { it > 0 },
+        assignmentIds = o.optJSONArray("assignmentIds")?.let { array ->
+            (0 until array.length()).map { array.optInt(it) }.filter { it > 0 }
+        }.orEmpty(),
+        lessonNumber = o.optInt("lessonNumber").takeIf { it > 0 },
+        userModified = o.optBoolean("userModified", false),
     )
 
     fun widgetStyle(context: Context): WidgetStyle {

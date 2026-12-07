@@ -5,8 +5,115 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
 
 class NetSchoolDataTest {
+    @Test
+    fun scheduleSyncGroupsAndSortsImportedLessonsWithoutDuplicates() {
+        val profileId = 42
+        val start = LocalDate.of(2026, 12, 7)
+        val end = LocalDate.of(2026, 12, 13)
+        val lessons = listOf(
+            NetSchoolLesson(
+                classMeetingId = 102,
+                date = "2026-12-08T00:00:00",
+                number = 2,
+                startTime = "10:50",
+                endTime = "11:35",
+                room = "",
+                subjectName = "Алгебра",
+                assignments = emptyList(),
+            ),
+            NetSchoolLesson(
+                classMeetingId = 101,
+                date = "2026-12-08T00:00:00",
+                number = 1,
+                startTime = "10:00",
+                endTime = "10:45",
+                room = "",
+                subjectName = "Биология",
+                assignments = emptyList(),
+            ),
+        )
+
+        val first = NetSchoolScheduleSync.merge(
+            emptyList(),
+            lessons,
+            profileId,
+            start,
+            end,
+            1_000L,
+        )
+        val second = NetSchoolScheduleSync.merge(
+            first.events,
+            lessons,
+            profileId,
+            start,
+            end,
+            2_000L,
+        )
+
+        assertEquals(2, second.importedCount + second.updatedCount)
+        assertEquals(0, second.importedCount)
+        assertEquals(2, second.updatedCount)
+        assertEquals(2, second.events.size)
+        assertEquals(
+            listOf("Биология", "Алгебра"),
+            second.events.sortedBy { it.start }.map { it.title },
+        )
+    }
+
+    @Test
+    fun scheduleSyncProtectsUserModifiedAndPreservesManualEvents() {
+        val profileId = 7
+        val date = LocalDate.of(2026, 12, 7)
+        val imported = CustomEvent(
+            id = "netschool-7-101",
+            title = "Биология",
+            start = LocalTime.of(10, 0),
+            end = LocalTime.of(10, 45),
+            date = date,
+            weekday = null,
+            source = EventSource.NETSCHOOL,
+            externalId = "101",
+            profileId = profileId,
+            userModified = true,
+        )
+        val manual = CustomEvent(
+            id = "manual",
+            title = "Кружок",
+            start = LocalTime.of(15, 0),
+            end = LocalTime.of(16, 0),
+            date = date,
+            weekday = null,
+        )
+        val external = NetSchoolLesson(
+            classMeetingId = 101,
+            date = "2026-12-07",
+            number = 1,
+            startTime = "11:00",
+            endTime = "11:45",
+            room = "",
+            subjectName = "Изменённая биология",
+            assignments = emptyList(),
+        )
+
+        val result = NetSchoolScheduleSync.merge(
+            listOf(manual, imported),
+            listOf(external),
+            profileId,
+            date,
+            date,
+            3_000L,
+        )
+
+        assertTrue(result.events.any { it.id == "manual" })
+        val merged = result.events.first { it.id == "netschool-7-101" }
+        assertTrue(merged.userModified)
+        assertEquals(LocalTime.of(10, 0), merged.start)
+        assertEquals("Биология", merged.title)
+    }
     @Test
     fun combinesGradesTermsLessonsAndHomework() {
         val years = NetSchoolPayloadParser.parseSchoolYears(

@@ -11,6 +11,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.lessonwidget.NetSchoolAccountUiState
 import ru.lessonwidget.NetSchoolAccountViewModel
+import java.time.format.DateTimeFormatter
+import java.time.Instant
+import java.time.ZoneId
 
 @Composable
 fun NetSchoolAccountRoute(
@@ -42,6 +46,9 @@ fun NetSchoolAccountRoute(
         onDismissProfilePicker = viewModel::dismissProfilePicker,
         onLogout = viewModel::logout,
         onOpenDiary = onOpenDiary,
+        onSetImportStartDate = viewModel::setImportStartDate,
+        onSetImportEndDate = viewModel::setImportEndDate,
+        onImportSchedule = viewModel::importSchedule,
     )
 }
 
@@ -56,6 +63,9 @@ fun NetSchoolAccountScreen(
     onDismissProfilePicker: () -> Unit,
     onLogout: () -> Unit,
     onOpenDiary: () -> Unit,
+    onSetImportStartDate: (String) -> Unit,
+    onSetImportEndDate: (String) -> Unit,
+    onImportSchedule: () -> Unit,
 ) {
     var showLogoutConfirmation by rememberSaveable { mutableStateOf(false) }
 
@@ -112,6 +122,58 @@ fun NetSchoolAccountScreen(
                     subtitle = "Оценки, результаты и домашние задания",
                     onClick = onOpenDiary,
                 )
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(LessonlySpacing.medium),
+                        verticalArrangement = Arrangement.spacedBy(LessonlySpacing.small),
+                    ) {
+                        Text(
+                            "Импорт расписания",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        OutlinedTextField(
+                            value = state.importStartDate.toString(),
+                            onValueChange = onSetImportStartDate,
+                            label = { Text("Начало периода") },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !state.isImporting,
+                        )
+                        OutlinedTextField(
+                            value = state.importEndDate.toString(),
+                            onValueChange = onSetImportEndDate,
+                            label = { Text("Конец периода") },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !state.isImporting,
+                        )
+                        if (state.importStatus.isNotBlank()) {
+                            Text(state.importStatus, style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (state.lastSyncMillis != null) {
+                            val date = Instant.ofEpochMilli(state.lastSyncMillis)
+                                .atZone(ZoneId.systemDefault())
+                                .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+                            Text(
+                                "Последняя синхронизация: $date",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (state.importedCount + state.updatedCount + state.removedCount > 0) {
+                            Text(
+                                "Добавлено: ${state.importedCount} · Обновлено: ${state.updatedCount} · Удалено: ${state.removedCount}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onImportSchedule,
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !state.isImporting,
+                        ) {
+                            Text(if (state.lastSyncMillis == null) "Импортировать расписание" else "Обновить расписание")
+                        }
+                    }
+                }
             }
             OutlinedButton(
                 onClick = { showLogoutConfirmation = true },

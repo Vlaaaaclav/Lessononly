@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -83,6 +84,69 @@ class ScheduleTest {
 
         assertTrue(monday.isLunchBreak)
         assertTrue(thursday.isLunchBreak)
+    }
+
+    @Test
+    fun lessonBreakAndNextLessonUseExactTransitionBoundaries() {
+        val transitions = Planner(
+            mapOf(
+                DayOfWeek.TUESDAY to listOf(
+                    Lesson("Биология", LocalTime.of(10, 0), LocalTime.of(10, 45)),
+                    Lesson("Алгебра", LocalTime.of(10, 50), LocalTime.of(11, 35)),
+                ),
+            ),
+            emptyList(),
+        )
+
+        val beforeEnd = transitions.compute(LocalDateTime.of(2026, 12, 1, 10, 44, 59))
+        assertTrue(beforeEnd.primaryIsCurrent)
+        assertEquals("Биология", beforeEnd.primary?.subject)
+        assertEquals(LocalDateTime.of(2026, 12, 1, 10, 45), beforeEnd.phaseEnd)
+
+        val atEnd = transitions.compute(LocalDateTime.of(2026, 12, 1, 10, 45))
+        assertTrue(atEnd.isBreak)
+        assertFalse(atEnd.primaryIsCurrent)
+        assertEquals("Алгебра", atEnd.primary?.subject)
+        assertEquals(LocalDateTime.of(2026, 12, 1, 10, 50), atEnd.phaseEnd)
+
+        val duringBreak = transitions.compute(LocalDateTime.of(2026, 12, 1, 10, 49, 59))
+        assertTrue(duringBreak.isBreak)
+        assertEquals(LocalDateTime.of(2026, 12, 1, 10, 50), duringBreak.phaseEnd)
+
+        val atNextStart = transitions.compute(LocalDateTime.of(2026, 12, 1, 10, 50))
+        assertTrue(atNextStart.primaryIsCurrent)
+        assertEquals("Алгебра", atNextStart.primary?.subject)
+        assertEquals(LocalDateTime.of(2026, 12, 1, 11, 35), atNextStart.phaseEnd)
+    }
+
+    @Test
+    fun bellScheduleRejectsOverlappingIntervals() {
+        val schedule = BellSchedule(
+            "test",
+            "Тест",
+            listOf(
+                LessonBell(LocalTime.of(8, 0), LocalTime.of(8, 45)),
+                LessonBell(LocalTime.of(8, 40), LocalTime.of(9, 25)),
+            ),
+        )
+
+        assertEquals(
+            "Урок 2 пересекается с предыдущим интервалом.",
+            schedule.validationError(),
+        )
+    }
+
+    @Test
+    fun shiftingBellIntervalKeepsItsDuration() {
+        val bell = LessonBell(LocalTime.of(10, 50), LocalTime.of(11, 35))
+        val shifted = bell.shift(5)
+
+        assertEquals(LocalTime.of(10, 55), shifted.start)
+        assertEquals(LocalTime.of(11, 40), shifted.end)
+        assertEquals(
+            Duration.between(bell.start, bell.end),
+            Duration.between(shifted.start, shifted.end),
+        )
     }
 
     @Test
@@ -658,7 +722,7 @@ class ScheduleTest {
     }
 
     @Test
-    fun bellScheduleLeavesOverlappingIntervalsForConflictConfirmation() {
+    fun bellScheduleRejectsOverlappingIntervalsBeforeConflictConfirmation() {
         val profile = BellSchedule(
             "overlap",
             "Ошибочное",
@@ -668,7 +732,10 @@ class ScheduleTest {
             ),
         )
 
-        assertNull(profile.validationError())
+        assertEquals(
+            "Урок 2 пересекается с предыдущим интервалом.",
+            profile.validationError(),
+        )
         val conflicts = ScheduleConflictValidator.findConflicts(
             mapOf(
                 DayOfWeek.TUESDAY to listOf(

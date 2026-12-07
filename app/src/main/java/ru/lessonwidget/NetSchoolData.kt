@@ -7,6 +7,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.TemporalAdjusters
@@ -85,6 +86,14 @@ data class NetSchoolDashboardResult(
     val failure: NetSchoolAuthException? = null,
 )
 
+data class NetSchoolScheduleResult(
+    val lessons: List<NetSchoolLesson>,
+    val isFromCache: Boolean,
+    val updatedAt: Long,
+    val profileId: Int,
+    val warning: String? = null,
+)
+
 internal data class NetSchoolGradeEntry(
     val lesson: NetSchoolLesson,
     val assignment: NetSchoolAssignment,
@@ -94,6 +103,130 @@ internal data class NetSchoolHomeworkEntry(
     val lesson: NetSchoolLesson,
     val assignment: NetSchoolAssignment,
 )
+
+object NetSchoolScheduleSync {
+    data class Result(
+        val events: List<CustomEvent>,
+        val importedCount: Int,
+        val updatedCount: Int,
+        val removedCount: Int,
+    )
+
+    fun merge(
+        existing: List<CustomEvent>,
+        incoming: List<NetSchoolLesson>,
+        profileId: Int,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        syncedAtMillis: Long,
+    ): Result {
+        val incomingByExternalId = incoming.mapNotNull { lesson ->
+            val date = lesson.date.take(10).toLocalDateOrNull() ?: return@mapNotNull null
+            val start = lesson.startTime.take(5).toLocalTimeOrNull()
+            val end = lesson.endTime.take(5).toLocalTimeOrNull()
+            if (lesson.classMeetingId <= 0 || date.isBefore(startDate) || date.isAfter(endDate) ||
+                start == null || end == null || !end.isAfter(start)
+            ) {
+                null
+            } else {
+                lesson.classMeetingId.toString() to lesson.toImportedEvent(
+                    profileId = profileId,
+                    date = date,
+                    start = start,
+                    end = end,
+                    syncedAtMillis = syncedAtMillis,
+                )
+            }
+        }.toMap().toMutableMap()
+
+        var importedCount = 0
+        var updatedCount = 0
+        var removedCount = 0
+        val output = mutableListOf<CustomEvent>()
+
+        existing.forEach { event ->
+            val isManagedInRange = event.source == EventSource.NETSCHOOL &&
+                event.profileId == profileId &&
+                event.date != null &&
+                !event.date.isBefore(startDate) &&
+                !event.date.isAfter(endDate)
+            if (!isManagedInRange) {
+                output += event
+                return@forEach
+            }
+            val incomingEvent = incomingByExternalId[event.externalId]
+            if (incomingEvent == null) {
+                if (event.userModified) {
+                    output += event
+                } else {
+                    removedCount++
+                }
+            } else {
+                event.externalId?.let(incomingByExternalId::remove)
+                val merged = if (event.userModified) {
+                    incomingEvent.copy(
+                        id = event.id,
+                        title = event.title,
+                        date = event.date,
+                        start = event.start,
+                        end = event.end,
+                        userModified = true,
+                    )
+                } else {
+                    incomingEvent.copy(id = event.id)
+                }
+                output += merged
+                updatedCount++
+            }
+        }
+
+        incomingByExternalId.values.forEach { event ->
+            output += event
+            importedCount++
+        }
+
+        return Result(output, importedCount, updatedCount, removedCount)
+    }
+
+    private fun NetSchoolLesson.toImportedEvent(
+        profileId: Int,
+        date: LocalDate,
+        start: LocalTime,
+        end: LocalTime,
+        syncedAtMillis: Long,
+    ) = CustomEvent(
+        id = "netschool-$profileId-$classMeetingId",
+        title = subjectName.trim().ifEmpty { "Занятие" },
+        start = start,
+        end = end,
+        date = date,
+        weekday = null,
+        repeatFrequency = EventRepeatFrequency.ONCE,
+        source = EventSource.NETSCHOOL,
+        externalId = classMeetingId.toString(),
+        profileId = profileId,
+        syncedAtMillis = syncedAtMillis,
+        teacherNames = teacherNames,
+        lessonTheme = lessonTheme,
+        subjectId = subjectId.takeIf { it > 0 },
+        assignmentIds = assignments.map(NetSchoolAssignment::id).filter { it > 0 },
+        lessonNumber = number.takeIf { it > 0 },
+    )
+
+    private fun String.toLocalDateOrNull(): LocalDate? =
+        try {
+            LocalDate.parse(take(10), java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)
+        } catch (_: DateTimeParseException) {
+            null
+        }
+
+    private fun String.toLocalTimeOrNull(): LocalTime? =
+        try {
+            LocalTime.parse(take(5))
+        } catch (_: Exception) {
+            null
+        }
+}
 
 internal object NetSchoolDiaryLogic {
     fun grades(dashboard: NetSchoolDashboard): List<NetSchoolGradeEntry> =
@@ -176,6 +309,53 @@ class NetSchoolDataRepository(
 ) {
     private val appContext = context.applicationContext
     private val api = NetSchoolApi()
+
+    suspend fun loadSchedule(
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): NetSchoolScheduleResult = withContext(Dispatchers.IO) {
+        require(!endDate.isBefore(startDate)) { "Дата окончания раньше даты начала." }
+        val session = auth.currentSession() ?: throw NetSchoolInvalidSessionException()
+        val profileId = session.selectedProfileId ?: throw NetSchoolProfileNotSelectedException()
+        val cacheKey = "netschool-schedule:$profileId:${startDate}:${endDate}"
+        val cached = readScheduleCache(cacheKey, profileId)
+
+        try {
+            val lessons = auth.withAuthorizedSession { authorized ->
+                val meetings = api.getArray(
+                    authorized,
+                    "api/mobile/classmeetings",
+                    listOf(
+                        "studentIds" to profileId.toString(),
+                        "startDate" to "${startDate.format(DATE_FORMAT)}T00:00:00",
+                        "endDate" to "${endDate.plusDays(1).format(DATE_FORMAT)}T00:00:00",
+                    ),
+                )
+                NetSchoolPayloadParser.parseLessons(meetings)
+            }.sortedWith(compareBy<NetSchoolLesson>({ it.date }, { it.startTime }, { it.number }))
+            val updatedAt = System.currentTimeMillis()
+            try {
+                writeScheduleCache(cacheKey, profileId, lessons, updatedAt)
+            } catch (_: Exception) {
+                // The remote result is still valid if the local cache cannot be updated.
+            }
+            NetSchoolScheduleResult(
+                lessons = lessons,
+                isFromCache = false,
+                updatedAt = updatedAt,
+                profileId = profileId,
+            )
+        } catch (error: NetSchoolAuthException) {
+            if (cached != null) {
+                cached.copy(
+                    isFromCache = true,
+                    warning = error.message ?: "Не удалось обновить расписание NetSchool.",
+                )
+            } else {
+                throw error
+            }
+        }
+    }
 
     suspend fun loadDashboard(
         weekStart: LocalDate = currentWeekStart(),
@@ -374,6 +554,68 @@ class NetSchoolDataRepository(
         } catch (e: android.database.SQLException) {
             throw NetSchoolDataException("Не удалось сохранить дневник на устройстве.", e)
         }
+    }
+
+    private fun readScheduleCache(category: String, profileId: Int): NetSchoolScheduleResult? {
+        return try {
+            val cache = DatabaseStore.netSchoolCache(appContext, category) ?: return null
+            val payload = auth.decryptCachePayload(cache)
+            val array = JSONArray(payload)
+            val lessons = (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                NetSchoolLesson(
+                    classMeetingId = item.optInt("classMeetingId"),
+                    date = item.optString("date"),
+                    number = item.optInt("number"),
+                    startTime = item.optString("startTime"),
+                    endTime = item.optString("endTime"),
+                    room = item.optString("room"),
+                    subjectName = item.optString("subjectName"),
+                    assignments = emptyList(),
+                    subjectId = item.optInt("subjectId"),
+                    teacherNames = item.optString("teacherNames")
+                        .split('|').filter(String::isNotBlank),
+                    lessonTheme = item.optString("lessonTheme"),
+                )
+            }
+            val updatedAt = DatabaseStore.netSchoolCacheUpdatedAt(appContext, category) ?: 0L
+            NetSchoolScheduleResult(
+                lessons = lessons,
+                isFromCache = true,
+                updatedAt = updatedAt,
+                profileId = profileId,
+            )
+        } catch (_: JSONException) {
+            null
+        } catch (_: NetSchoolAuthException) {
+            null
+        }
+    }
+
+    private fun writeScheduleCache(
+        category: String,
+        profileId: Int,
+        lessons: List<NetSchoolLesson>,
+        updatedAt: Long,
+    ) {
+        val array = JSONArray().apply {
+            lessons.forEach { lesson ->
+                put(JSONObject().apply {
+                    put("classMeetingId", lesson.classMeetingId)
+                    put("date", lesson.date)
+                    put("number", lesson.number)
+                    put("startTime", lesson.startTime)
+                    put("endTime", lesson.endTime)
+                    put("room", lesson.room)
+                    put("subjectName", lesson.subjectName)
+                    put("subjectId", lesson.subjectId)
+                    put("teacherNames", lesson.teacherNames.joinToString("|"))
+                    put("lessonTheme", lesson.lessonTheme)
+                })
+            }
+        }
+        val encrypted = auth.encryptCachePayload(array.toString())
+        DatabaseStore.saveNetSchoolCache(appContext, category, encrypted, updatedAt)
     }
 
     private fun cacheKey(profileId: Int, weekStart: LocalDate, yearId: Int?): String =

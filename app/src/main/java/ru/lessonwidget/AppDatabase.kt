@@ -48,6 +48,16 @@ data class EventEntity(
     val repeatFrom: String?,
     val repeatUntil: String?,
     val excludedDates: String,
+    @ColumnInfo(defaultValue = "'MANUAL'") val source: String = "MANUAL",
+    val externalId: String? = null,
+    val profileId: Int? = null,
+    val syncedAtMillis: Long? = null,
+    val teacherNames: String = "",
+    val lessonTheme: String = "",
+    val subjectId: Int? = null,
+    val assignmentIds: String = "",
+    val lessonNumber: Int? = null,
+    @ColumnInfo(defaultValue = "0") val userModified: Boolean = false,
 )
 
 @Entity(tableName = "daily_schedules")
@@ -221,7 +231,7 @@ interface LessonDao {
         LegacyPayloadBackupEntity::class,
         NetSchoolHomeworkStatusEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -246,6 +256,7 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_6_7,
                     MIGRATION_7_8,
                     MIGRATION_8_9,
+                    MIGRATION_9_10,
                 ).build().also { instance = it }
             }
 
@@ -348,6 +359,20 @@ abstract class AppDatabase : RoomDatabase() {
                         "updatedAt INTEGER NOT NULL, " +
                         "PRIMARY KEY(profileId, assignmentKey))",
                 )
+            }
+        }
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE events ADD COLUMN source TEXT NOT NULL DEFAULT 'MANUAL'")
+                db.execSQL("ALTER TABLE events ADD COLUMN externalId TEXT")
+                db.execSQL("ALTER TABLE events ADD COLUMN profileId INTEGER")
+                db.execSQL("ALTER TABLE events ADD COLUMN syncedAtMillis INTEGER")
+                db.execSQL("ALTER TABLE events ADD COLUMN teacherNames TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE events ADD COLUMN lessonTheme TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE events ADD COLUMN subjectId INTEGER")
+                db.execSQL("ALTER TABLE events ADD COLUMN assignmentIds TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE events ADD COLUMN lessonNumber INTEGER")
+                db.execSQL("ALTER TABLE events ADD COLUMN userModified INTEGER NOT NULL DEFAULT 0")
             }
         }
     }
@@ -887,6 +912,16 @@ object DatabaseStore {
         repeatFrom = repeatFrom?.toString(),
         repeatUntil = repeatUntil?.toString(),
         excludedDates = excludedDates.sorted().joinToString(","),
+        source = source.name,
+        externalId = externalId,
+        profileId = profileId,
+        syncedAtMillis = syncedAtMillis,
+        teacherNames = teacherNames.joinToString("|"),
+        lessonTheme = lessonTheme,
+        subjectId = subjectId,
+        assignmentIds = assignmentIds.joinToString(","),
+        lessonNumber = lessonNumber,
+        userModified = userModified,
     )
 
     private fun EventEntity.toModel() = CustomEvent(
@@ -901,6 +936,16 @@ object DatabaseStore {
         repeatFrom = repeatFrom?.let(LocalDate::parse),
         repeatUntil = repeatUntil?.let(LocalDate::parse),
         excludedDates = excludedDates.split(',').filter(String::isNotBlank).map(LocalDate::parse).toSet(),
+        source = EventSource.entries.firstOrNull { it.name == source } ?: EventSource.MANUAL,
+        externalId = externalId,
+        profileId = profileId,
+        syncedAtMillis = syncedAtMillis,
+        teacherNames = teacherNames.split('|').filter(String::isNotBlank),
+        lessonTheme = lessonTheme,
+        subjectId = subjectId,
+        assignmentIds = assignmentIds.split(',').mapNotNull(String::toIntOrNull),
+        lessonNumber = lessonNumber,
+        userModified = userModified,
     )
 
     private fun DailySchedule.toEntity(): DailyScheduleEntity {
@@ -1018,6 +1063,16 @@ object DatabaseStore {
                         entity.repeatFrom?.let { put("repeatFrom", it) }
                         entity.repeatUntil?.let { put("repeatUntil", it) }
                         put("excludedDates", entity.excludedDates)
+                        put("source", entity.source)
+                        entity.externalId?.let { put("externalId", it) }
+                        entity.profileId?.let { put("profileId", it) }
+                        entity.syncedAtMillis?.let { put("syncedAtMillis", it) }
+                        put("teacherNames", entity.teacherNames)
+                        put("lessonTheme", entity.lessonTheme)
+                        entity.subjectId?.let { put("subjectId", it) }
+                        put("assignmentIds", entity.assignmentIds)
+                        entity.lessonNumber?.let { put("lessonNumber", it) }
+                        put("userModified", entity.userModified)
                     })
                 }
             })
@@ -1062,6 +1117,16 @@ object DatabaseStore {
                     repeatFrom = event.stringOrNull("repeatFrom"),
                     repeatUntil = event.stringOrNull("repeatUntil"),
                     excludedDates = event.optString("excludedDates"),
+                    source = event.optString("source", "MANUAL"),
+                    externalId = event.stringOrNull("externalId"),
+                    profileId = event.optInt("profileId").takeIf { it > 0 },
+                    syncedAtMillis = event.optLong("syncedAtMillis").takeIf { it > 0 },
+                    teacherNames = event.optString("teacherNames"),
+                    lessonTheme = event.optString("lessonTheme"),
+                    subjectId = event.optInt("subjectId").takeIf { it > 0 },
+                    assignmentIds = event.optString("assignmentIds"),
+                    lessonNumber = event.optInt("lessonNumber").takeIf { it > 0 },
+                    userModified = event.optBoolean("userModified", false),
                 ).toModel()
             },
             dailySchedules = (0 until dailyArray.length()).map { index ->

@@ -169,6 +169,7 @@ fun ScheduleEditScreen(
 ) {
     var copyDaySource by remember { mutableStateOf<DayOfWeek?>(null) }
     var showOcrConsent by remember { mutableStateOf(false) }
+    var deleteLesson by remember { mutableStateOf<Pair<DayOfWeek, Int>?>(null) }
     if (state.saved) {
         androidx.compose.runtime.LaunchedEffect(Unit) { onBack() }
     }
@@ -239,6 +240,26 @@ fun ScheduleEditScreen(
                                 viewModel.editLessonTime(state.day, index, false, raw)
                             }
                         }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuickTimeControls(
+                                onMinus = { viewModel.adjustLessonTime(state.day, index, true, -5) },
+                                onPlus = { viewModel.adjustLessonTime(state.day, index, true, 5) },
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuickTimeControls(
+                                onMinus = { viewModel.adjustLessonTime(state.day, index, false, -5) },
+                                onPlus = { viewModel.adjustLessonTime(state.day, index, false, 5) },
+                            )
+                        }
+                        Text("Быстрая продолжительность", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf(35L, 40L, 45L).forEach { duration ->
+                                SupportButton("${duration} мин", {
+                                    viewModel.setLessonDuration(state.day, index, duration)
+                                }, Modifier.weight(1f))
+                            }
+                        }
                         SupportInput(lesson.subject, { viewModel.updateLesson(state.day, index, lesson.copy(subject = it)) }, "Название предмета")
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             DraftInput(
@@ -262,7 +283,11 @@ fun ScheduleEditScreen(
                             SupportButton("↑ Выше", { viewModel.moveLesson(state.day, index, -1) }, Modifier.weight(1f))
                             SupportButton("↓ Ниже", { viewModel.moveLesson(state.day, index, 1) }, Modifier.weight(1f))
                         }
-                        SupportButton("Удалить урок") { viewModel.removeLesson(state.day, index) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SupportButton("Вставить ниже", { viewModel.addLesson(index) }, Modifier.weight(1f))
+                            SupportButton("Дублировать", { viewModel.duplicateLesson(state.day, index) }, Modifier.weight(1f))
+                        }
+                        SupportButton("Удалить урок") { deleteLesson = state.day to index }
                     }
                     }
                 }
@@ -304,6 +329,16 @@ fun ScheduleEditScreen(
         } else Text("Загрузка расписания…")
     }
     state.confirmation?.let { SupportConfirm(it, viewModel::confirmSave, viewModel::dismissConfirmation) }
+    deleteLesson?.let { (day, index) ->
+        SupportConfirm(
+            "Удалить урок «${state.week[day]?.getOrNull(index)?.displayName ?: "без названия"}»?",
+            {
+                viewModel.removeLesson(day, index)
+                deleteLesson = null
+            },
+            { deleteLesson = null },
+        )
+    }
     if (showOcrConsent) {
         LessonlyAlertDialog(
             onDismissRequest = { showOcrConsent = false },
@@ -343,6 +378,17 @@ private fun TimeInput(
 }
 
 @Composable
+private fun QuickTimeControls(
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        SupportButton("−5 мин", onMinus, Modifier.weight(1f))
+        SupportButton("+5 мин", onPlus, Modifier.weight(1f))
+    }
+}
+
+@Composable
 private fun DraftInput(
     identity: String,
     initial: String,
@@ -370,6 +416,9 @@ fun ScheduleProfilesScreen(
     var profileName by remember { mutableStateOf("") }
     var profileNameError by remember { mutableStateOf("") }
     var deleteId by remember { mutableStateOf<String?>(null) }
+    var deleteBell by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    var deleteSubject by remember { mutableStateOf<Pair<DayOfWeek, Int>?>(null) }
+    var selectedProfileId by remember { mutableStateOf("") }
     SupportPage("Расписания и звонки", "Класс ${state.className} · звонки задают время, предметы и кабинеты хранятся по дням.", onBack) {
         if (plan == null) {
             Text(if (state.loading) "Загрузка…" else state.error)
@@ -391,7 +440,20 @@ fun ScheduleProfilesScreen(
                 }
             }
             Text("Профили звонков", style = MaterialTheme.typography.titleMedium)
-            plan.schedules.forEach { profile ->
+            val selectedProfileIdResolved = plan.schedules
+                .firstOrNull { it.id == selectedProfileId }
+                ?.id
+                ?: plan.defaultScheduleId
+            SupportCard {
+                SupportChoice(
+                    "Редактируемый профиль",
+                    plan.schedules.map { it.name },
+                    plan.schedules.indexOfFirst { it.id == selectedProfileIdResolved }.coerceAtLeast(0),
+                ) { position ->
+                    selectedProfileId = plan.schedules[position].id
+                }
+            }
+            plan.schedules.filter { it.id == selectedProfileIdResolved }.forEach { profile ->
                 SupportCard {
                     Text(profile.name, style = MaterialTheme.typography.titleMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -414,11 +476,36 @@ fun ScheduleProfilesScreen(
                             TimeInput(bell.start.toString(), "Начало") { viewModel.updateBell(profile.id, index, start = it) }
                             TimeInput(bell.end.toString(), "Окончание") { viewModel.updateBell(profile.id, index, end = it) }
                         }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuickTimeControls(
+                                onMinus = { viewModel.adjustBellTime(profile.id, index, true, -5) },
+                                onPlus = { viewModel.adjustBellTime(profile.id, index, true, 5) },
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuickTimeControls(
+                                onMinus = { viewModel.adjustBellTime(profile.id, index, false, -5) },
+                                onPlus = { viewModel.adjustBellTime(profile.id, index, false, 5) },
+                            )
+                        }
+                        Text("Продолжительность", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf(35L, 40L, 45L).forEach { duration ->
+                                SupportButton("${duration} мин", {
+                                    viewModel.setBellDuration(profile.id, index, duration)
+                                }, Modifier.weight(1f))
+                            }
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(bell.isNumberedLesson, { viewModel.updateBell(profile.id, index, numbered = it) })
                             Text("Считать номер урока")
                         }
-                        SupportButton("Удалить урок ${index + 1}") { viewModel.removeBell(profile.id, index) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            SupportButton("↑", { viewModel.moveBell(profile.id, index, -1) }, Modifier.weight(1f))
+                            SupportButton("↓", { viewModel.moveBell(profile.id, index, 1) }, Modifier.weight(1f))
+                        }
+                        SupportButton("Вставить интервал ниже") { viewModel.addBell(profile.id, index) }
+                        SupportButton("Удалить урок ${index + 1}") { deleteBell = profile.id to index }
                     }
                     SupportButton("+ Добавить урок") { viewModel.addBell(profile.id) }
                 }
@@ -490,7 +577,7 @@ fun ScheduleProfilesScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         SupportButton("↑", { viewModel.moveSubject(selectedDay, index, index - 1) }, Modifier.weight(1f))
                         SupportButton("↓", { viewModel.moveSubject(selectedDay, index, index + 1) }, Modifier.weight(1f))
-                        SupportButton("Удалить", { viewModel.removeSubject(selectedDay, index) }, Modifier.weight(1f))
+                        SupportButton("Удалить", { deleteSubject = selectedDay to index }, Modifier.weight(1f))
                     }
                 }
                 val overflow = (subjects.size - schedule.bells.size).coerceAtLeast(0)
@@ -531,6 +618,26 @@ fun ScheduleProfilesScreen(
             if (deleteId != null) viewModel.confirmDeleteProfile(deleteId!!) else viewModel.confirmSave()
             deleteId = null
         }, { deleteId = null; viewModel.dismissConfirmation() })
+    }
+    deleteBell?.let { (profileId, index) ->
+        SupportConfirm(
+            "Удалить временный интервал ${index + 1}?",
+            {
+                viewModel.removeBell(profileId, index)
+                deleteBell = null
+            },
+            { deleteBell = null },
+        )
+    }
+    deleteSubject?.let { (day, index) ->
+        SupportConfirm(
+            "Удалить предмет из расписания на ${day.ruName()}?",
+            {
+                viewModel.removeSubject(day, index)
+                deleteSubject = null
+            },
+            { deleteSubject = null },
+        )
     }
 }
 

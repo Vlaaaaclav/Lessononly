@@ -183,7 +183,22 @@ class EventsViewModel(application: Application) : AndroidViewModel(application) 
                     val updatedEvents = if (state.editingEventId == null) {
                         oldEvents + event
                     } else {
-                        oldEvents.map { if (it.id == state.editingEventId) event else it }
+                        oldEvents.map { old ->
+                            if (old.id == state.editingEventId) {
+                                event.copy(
+                                    source = old.source,
+                                    externalId = old.externalId,
+                                    profileId = old.profileId,
+                                    syncedAtMillis = old.syncedAtMillis,
+                                    teacherNames = old.teacherNames,
+                                    lessonTheme = old.lessonTheme,
+                                    subjectId = old.subjectId,
+                                    assignmentIds = old.assignmentIds,
+                                    lessonNumber = old.lessonNumber,
+                                    userModified = old.source == EventSource.NETSCHOOL,
+                                )
+                            } else old
+                        }
                     }
                     val conflicts = ScheduleConflictValidator.findConflicts(
                         Store.scheduleWeek(context),

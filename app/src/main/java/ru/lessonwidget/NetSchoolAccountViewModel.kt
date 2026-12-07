@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
 data class NetSchoolAccountUiState(
     val regionName: String = NetSchoolRegions.supported.single().name,
@@ -20,10 +22,19 @@ data class NetSchoolAccountUiState(
     val profiles: List<NetSchoolProfile> = emptyList(),
     val selectedProfileId: Int? = null,
     val isProfilePickerVisible: Boolean = false,
+    val isImporting: Boolean = false,
+    val importStatus: String = "",
+    val importedCount: Int = 0,
+    val updatedCount: Int = 0,
+    val removedCount: Int = 0,
+    val lastSyncMillis: Long? = null,
+    val importStartDate: LocalDate = LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)),
+    val importEndDate: LocalDate = LocalDate.now().with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY)),
 )
 
 class NetSchoolAccountViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = NetSchoolAuthRepository(application.applicationContext)
+    private val dataRepository = NetSchoolDataRepository(application.applicationContext, repository)
     private val _uiState = MutableStateFlow(NetSchoolAccountUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -127,6 +138,84 @@ class NetSchoolAccountViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    fun setImportStartDate(raw: String) {
+        try {
+            val date = LocalDate.parse(raw)
+            _uiState.update { it.copy(importStartDate = date, importStatus = "") }
+        } catch (_: DateTimeParseException) {
+            _uiState.update { it.copy(importStatus = "Некорректная дата начала. Используй ГГГГ-ММ-ДД.") }
+        }
+    }
+
+    fun setImportEndDate(raw: String) {
+        try {
+            val date = LocalDate.parse(raw)
+            _uiState.update { it.copy(importEndDate = date, importStatus = "") }
+        } catch (_: DateTimeParseException) {
+            _uiState.update { it.copy(importStatus = "Некорректная дата окончания. Используй ГГГГ-ММ-ДД.") }
+        }
+    }
+
+    fun importSchedule() {
+        val state = _uiState.value
+        if (state.isImporting || state.selectedProfileId == null) return
+        if (state.importEndDate.isBefore(state.importStartDate)) {
+            _uiState.update { it.copy(importStatus = "Дата окончания раньше даты начала.") }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                isImporting = true,
+                importStatus = "Загружаем расписание NetSchool…",
+            )
+        }
+        viewModelScope.launch {
+            try {
+                val result = dataRepository.loadSchedule(state.importStartDate, state.importEndDate)
+                val sync = withContext(Dispatchers.IO) {
+                    val context = getApplication<Application>()
+                    Store.syncNetSchoolSchedule(
+                        context = context,
+                        lessons = result.lessons,
+                        profileId = result.profileId,
+                        startDate = state.importStartDate,
+                        endDate = state.importEndDate,
+                        syncedAtMillis = result.updatedAt,
+                    )
+                }
+                val baseStatus = if (result.isFromCache) {
+                    "Использовано сохранённое расписание."
+                } else {
+                    "Синхронизация завершена."
+                }
+                _uiState.update {
+                    it.copy(
+                        isImporting = false,
+                        importStatus = baseStatus,
+                        importedCount = sync.importedCount,
+                        updatedCount = sync.updatedCount,
+                        removedCount = sync.removedCount,
+                        lastSyncMillis = result.updatedAt,
+                    )
+                }
+            } catch (error: NetSchoolAuthException) {
+                _uiState.update {
+                    it.copy(
+                        isImporting = false,
+                        importStatus = error.message ?: "Не удалось импортировать расписание.",
+                    )
+                }
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isImporting = false,
+                        importStatus = error.message ?: "Не удалось импортировать расписание.",
+                    )
+                }
+            }
+        }
+    }
+
     fun selectProfile(profileId: Int) {
         val profile = _uiState.value.profiles.firstOrNull { it.id == profileId } ?: return
         _uiState.update {
@@ -141,6 +230,7 @@ class NetSchoolAccountViewModel(application: Application) : AndroidViewModel(app
                         hasSavedSession = true,
                         selectedProfileId = profile.id,
                         statusMessage = "Подключено: ${profile.displayName}",
+                        lastSyncMillis = Store.netSchoolLastSyncMillis(getApplication<Application>(), profile.id),
                     )
                 }
             } catch (error: NetSchoolAuthException) {
@@ -207,6 +297,7 @@ class NetSchoolAccountViewModel(application: Application) : AndroidViewModel(app
                     selectedProfileId = selected.id,
                     isProfilePickerVisible = false,
                     statusMessage = "Подключено: ${selected.displayName}",
+                    lastSyncMillis = Store.netSchoolLastSyncMillis(getApplication<Application>(), selected.id),
                 )
             }
             profiles.size == 1 -> {
@@ -227,6 +318,7 @@ class NetSchoolAccountViewModel(application: Application) : AndroidViewModel(app
                         it.copy(
                             selectedProfileId = profile.id,
                             statusMessage = "Подключено: ${profile.displayName}",
+                            lastSyncMillis = Store.netSchoolLastSyncMillis(getApplication<Application>(), profile.id),
                         )
                     }
                 } catch (error: NetSchoolAuthException) {

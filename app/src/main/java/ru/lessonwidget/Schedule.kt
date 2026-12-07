@@ -20,6 +20,15 @@ data class Lesson(
     val id: String = "",
     val room: String? = null,
     val status: LessonStatus = LessonStatus.SCHEDULED,
+    val source: EventSource = EventSource.MANUAL,
+    val externalId: String? = null,
+    val profileId: Int? = null,
+    val teacherNames: List<String> = emptyList(),
+    val lessonTheme: String = "",
+    val subjectId: Int? = null,
+    val assignmentIds: List<Int> = emptyList(),
+    val syncedAtMillis: Long? = null,
+    val userModified: Boolean = false,
 ) {
     val timeRange: String get() = "${formatTime(start)} – ${formatTime(end)}"
     val displayName: String
@@ -108,6 +117,16 @@ data class CustomEvent(
     val repeatFrom: LocalDate? = date,
     val repeatUntil: LocalDate? = null,
     val excludedDates: Set<LocalDate> = emptySet(),
+    val source: EventSource = EventSource.MANUAL,
+    val externalId: String? = null,
+    val profileId: Int? = null,
+    val syncedAtMillis: Long? = null,
+    val teacherNames: List<String> = emptyList(),
+    val lessonTheme: String = "",
+    val subjectId: Int? = null,
+    val assignmentIds: List<Int> = emptyList(),
+    val lessonNumber: Int? = null,
+    val userModified: Boolean = false,
 ) {
     fun validationError(): String? {
         if (id.isBlank()) return "У события должен быть идентификатор."
@@ -155,7 +174,24 @@ data class CustomEvent(
         }
     }
 
-    fun toLesson() = Lesson(title, start, end, isEvent = true)
+    fun toLesson() = Lesson(
+        subject = title,
+        start = start,
+        end = end,
+        isEvent = source == EventSource.MANUAL,
+        isNumberedLesson = source == EventSource.MANUAL || lessonNumber != null,
+        lessonNumber = lessonNumber,
+        id = id,
+        source = source,
+        externalId = externalId,
+        profileId = profileId,
+        teacherNames = teacherNames,
+        lessonTheme = lessonTheme,
+        subjectId = subjectId,
+        assignmentIds = assignmentIds,
+        syncedAtMillis = syncedAtMillis,
+        userModified = userModified,
+    )
 }
 
 enum class EventRepeatFrequency {
@@ -163,6 +199,11 @@ enum class EventRepeatFrequency {
     DAILY,
     WEEKLY,
     MONTHLY,
+}
+
+enum class EventSource {
+    MANUAL,
+    NETSCHOOL,
 }
 
 /**
@@ -280,6 +321,11 @@ data class LessonBell(
     val isNumberedLesson: Boolean = true,
 )
 
+fun LessonBell.shift(minutes: Long) = copy(
+    start = start.plusMinutes(minutes),
+    end = end.plusMinutes(minutes),
+)
+
 data class BellSchedule(
     val id: String,
     val name: String,
@@ -292,6 +338,9 @@ data class BellSchedule(
         bells.forEachIndexed { index, bell ->
             if (!bell.end.isAfter(bell.start)) {
                 return "Окончание урока ${index + 1} должно быть позже начала."
+            }
+            if (index > 0 && bell.start.isBefore(bells[index - 1].end)) {
+                return "Урок ${index + 1} пересекается с предыдущим интервалом."
             }
         }
         return null

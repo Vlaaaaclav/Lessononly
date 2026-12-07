@@ -13,6 +13,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.Duration
 import java.time.format.TextStyle
 import java.util.Locale
 import java.util.UUID
@@ -201,12 +202,65 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
-    fun addLesson() {
+    fun adjustLessonTime(day: DayOfWeek, index: Int, startField: Boolean, minutes: Long) {
+        val lesson = _state.value.week[day].orEmpty().getOrNull(index) ?: return
+        val time = if (startField) lesson.start else lesson.end
+        editLessonTime(day, index, startField, formatTime(time.plusMinutes(minutes)))
+    }
+
+    fun setLessonDuration(day: DayOfWeek, index: Int, durationMinutes: Long) {
+        _state.update { state ->
+            val lessons = state.week[day].orEmpty().toMutableList()
+            val lesson = lessons.getOrNull(index) ?: return@update state
+            val oldDuration = Duration.between(lesson.start, lesson.end).toMinutes()
+            val delta = durationMinutes - oldDuration
+            lessons[index] = lesson.copy(end = lesson.start.plusMinutes(durationMinutes))
+            if (delta != 0L) {
+                for (i in index + 1 until lessons.size) {
+                    val shifted = lessons[i]
+                    lessons[i] = shifted.copy(
+                        start = shifted.start.plusMinutes(delta),
+                        end = shifted.end.plusMinutes(delta),
+                    )
+                }
+            }
+            state.copy(
+                week = state.week + (day to lessons),
+                validation = validateDay(lessons),
+            )
+        }
+    }
+
+    fun addLesson(afterIndex: Int? = null) {
         _state.update { state ->
             val lessons = state.week[state.day].orEmpty().toMutableList()
-            val start = lessons.lastOrNull()?.end?.plusMinutes(15) ?: LocalTime.of(8, 0)
-            lessons += Lesson("", start, start.plusMinutes(40), id = UUID.randomUUID().toString())
+            val insertAt = afterIndex?.plus(1)?.coerceIn(0, lessons.size) ?: lessons.size
+            val previous = lessons.getOrNull(insertAt - 1)
+            val next = lessons.getOrNull(insertAt)
+            val start = previous?.end?.plusMinutes(10)
+                ?: next?.start?.minusMinutes(50)
+                ?: LocalTime.of(8, 0)
+            val end = start.plusMinutes(40)
+            lessons.add(insertAt, Lesson("", start, end, id = UUID.randomUUID().toString()))
             state.copy(week = state.week + (state.day to lessons))
+        }
+    }
+
+    fun duplicateLesson(day: DayOfWeek, index: Int) {
+        _state.update { state ->
+            val lessons = state.week[day].orEmpty().toMutableList()
+            val source = lessons.getOrNull(index) ?: return@update state
+            val duration = Duration.between(source.start, source.end).toMinutes()
+            val copy = source.copy(
+                id = UUID.randomUUID().toString(),
+                start = source.end.plusMinutes(10),
+                end = source.end.plusMinutes(10 + duration),
+            )
+            lessons.add(index + 1, copy)
+            state.copy(
+                week = state.week + (day to lessons),
+                validation = validateDay(lessons),
+            )
         }
     }
 
@@ -226,10 +280,8 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         val lessons = state.week[day].orEmpty().toMutableList()
         val target = index + direction
         if (index !in lessons.indices || target !in lessons.indices) return@update state
-        val first = lessons[index]
-        val second = lessons[target]
-        lessons[index] = first.copy(start = second.start, end = second.end)
-        lessons[target] = second.copy(start = first.start, end = first.end)
+        val lesson = lessons.removeAt(index)
+        lessons.add(target, lesson)
         state.copy(week = state.week + (day to lessons), validation = validateDay(lessons))
     }
 
@@ -472,24 +524,99 @@ class ScheduleProfilesViewModel(application: Application) : AndroidViewModel(app
         if (keys.any { !it.second }) return
         updatePlan { plan ->
             plan.copy(schedules = plan.schedules.map { profile ->
-                if (profile.id != profileId) profile else profile.copy(bells = profile.bells.mapIndexed { i, bell ->
-                    if (i != index) bell else bell.copy(
-                        start = start?.toLocalTimeOrNull() ?: bell.start,
-                        end = end?.toLocalTimeOrNull() ?: bell.end,
-                        isNumberedLesson = numbered ?: bell.isNumberedLesson,
-                    )
-                })
+                if (profile.id != profileId) profile else {
+                    val oldBell = profile.bells.getOrNull(index) ?: return@map profile
+                    val newStart = start?.toLocalTimeOrNull()
+                    val newEnd = end?.toLocalTimeOrNull()
+                    val startShift = newStart?.let { Duration.between(oldBell.start, it).toMinutes() } ?: 0L
+                    val endShift = newEnd?.let { Duration.between(oldBell.end, it).toMinutes() } ?: 0L
+                    profile.copy(bells = profile.bells.mapIndexed { i, bell ->
+                        if (i < index) bell
+                        else if (i == index) bell.copy(
+                            start = newStart ?: bell.start,
+                            end = newEnd ?: if (newStart != null) bell.end.plusMinutes(startShift) else bell.end,
+                            isNumberedLesson = numbered ?: bell.isNumberedLesson,
+                        )
+                        else if (newStart != null) bell.shift(startShift)
+                        else if (newEnd != null) bell.shift(endShift)
+                        else bell
+                    })
+                }
             })
+        }
+        _state.update { current ->
+            val validation = current.plan?.validationError()
+            current.copy(error = validation ?: "")
         }
     }
 
-    fun addBell(profileId: String) {
+    fun adjustBellTime(profileId: String, index: Int, startField: Boolean, minutes: Long) {
+        val plan = _state.value.plan ?: return
+        val bell = plan.schedules.firstOrNull { it.id == profileId }?.bells?.getOrNull(index) ?: return
+        val time = if (startField) bell.start else bell.end
+        updateBell(
+            profileId,
+            index,
+            start = if (startField) formatTime(time.plusMinutes(minutes)) else null,
+            end = if (!startField) formatTime(time.plusMinutes(minutes)) else null,
+        )
+    }
+
+    fun setBellDuration(profileId: String, index: Int, durationMinutes: Long) {
+        updatePlan { plan ->
+            plan.copy(schedules = plan.schedules.map { profile ->
+                if (profile.id != profileId) profile else {
+                    val bells = profile.bells.toMutableList()
+                    val bell = bells.getOrNull(index) ?: return@map profile
+                    val oldDuration = Duration.between(bell.start, bell.end).toMinutes()
+                    val delta = durationMinutes - oldDuration
+                    bells[index] = bell.copy(end = bell.start.plusMinutes(durationMinutes))
+                    if (delta != 0L) {
+                        for (i in index + 1 until bells.size) {
+                            bells[i] = bells[i].shift(delta)
+                        }
+                    }
+                    profile.copy(bells = bells)
+                }
+            })
+        }
+        _state.update { current ->
+            current.copy(error = current.plan?.validationError() ?: "")
+        }
+    }
+
+    fun moveBell(profileId: String, index: Int, direction: Int) {
         if (!profileEditsAllowed()) return
         updatePlan { plan ->
             plan.copy(schedules = plan.schedules.map { profile ->
                 if (profile.id != profileId) profile else {
-                    val start = profile.bells.lastOrNull()?.end?.plusMinutes(10) ?: LocalTime.of(8, 0)
-                    profile.copy(bells = profile.bells + LessonBell(start, start.plusMinutes(40)))
+                    val bells = profile.bells.toMutableList()
+                    val target = index + direction
+                    if (index !in bells.indices || target !in bells.indices) profile
+                    else {
+                        val bell = bells.removeAt(index)
+                        bells.add(target, bell)
+                        profile.copy(bells = bells)
+                    }
+                }
+            })
+        }
+    }
+
+    fun addBell(profileId: String, afterIndex: Int? = null) {
+        if (!profileEditsAllowed()) return
+        updatePlan { plan ->
+            plan.copy(schedules = plan.schedules.map { profile ->
+                if (profile.id != profileId) profile else {
+                    val bells = profile.bells.toMutableList()
+                    val insertAt = afterIndex?.plus(1)?.coerceIn(0, bells.size) ?: bells.size
+                    val previous = bells.getOrNull(insertAt - 1)
+                    val next = bells.getOrNull(insertAt)
+                    val start = previous?.end?.plusMinutes(10)
+                        ?: next?.start?.minusMinutes(50)
+                        ?: LocalTime.of(8, 0)
+                    bells.add(insertAt, LessonBell(start, start.plusMinutes(40)))
+                    profile.copy(bells = bells)
                 }
             })
         }
@@ -669,7 +796,12 @@ class ScheduleProfilesViewModel(application: Application) : AndroidViewModel(app
     private fun persist(plan: LocalSchedulePlan) {
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) { Store.saveLocalSchedulePlan(getApplication<Application>(), plan) }
+                withContext(Dispatchers.IO) {
+                    val context = getApplication<Application>()
+                    Store.saveLocalSchedulePlan(context, plan)
+                    requestWidgetRefresh(context)
+                    ReminderScheduler.scheduleNext(context)
+                }
                 _state.update { it.copy(error = "Расписания сохранены") }
             } catch (error: Exception) {
                 _state.update { it.copy(error = error.message ?: "Не удалось сохранить расписания.") }
